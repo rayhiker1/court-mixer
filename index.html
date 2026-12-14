@@ -92,6 +92,11 @@
           <span class="hidden sm:inline">Invite QR</span>
         </button>
 
+        <a id="linkForecast" href="https://forecast.weather.gov/MapClick.php?lat=33.3062&lon=-111.8413" target="_blank" rel="noopener noreferrer" title="Local Weather Forecast (Chandler, AZ)"
+          class="px-2.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold flex items-center gap-1 transition active:scale-95">
+          <span>Forecast</span>
+        </a>
+
         <button id="btnOpenSim" title="Crowd Simulator"
           class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition active:scale-95">
           Sim
@@ -700,7 +705,7 @@
         try {
           const key = await this.derivePairKey(pairHash);
           const iv = new Uint8Array(this.base64ToBuf(envelope.iv));
-          const ct = this.base64ToBuf(envelope.ct);
+          const ct = new Uint8Array(this.base64ToBuf(envelope.ct));
           const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
           return this.decoder.decode(plainBuf);
         } catch (err) {
@@ -751,7 +756,7 @@
         }
         const salt = new Uint8Array(this.base64ToBuf(parsed.salt));
         const iv = new Uint8Array(this.base64ToBuf(parsed.iv));
-        const ct = this.base64ToBuf(parsed.data);
+        const ct = new Uint8Array(this.base64ToBuf(parsed.data));
         const key = await this.deriveBackupKey(passphrase, salt);
         const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
         return JSON.parse(this.decoder.decode(plainBuf));
@@ -819,6 +824,7 @@
     let appState = {
       eventSalt: 'COURT-ARENA-2026',
       firebaseUrl: '', // Optional Firebase Realtime Database base URL for multi-phone zero-PII sync
+      forecastUrl: 'https://forecast.weather.gov/MapClick.php?lat=33.3062&lon=-111.8413',
       sessionNumber: 1,
       user: null, // { id, badge, gender: 'M'|'F', name, bio, contact }
       crowd: JSON.parse(JSON.stringify(DEFAULT_CROWD)),
@@ -835,10 +841,6 @@
     let lastLoggedPairHash = null;
     let html5QrInstance = null;
 
-    /**
-     * Compresses an uploaded image file to a lightweight 96x96 JPEG thumbnail
-     * so it fits cleanly inside localStorage and Firebase without slowing sync.
-     */
     function compressImageToThumbnail(file, size = 96) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -863,9 +865,6 @@
       });
     }
 
-    /**
-     * Generates a random 3-digit badge number (101-699) not currently taken in the crowd list.
-     */
     function generateAvailableBadge() {
       const taken = new Set(appState.crowd.map((c) => String(c.badge)));
       for (let attempt = 0; attempt < 200; attempt++) {
@@ -875,9 +874,6 @@
       return String(Math.floor(101 + Math.random() * 599));
     }
 
-    /**
-     * Builds a compact JSON string encoded inside a user's personal badge QR code.
-     */
     async function buildUserQrPayload(person) {
       return JSON.stringify({
         t: 'CM_BADGE',
@@ -888,9 +884,6 @@
       });
     }
 
-    /**
-     * Renders a QR code into a target DOM container using QRCodeJS.
-     */
     function renderQrIntoElement(containerEl, text, size = 128) {
       if (!containerEl) return;
       containerEl.innerHTML = '';
@@ -908,9 +901,6 @@
       });
     }
 
-    /**
-     * Helper to render either a user's photo thumbnail or crisp fallback initials badge.
-     */
     function renderAvatarMarkup(photoUrl, name, gender, sizeClasses = 'w-10 h-10 text-xs') {
       if (photoUrl) {
         return `<img src="${photoUrl}" alt="${name || 'User'}" class="${sizeClasses} rounded-xl object-cover border border-slate-700 shrink-0" />`;
@@ -930,7 +920,6 @@
 
     function loadState() {
       try {
-        // Check if URL hash/query carries a shared ?db=...&room=... link from Invite QR
         const params = new URLSearchParams(window.location.search);
         const sharedDb = params.get('db');
         const sharedRoom = params.get('room');
@@ -953,13 +942,18 @@
       return false;
     }
 
-    /**
-     * Serverless Zero-PII Cloud Relay (Firebase Realtime Database REST API):
-     * - Stores only 3-digit badge metadata + AES-256-GCM encrypted contact envelopes under /directory/{badge}
-     * - Stores only blind SHA-256 like tokens under /likes/{pairHash}/{likeToken}
-     * - Stores mutual meeting credits under /meets/{pairHash}/{badge}
-     * Never transmits plain-text phone numbers, emails, or social handles.
-     */
+    async function assertOk(res, actionLabel) {
+      if (!res.ok) {
+        let detail = '';
+        try {
+          const bodyText = await res.text();
+          detail = bodyText ? ` — ${bodyText.slice(0, 120)}` : '';
+        } catch (_) {}
+        throw new Error(`${actionLabel} failed (HTTP ${res.status} ${res.statusText})${detail}`);
+      }
+      return res;
+    }
+
     const CloudRelay = {
       isEnabled() {
         return Boolean(appState.firebaseUrl && appState.firebaseUrl.startsWith('https://'));
@@ -974,7 +968,6 @@
       async publishMyPresence() {
         if (!this.isEnabled() || !appState.user) return null;
         const me = appState.user;
-        // Derive a badge-specific envelope key from eventSalt + badge so only someone who meets #badge can decrypt after mutual match
         const badgeEnvelopeKey = await CryptoEngine.sha256Hex(`${appState.eventSalt}:BADGE_ENV:${me.badge}`);
         const encryptedContact = await CryptoEngine.encryptContactEnvelope(badgeEnvelopeKey, me.contact);
 
@@ -988,18 +981,19 @@
           updatedAt: Date.now(),
         };
 
-        await fetch(`${this.basePath()}/directory/${encodeURIComponent(me.badge)}.json`, {
+        const res = await fetch(`${this.basePath()}/directory/${encodeURIComponent(me.badge)}.json`, {
           method: 'PUT',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(publicRecord),
         });
+        await assertOk(res, 'Publish presence');
         return publicRecord;
       },
 
       async pullLiveDirectory() {
         if (!this.isEnabled()) return;
         const res = await fetch(`${this.basePath()}/directory.json`);
-        if (!res.ok) return;
+        await assertOk(res, 'Read directory');
         const dirData = await res.json();
         if (!dirData || typeof dirData !== 'object') return;
 
@@ -1015,7 +1009,7 @@
             bio: remotePerson.bio || '',
             photo: remotePerson.photo || null,
             encryptedContact: remotePerson.encryptedContact || null,
-            contact: null, // Never plain-text over the wire
+            contact: null,
             likesUser: false,
             extraMeets: 0,
             isLiveCloudUser: true,
@@ -1033,7 +1027,7 @@
       async recordCloudMeet(pairHash, otherBadge) {
         if (!this.isEnabled() || !appState.user) return;
         const me = appState.user;
-        await fetch(`${this.basePath()}/meets/${pairHash}.json`, {
+        const res = await fetch(`${this.basePath()}/meets/${pairHash}.json`, {
           method: 'PATCH',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -1043,21 +1037,21 @@
             updatedAt: Date.now(),
           }),
         });
+        await assertOk(res, 'Record meet');
       },
 
       async publishBlindLike(pairHash, myBadge, iLiked) {
         if (!this.isEnabled()) return;
         const myLikeToken = await CryptoEngine.computeLikeToken(pairHash, myBadge);
         const endpoint = `${this.basePath()}/likes/${pairHash}/${myLikeToken}.json`;
-        if (iLiked) {
-          await fetch(endpoint, {
-            method: 'PUT',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify(true),
-          });
-        } else {
-          await fetch(endpoint, { method: 'DELETE' });
-        }
+        const res = iLiked
+          ? await fetch(endpoint, {
+              method: 'PUT',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(true),
+            })
+          : await fetch(endpoint, { method: 'DELETE' });
+        await assertOk(res, 'Publish like token');
       },
 
       async checkMutualLikeInCloud(meetingRecord) {
@@ -1067,7 +1061,7 @@
         const theirToken = await CryptoEngine.computeLikeToken(meetingRecord.pairHash, meetingRecord.otherBadge);
 
         const res = await fetch(`${this.basePath()}/likes/${meetingRecord.pairHash}.json`);
-        if (!res.ok) return false;
+        await assertOk(res, 'Check mutual likes');
         const tokensObj = await res.json();
         if (!tokensObj) return false;
 
@@ -1077,11 +1071,6 @@
       },
     };
 
-    /**
-     * Core Handshake Logger:
-     * Enforces M <-> F opposite-gender rule, prevents self-matching and duplicate
-     * session credit, encrypts the contact envelope with AES-256-GCM, and logs the meeting.
-     */
     async function logMeetingWithPerson(targetProfile, source = 'keypad') {
       const me = appState.user;
       if (!me || !targetProfile) return;
@@ -1092,7 +1081,6 @@
         return;
       }
 
-      // Enforce strict M <-> F opposite-gender matching
       if (targetProfile.gender === me.gender) {
         const label = me.gender === 'M' ? 'Male (M)' : 'Female (F)';
         showKeypadFeedback(
@@ -1109,7 +1097,6 @@
         targetProfile.badge
       );
 
-      // Deduplicate within the current session
       const alreadyInSession = appState.meetings.find(
         (m) => m.pairHash === pairHash && m.sessionNumber === appState.sessionNumber
       );
@@ -1121,7 +1108,6 @@
         return;
       }
 
-      // Create AES-256-GCM encrypted contact envelope for this pair
       let envelope = targetProfile.encryptedContact || null;
       if (!envelope) {
         envelope = await CryptoEngine.encryptContactEnvelope(pairHash, targetProfile.contact || 'No contact set');
@@ -1160,16 +1146,12 @@
       refreshUI();
     }
 
-    /**
-     * Handles 3-digit keypad completion
-     */
     async function handleThreeDigitsEntered(code) {
       if (CloudRelay.isEnabled()) {
         try {
           await CloudRelay.pullLiveDirectory();
         } catch (_) {}
       }
-      // Look up badge in live cloud + simulated floor crowd
       const person = appState.crowd.find((p) => p.badge === code);
       if (!person) {
         showKeypadFeedback(`Badge #${code} not found on floor. Make sure both phones are synced or scan their QR.`, 'error');
@@ -1179,9 +1161,6 @@
       await logMeetingWithPerson(person, 'keypad');
     }
 
-    /**
-     * Decrypts a matched contact envelope (supports both pairHash-derived and cloud badge-derived envelopes)
-     */
     async function unlockContactForMeeting(m) {
       if (m.isLiveCloudUser) {
         const badgeEnvelopeKey = await CryptoEngine.sha256Hex(`${appState.eventSalt}:BADGE_ENV:${m.otherBadge}`);
@@ -1190,9 +1169,6 @@
       return CryptoEngine.decryptContactEnvelope(m.pairHash, m.envelope);
     }
 
-    /**
-     * Toggles "Interested / Like" on a met person and unlocks AES-256 contact card if mutual.
-     */
     async function toggleLikeForMeeting(pairHash, sessionNum) {
       const m = appState.meetings.find((item) => item.pairHash === pairHash && item.sessionNumber === sessionNum);
       if (!m) return;
@@ -1223,9 +1199,6 @@
       refreshUI();
     }
 
-    /**
-     * Syncs simulated + live cloud mutual likes across all meetings
-     */
     async function syncAllOnlineMatches() {
       if (CloudRelay.isEnabled()) {
         try {
@@ -1264,9 +1237,6 @@
       refreshUI();
     }
 
-    /**
-     * UI Feedback Helpers
-     */
     function showKeypadFeedback(msg, tone = 'info') {
       const el = document.getElementById('keypadFeedback');
       el.classList.remove('hidden', 'bg-rose-500/15', 'border-rose-500/40', 'text-rose-200', 'bg-emerald-500/15', 'border-emerald-500/40', 'text-emerald-200', 'bg-slate-800', 'border-slate-700', 'text-slate-200');
@@ -1315,9 +1285,6 @@
       return appState.meetings;
     }
 
-    /**
-     * Master UI Refresh
-     */
     async function refreshUI() {
       const me = appState.user;
       if (!me) {
@@ -1333,9 +1300,12 @@
       document.getElementById('mainApp').classList.remove('hidden');
       document.getElementById('bottomNav').classList.remove('hidden');
 
-      // Header info
       document.getElementById('headerBadgePill').textContent = `#${me.badge}`;
       document.getElementById('headerUserName').textContent = me.name;
+      const forecastLinkEl = document.getElementById('linkForecast');
+      if (forecastLinkEl) {
+        forecastLinkEl.href = appState.forecastUrl || 'https://forecast.weather.gov/MapClick.php?lat=33.3062&lon=-111.8413';
+      }
       const genderPill = document.getElementById('headerGenderPill');
       genderPill.textContent = me.gender;
       genderPill.className =
@@ -1344,7 +1314,6 @@
           : 'px-1.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-pink-500/20 text-pink-300 border border-pink-500/40';
       document.getElementById('headerSessionLabel').textContent = `SES-${appState.sessionNumber}`;
 
-      // My Badge Card info & photo thumbnail
       document.getElementById('myBigBadgeNumber').textContent = `#${me.badge}`;
       document.getElementById('myCardBioText').textContent = me.bio || 'Show code or scan QR';
       const cardGenderEl = document.getElementById('myCardGenderBadge');
@@ -1370,7 +1339,6 @@
         myAvatarEl.textContent = (me.name || '?').slice(0, 2).toUpperCase();
       }
 
-      // Cloud status dot
       const dot = document.getElementById('cloudStatusDot');
       if (dot) {
         dot.className = CloudRelay.isEnabled()
@@ -1378,17 +1346,14 @@
           : 'w-2 h-2 rounded-full bg-slate-500';
       }
 
-      // Render Personal QR encoding the real 3-digit code & encrypted envelope
       const myPayload = await buildUserQrPayload(me);
       renderQrIntoElement(document.getElementById('myQrContainer'), myPayload, 96);
 
-      // Stats
       const scoped = getScopedMeetings();
       document.getElementById('statMetCount').textContent = scoped.length;
       document.getElementById('statLikedCount').textContent = scoped.filter((m) => m.iLiked).length;
       document.getElementById('statMatchCount').textContent = scoped.filter((m) => m.matched).length;
 
-      // Render Active Floor Badges (shows both M & F so user can test valid & blocked taps)
       const rosterEl = document.getElementById('floorRosterChips');
       rosterEl.innerHTML = '';
       appState.crowd.forEach((person) => {
@@ -1580,9 +1545,6 @@
       });
     }
 
-    /**
-     * Join / Share App QR Code Modal Logic
-     */
     function openJoinAppQrModal() {
       const modal = document.getElementById('joinAppQrModal');
       const urlInput = document.getElementById('joinUrlInput');
@@ -1606,16 +1568,12 @@
       modal.classList.remove('hidden');
     }
 
-    /**
-     * QR Scanner Modal Logic (Camera + Simulated QR Payload Buttons)
-     */
     async function openScannerModal() {
       const modal = document.getElementById('scannerModal');
       const simBtns = document.getElementById('simScanQrButtons');
       const statusMsg = document.getElementById('scannerStatusMsg');
       modal.classList.remove('hidden');
 
-      // Populate simulated QR scan buttons so user can test QR decoding without a 2nd phone
       simBtns.innerHTML = '';
       appState.crowd.forEach((person) => {
         if (appState.user && person.badge === appState.user.badge) return;
@@ -1631,7 +1589,6 @@
         simBtns.appendChild(b);
       });
 
-      // Attempt live camera scan if available
       if (typeof Html5Qrcode !== 'undefined') {
         try {
           html5QrInstance = new Html5Qrcode('qrReaderViewport');
@@ -1665,7 +1622,6 @@
       try {
         const data = JSON.parse(decodedText);
         if (data && data.t === 'CM_BADGE' && data.b && data.g) {
-          // Check if badge exists in crowd or construct profile directly from QR payload
           const existingCrowd = appState.crowd.find((c) => c.badge === String(data.b));
           const target = existingCrowd || {
             badge: String(data.b),
@@ -1680,7 +1636,6 @@
         }
       } catch (_) {}
 
-      // Also support scanning a plain 3-digit code string
       const clean = String(decodedText).trim();
       if (/^\d{3}$/.test(clean)) {
         await handleThreeDigitsEntered(clean);
@@ -1689,11 +1644,7 @@
       }
     }
 
-    /**
-     * Event Wiring
-     */
     window.addEventListener('DOMContentLoaded', () => {
-      // Gender selection buttons on Onboarding
       document.querySelectorAll('.gender-option').forEach((btn) => {
         btn.addEventListener('click', () => {
           selectedOnboardingGender = btn.getAttribute('data-gender');
@@ -1711,14 +1662,12 @@
         });
       });
 
-      // Randomize 3-digit badge on onboarding
       const badgeInput = document.getElementById('inputBadge');
       badgeInput.value = generateAvailableBadge();
       document.getElementById('btnRandomBadge').addEventListener('click', () => {
         badgeInput.value = generateAvailableBadge();
       });
 
-      // Optional Photo Thumbnail Picker
       const photoInput = document.getElementById('inputPhoto');
       const photoPreview = document.getElementById('onboardingPhotoPreview');
       const clearPhotoBtn = document.getElementById('btnClearPhoto');
@@ -1740,7 +1689,6 @@
         clearPhotoBtn.classList.add('hidden');
       });
 
-      // Join Game Submit
       document.getElementById('btnJoinGame').addEventListener('click', async () => {
         const errBox = document.getElementById('onboardingError');
         errBox.classList.add('hidden');
@@ -1791,7 +1739,6 @@
         refreshUI();
       });
 
-      // Keypad buttons
       document.querySelectorAll('.keypad-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
           if (enteredDigits.length >= 3) return;
@@ -1818,7 +1765,6 @@
         updateDigitSlots();
       });
 
-      // Undo button
       document.getElementById('btnUndoMeet').addEventListener('click', () => {
         if (!lastLoggedPairHash) return;
         appState.meetings = appState.meetings.filter(
@@ -1830,7 +1776,6 @@
         refreshUI();
       });
 
-      // Bottom Navigation Tabs
       document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           activeTab = btn.getAttribute('data-tab');
@@ -1848,7 +1793,6 @@
         });
       });
 
-      // Scope Toggle: Current Session vs All Sessions
       document.getElementById('btnScopeCurrent').addEventListener('click', () => {
         scopeFilter = 'current';
         document.getElementById('btnScopeCurrent').className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
@@ -1863,7 +1807,6 @@
         refreshUI();
       });
 
-      // Host Reset (Starts a new session SES-N while keeping All Sessions history)
       document.getElementById('btnHostReset').addEventListener('click', () => {
         appState.sessionNumber += 1;
         saveState();
@@ -1871,11 +1814,9 @@
         refreshUI();
       });
 
-      // Search & Sync Matches
       document.getElementById('searchMetInput').addEventListener('input', renderMetList);
       document.getElementById('btnSyncOnlineMatches').addEventListener('click', syncAllOnlineMatches);
 
-      // Enlarge My QR Modal
       const openMyQr = async () => {
         if (!appState.user) return;
         const payload = await buildUserQrPayload(appState.user);
@@ -1891,7 +1832,6 @@
         document.getElementById('myQrModal').classList.add('hidden');
       });
 
-      // Join / Share App QR Modal
       document.getElementById('btnOpenJoinQr').addEventListener('click', openJoinAppQrModal);
       document.getElementById('btnShowJoinQrFromOnboarding').addEventListener('click', openJoinAppQrModal);
       document.getElementById('btnCloseJoinQrModal').addEventListener('click', () => {
@@ -1906,11 +1846,9 @@
         document.execCommand('copy');
       });
 
-      // QR Scanner Modal
       document.getElementById('btnOpenScanner').addEventListener('click', openScannerModal);
       document.getElementById('btnCloseScanner').addEventListener('click', closeScannerModal);
 
-      // Crowd Simulator Modal
       document.getElementById('btnOpenSim').addEventListener('click', () => {
         const list = document.getElementById('simAttendeesList');
         list.innerHTML = '';
@@ -1954,7 +1892,6 @@
         document.getElementById('simModal').classList.add('hidden');
       });
 
-      // Backup & Recovery Modal
       const openBackupModal = () => {
         document.getElementById('backupFeedback').classList.add('hidden');
         document.getElementById('backupModal').classList.remove('hidden');
@@ -2011,7 +1948,6 @@
         window.location.reload();
       });
 
-      // Cloud Sync Modal Wiring
       const openCloudModal = () => {
         document.getElementById('firebaseDbUrlInput').value = appState.firebaseUrl || '';
         document.getElementById('cloudEventRoomInput').value = appState.eventSalt || 'COURT-ARENA-2026';
@@ -2056,7 +1992,7 @@
           banner.className = 'text-xs font-semibold p-2.5 rounded-xl text-center bg-emerald-500/15 text-emerald-200';
           refreshUI();
         } catch (err) {
-          banner.textContent = 'Could not reach Firebase DB. Verify database rules allow read/write on /court_mixer.';
+          banner.textContent = `Firebase sync error: ${err && err.message ? err.message : 'Check database URL and rules.'}`;
           banner.className = 'text-xs font-semibold p-2.5 rounded-xl text-center bg-rose-500/15 text-rose-200';
         }
       });
@@ -2068,7 +2004,6 @@
         refreshUI();
       });
 
-      // Boot & background poll every 12s when cloud sync is active
       const hasUser = loadState();
       if (CloudRelay.isEnabled()) {
         CloudRelay.pullLiveDirectory()
