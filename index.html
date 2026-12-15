@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Court Mixer — 3-Digit Badge & Encrypted QR Handshake</title>
+  <title>AZ Conference Network</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- QR Code Generator Library -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -54,236 +54,183 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
   <!-- ===================================================================== -->
-  <!-- TOP HEADER BAR (Visible once joined)                                  -->
+  <!-- TOP HEADER BAR (Clean Title + Hidden Test Toolbar)                    -->
   <!-- ===================================================================== -->
-  <header id="appHeader" class="hidden sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-3 py-2.5">
-    <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
-      <!-- User Badge & Session Indicator -->
-      <div class="flex items-center gap-2 min-w-0">
-        <div id="headerBadgePill" class="px-2.5 py-1 rounded-xl bg-indigo-600 text-white font-extrabold text-sm tracking-wider shadow-sm shrink-0">
-          #---
+  <header id="appHeader" class="sticky top-0 z-30 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-4 py-3">
+    <div class="max-w-lg mx-auto space-y-2.5">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <h1 id="appBrandTitle" class="text-lg sm:text-xl font-black tracking-tight text-white truncate select-none cursor-pointer" title="Tap 5 times to toggle Test Mode">
+            AZ Conference Network
+          </h1>
         </div>
-        <div class="truncate">
-          <div class="flex items-center gap-1.5">
-            <span id="headerUserName" class="font-bold text-sm text-white truncate">Player</span>
-            <span id="headerGenderPill" class="px-1.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-slate-800 text-slate-300 border border-slate-700">M</span>
-          </div>
-          <div class="text-[11px] text-slate-400 flex items-center gap-1.5">
-            <span id="headerSessionLabel" class="text-emerald-400 font-semibold">SES-1</span>
-            <span>•</span>
-            <span id="headerScopeHint">M ↔ F Only</span>
-          </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="headerBadgePill" class="hidden px-2.5 py-1 rounded-xl bg-indigo-600 text-white font-black text-sm tracking-wider">
+            #---
+          </span>
+          <button id="btnOpenJoinQr" type="button" title="Share App QR Code"
+            class="px-3 py-1.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-extrabold flex items-center gap-1.5 transition active:scale-95">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4h6v6H4V4zm10 0h6v6h-6V4zM4 14h6v6H4v-6zm10 3h3m3 0h-3m0 0v-3m0 3v3" />
+            </svg>
+            <span>Share</span>
+          </button>
+          <button id="btnToggleTestMode" type="button"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-slate-400 text-xs font-bold transition">
+            Test
+          </button>
         </div>
       </div>
 
-      <!-- Action Buttons: Share/Join App QR, Simulator, Host Reset, Backup -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button id="btnOpenCloudSync" title="Live Multi-Phone Cloud Sync (Zero-PII Relay)"
-          class="px-2.5 py-2 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 text-xs font-semibold flex items-center gap-1 transition active:scale-95">
-          <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
-          <span>Sync</span>
-        </button>
+      <!-- Hidden Test Toolbar (Shown only when Test Mode is active) -->
+      <div id="testModeToolbar" class="hidden pt-2 border-t border-slate-800 flex items-center justify-between gap-1.5 flex-wrap">
+        <div class="flex items-center gap-1.5 text-xs text-slate-400 font-bold">
+          <span id="headerSessionLabel" class="text-emerald-400">SES-1</span>
+        </div>
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <button id="btnOpenCloudSync" title="Live Multi-Phone Cloud Sync"
+            class="px-2.5 py-1.5 rounded-xl bg-sky-600/20 hover:bg-sky-600/30 border border-sky-500/40 text-sky-300 text-xs font-bold flex items-center gap-1.5">
+            <span id="cloudStatusDot" class="w-2 h-2 rounded-full bg-slate-500"></span>
+            <span>Sync</span>
+          </button>
 
-        <button id="btnOpenJoinQr" title="QR Code to Join App"
-          class="p-2 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-300 text-xs font-semibold flex items-center gap-1 transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v1m6 11h2m-6 0h-2v4m0-11v3m0 0h.01M12 12h4.01M16 20h4M4 12h4m12 0h.01M5 8h2a1 1 0 001-1V5a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1zm12 0h2a1 1 0 001-1V5a1 1 0 00-1-1h-2a1 1 0 00-1 1v2a1 1 0 001 1zM5 20h2a1 1 0 001-1v-2a1 1 0 00-1-1H5a1 1 0 00-1 1v2a1 1 0 001 1z" />
-          </svg>
-          <span class="hidden sm:inline">Invite QR</span>
-        </button>
+          <a id="linkForecast" href="https://forecast.weather.gov/MapClick.php?lat=33.3062&lon=-111.8413" target="_blank" rel="noopener noreferrer"
+            class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold">
+            Forecast
+          </a>
 
-        <a id="linkForecast" href="https://forecast.weather.gov/MapClick.php?lat=33.3062&lon=-111.8413" target="_blank" rel="noopener noreferrer" title="Local Weather Forecast (Chandler, AZ)"
-          class="px-2.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold flex items-center gap-1 transition active:scale-95">
-          <span>Forecast</span>
-        </a>
+          <button id="btnOpenSim"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold">
+            Sim
+          </button>
 
-        <button id="btnOpenSim" title="Crowd Simulator"
-          class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition active:scale-95">
-          Sim
-        </button>
+          <button id="btnHostReset"
+            class="px-2.5 py-1.5 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-bold">
+            Reset
+          </button>
 
-        <button id="btnHostReset" title="Host Reset (Start New Session)"
-          class="px-2.5 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/30 text-amber-300 text-xs font-semibold transition active:scale-95">
-          Reset
-        </button>
-
-        <button id="btnOpenBackup" title="Encrypted Backup & Recovery"
-          class="p-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition active:scale-95">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-          </svg>
-        </button>
+          <button id="btnOpenBackup" title="Backup & Restore"
+            class="px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold">
+            Backup
+          </button>
+        </div>
       </div>
     </div>
   </header>
 
   <!-- ===================================================================== -->
-  <!-- ONBOARDING SCREEN (First Page with Mandatory M/F Gender Selector)     -->
+  <!-- MAIN APP CONTAINER (4 Bottom Tabs: Profile, Meet, People, Leaders)    -->
   <!-- ===================================================================== -->
-  <main id="onboardingScreen" class="flex-1 flex items-center justify-center p-4">
-    <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl space-y-5">
-      <div class="text-center space-y-1.5">
-        <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
-          <span>Court Mixer</span>
-          <span>•</span>
-          <span>M ↔ F Double-Blind</span>
+  <div id="mainApp" class="flex-1 flex flex-col max-w-lg w-full mx-auto pb-24">
+
+    <!-- =================================================================== -->
+    <!-- TAB 1: PROFILE (First Tab - Create or Edit Profile)                 -->
+    <!-- =================================================================== -->
+    <section id="tabProfile" class="p-4 flex-1 flex items-center justify-center">
+      <div class="w-full bg-slate-900 border border-slate-800 rounded-3xl p-5 shadow-2xl space-y-4">
+        <div class="text-center">
+          <h2 class="text-2xl font-black text-white">Your Profile</h2>
         </div>
-        <h1 class="text-2xl font-extrabold text-white tracking-tight">Join the Floor</h1>
-        <p class="text-xs text-slate-400">
-          Get your 3-digit badge &amp; QR code. Contact info stays AES-256 encrypted until mutual interest.
-        </p>
-      </div>
 
-      <!-- Mandatory Gender Selection (M or F) -->
-      <div class="space-y-2">
-        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">
-          Select Your Gender <span class="text-rose-400">*</span>
-        </label>
-        <div class="grid grid-cols-2 gap-3" id="genderSelectorGroup">
-          <button type="button" data-gender="M"
-            class="gender-option py-3.5 px-4 rounded-2xl border-2 border-slate-700 bg-slate-800/70 hover:bg-slate-800 text-slate-200 font-bold text-base flex items-center justify-center gap-2 transition active:scale-95">
-            <span class="w-7 h-7 rounded-full bg-sky-500/20 text-sky-300 flex items-center justify-center text-sm font-black">M</span>
-            <span>Male</span>
-          </button>
-          <button type="button" data-gender="F"
-            class="gender-option py-3.5 px-4 rounded-2xl border-2 border-slate-700 bg-slate-800/70 hover:bg-slate-800 text-slate-200 font-bold text-base flex items-center justify-center gap-2 transition active:scale-95">
-            <span class="w-7 h-7 rounded-full bg-pink-500/20 text-pink-300 flex items-center justify-center text-sm font-black">F</span>
-            <span>Female</span>
-          </button>
-        </div>
-        <p class="text-[11px] text-slate-400">
-          Rule: Males (<span class="text-sky-300 font-semibold">M</span>) can only log &amp; match with Females (<span class="text-pink-300 font-semibold">F</span>), and vice versa.
-        </p>
-      </div>
-
-      <!-- First Name / Display Name -->
-      <div class="space-y-1.5">
-        <label for="inputName" class="block text-xs font-bold uppercase tracking-wider text-slate-300">
-          First Name <span class="text-rose-400">*</span>
-        </label>
-        <input id="inputName" type="text" maxlength="24" placeholder="e.g., Jordan"
-          class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm font-medium focus:outline-none focus:border-indigo-500" />
-      </div>
-
-      <!-- 3-Digit Badge Number -->
-      <div class="space-y-1.5">
-        <div class="flex items-center justify-between">
-          <label for="inputBadge" class="block text-xs font-bold uppercase tracking-wider text-slate-300">
-            Your 3-Digit Badge # <span class="text-rose-400">*</span>
+        <!-- Gender Selection (M or F) -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">
+            Gender
           </label>
-          <button type="button" id="btnRandomBadge"
-            class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 transition">
-            Randomize #
-          </button>
-        </div>
-        <input id="inputBadge" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="101 - 699"
-          class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-white text-center text-2xl font-black tracking-[0.25em] placeholder-slate-600 focus:outline-none focus:border-indigo-500" />
-      </div>
-
-      <!-- Optional Photo Thumbnail Picker (Auto-compressed for fast QR/Cloud sync) -->
-      <div class="space-y-1.5">
-        <label class="block text-xs font-bold uppercase tracking-wider text-slate-300">
-          Optional Photo Thumbnail
-        </label>
-        <div class="flex items-center gap-3 bg-slate-950 border border-slate-700 rounded-2xl p-2.5">
-          <div id="onboardingPhotoPreview" class="w-12 h-12 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-500 text-xs font-bold overflow-hidden shrink-0">
-            Photo
+          <div class="grid grid-cols-2 gap-3" id="genderSelectorGroup">
+            <button type="button" data-gender="M"
+              class="gender-option py-3.5 px-4 rounded-2xl border-2 border-slate-700 bg-slate-800/70 hover:bg-slate-800 text-slate-200 font-black text-lg flex items-center justify-center gap-2 transition active:scale-95">
+              <span class="w-7 h-7 rounded-full bg-sky-500/20 text-sky-300 flex items-center justify-center text-sm font-black">M</span>
+              <span>Male</span>
+            </button>
+            <button type="button" data-gender="F"
+              class="gender-option py-3.5 px-4 rounded-2xl border-2 border-slate-700 bg-slate-800/70 hover:bg-slate-800 text-slate-200 font-black text-lg flex items-center justify-center gap-2 transition active:scale-95">
+              <span class="w-7 h-7 rounded-full bg-pink-500/20 text-pink-300 flex items-center justify-center text-sm font-black">F</span>
+              <span>Female</span>
+            </button>
           </div>
-          <div class="flex-1 min-w-0">
-            <label for="inputPhoto" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 cursor-pointer transition">
-              <span>Choose / Snap Photo</span>
+        </div>
+
+        <!-- First Name -->
+        <div class="space-y-1.5">
+          <label for="inputName" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">
+            Name
+          </label>
+          <input id="inputName" type="text" maxlength="24" placeholder="First name"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-base font-bold focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <!-- 3-Digit Badge Number -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <label for="inputBadge" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">
+              Badge #
             </label>
-            <input id="inputPhoto" type="file" accept="image/*" capture="user" class="hidden" />
-            <p class="text-[10px] text-slate-500 mt-1 truncate">Shown to people you meet on the floor.</p>
+            <button type="button" id="btnRandomBadge"
+              class="text-xs font-bold text-indigo-400 hover:text-indigo-300 transition">
+              New #
+            </button>
           </div>
-          <button type="button" id="btnClearPhoto" class="hidden text-xs text-rose-400 hover:text-rose-300 font-semibold px-2">
-            Remove
-          </button>
+          <input id="inputBadge" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="3" placeholder="101"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-white text-center text-2xl font-black tracking-[0.25em] placeholder-slate-600 focus:outline-none focus:border-indigo-500" />
         </div>
-      </div>
 
-      <!-- Optional 1-Line Tag / Icebreaker -->
-      <div class="space-y-1.5">
-        <label for="inputBio" class="block text-xs font-bold uppercase tracking-wider text-slate-300">
-          1-Line Tag / Icebreaker
-        </label>
-        <input id="inputBio" type="text" maxlength="60" placeholder="e.g., Trail runner • Blue hoodie"
-          class="w-full px-4 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500" />
-      </div>
-
-      <!-- Encrypted Contact Info (Locked until mutual match) -->
-      <div class="space-y-1.5">
-        <label for="inputContact" class="block text-xs font-bold uppercase tracking-wider text-slate-300">
-          Contact Info (Phone / IG / Email) <span class="text-rose-400">*</span>
-        </label>
-        <input id="inputContact" type="text" maxlength="80" placeholder="e.g., @jordan.az or 480-555-0192"
-          class="w-full px-4 py-2.5 rounded-2xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-sm focus:outline-none focus:border-indigo-500" />
-        <p class="text-[11px] text-slate-400">
-          Encrypted with AES-256-GCM. Only revealed if you both tap <span class="text-emerald-400 font-semibold">Interested</span>.
-        </p>
-      </div>
-
-      <!-- Onboarding Error Banner -->
-      <div id="onboardingError" class="hidden p-3 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-xs font-medium"></div>
-
-      <!-- Submit & Restore Actions -->
-      <div class="space-y-2.5 pt-1">
-        <button type="button" id="btnJoinGame"
-          class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-base shadow-lg shadow-indigo-600/25 transition active:scale-[0.98]">
-          Enter Court Mixer
-        </button>
-        <div class="flex items-center justify-between text-xs pt-1">
-          <button type="button" id="btnShowJoinQrFromOnboarding" class="text-emerald-400 hover:text-emerald-300 font-semibold">
-            Show Join QR for Phones
-          </button>
-          <button type="button" id="btnCloudSetupFromOnboarding" class="text-sky-400 hover:text-sky-300 font-semibold">
-            Connect Cloud DB
-          </button>
-          <button type="button" id="btnRestoreFromOnboarding" class="text-slate-400 hover:text-slate-200 font-medium">
-            Restore Backup
-          </button>
+        <!-- Photo Thumbnail Picker -->
+        <div class="space-y-1.5">
+          <label class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">
+            Photo
+          </label>
+          <div class="flex items-center gap-3 bg-slate-950 border border-slate-700 rounded-2xl p-2.5">
+            <div id="onboardingPhotoPreview" class="w-14 h-14 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-slate-500 text-xs font-bold overflow-hidden shrink-0">
+              Photo
+            </div>
+            <div class="flex-1 min-w-0">
+              <label for="inputPhoto" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-bold text-slate-100 cursor-pointer transition">
+                <span>Add Photo</span>
+              </label>
+              <input id="inputPhoto" type="file" accept="image/*" capture="user" class="hidden" />
+            </div>
+            <button type="button" id="btnClearPhoto" class="hidden text-xs text-rose-400 hover:text-rose-300 font-bold px-2">
+              Clear
+            </button>
+          </div>
         </div>
-      </div>
-    </div>
-  </main>
 
-  <!-- ===================================================================== -->
-  <!-- MAIN GAME INTERFACE                                                   -->
-  <!-- ===================================================================== -->
-  <div id="mainApp" class="hidden flex-1 flex flex-col max-w-lg w-full mx-auto pb-24">
-
-    <!-- Top Quick Stats & Scope Toggle (Current Session vs All Sessions) -->
-    <section class="px-3 pt-3 pb-2 space-y-2.5">
-      <div class="flex items-center justify-between gap-2 bg-slate-900 border border-slate-800 rounded-2xl p-2">
-        <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
-          <button id="btnScopeCurrent" class="px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition">
-            This Session
-          </button>
-          <button id="btnScopeAll" class="px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition">
-            All Sessions
-          </button>
+        <!-- 1-Line Tag -->
+        <div class="space-y-1.5">
+          <label for="inputBio" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">
+            Tag
+          </label>
+          <input id="inputBio" type="text" maxlength="60" placeholder="e.g., Trail runner • Blue jacket"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-base font-medium focus:outline-none focus:border-indigo-500" />
         </div>
-        <div class="flex items-center gap-3 pr-2 text-xs">
-          <div class="text-center">
-            <div id="statMetCount" class="font-extrabold text-white text-sm">0</div>
-            <div class="text-[10px] text-slate-400 uppercase">Met</div>
-          </div>
-          <div class="text-center">
-            <div id="statLikedCount" class="font-extrabold text-amber-400 text-sm">0</div>
-            <div class="text-[10px] text-slate-400 uppercase">Liked</div>
-          </div>
-          <div class="text-center">
-            <div id="statMatchCount" class="font-extrabold text-emerald-400 text-sm">0</div>
-            <div class="text-[10px] text-slate-400 uppercase">Matches</div>
-          </div>
+
+        <!-- Contact Info -->
+        <div class="space-y-1.5">
+          <label for="inputContact" class="block text-xs font-extrabold uppercase tracking-wider text-slate-300">
+            Contact (Shared on Match)
+          </label>
+          <input id="inputContact" type="text" maxlength="80" placeholder="@handle or phone"
+            class="w-full px-4 py-3 rounded-2xl bg-slate-950 border border-slate-700 text-white placeholder-slate-500 text-base font-medium focus:outline-none focus:border-indigo-500" />
+        </div>
+
+        <!-- Validation Banner -->
+        <div id="onboardingError" class="hidden p-3 rounded-2xl bg-rose-500/15 border border-rose-500/40 text-rose-200 text-sm font-bold text-center"></div>
+
+        <!-- Submit Action -->
+        <div class="pt-1">
+          <button type="button" id="btnJoinGame"
+            class="w-full py-4 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-lg shadow-lg shadow-indigo-600/25 transition active:scale-[0.98]">
+            Save &amp; Meet
+          </button>
         </div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 1: MEET (3-Digit Keypad + My QR Code + Scan QR)                 -->
+    <!-- TAB 2: MEET (Keypad + QR + Active Floor OR Active Person Card)      -->
     <!-- =================================================================== -->
-    <section id="tabMeet" class="px-3 space-y-3 flex-1">
+    <section id="tabMeet" class="hidden px-3 pt-3 space-y-3 flex-1">
       <!-- My Own Badge & Scannable QR Card -->
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 flex items-center justify-between gap-3 shadow-lg">
         <div class="flex items-center gap-3 min-w-0">
@@ -291,154 +238,172 @@
             ?
           </div>
           <div class="space-y-1 min-w-0">
-            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-[11px] font-bold text-slate-300">
-              <span>MY BADGE</span>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-extrabold text-slate-300">
+              <span>YOU</span>
               <span id="myCardGenderBadge" class="px-1.5 py-0.2 rounded bg-sky-500/20 text-sky-300">M</span>
             </div>
             <div id="myBigBadgeNumber" class="text-3xl font-black tracking-widest text-white leading-none">
               ---
             </div>
-            <p id="myCardBioText" class="text-xs text-slate-400 truncate max-w-[155px]">
-              Show code or scan QR
+            <p id="myCardBioText" class="text-sm text-slate-300 truncate max-w-[160px]">
+              Ready
             </p>
-            <button id="btnEnlargeMyQr" class="text-xs font-semibold text-indigo-400 hover:text-indigo-300 inline-flex items-center gap-1 pt-0.5">
-              <span>Enlarge QR</span>
-            </button>
           </div>
         </div>
 
-        <!-- Live Generated QR Code encoding this user's 3-digit code + encrypted envelope -->
-        <div id="myQrWrapper" class="bg-white p-2 rounded-2xl shadow-inner shrink-0 cursor-pointer" title="Tap to enlarge your QR code">
+        <!-- Live Generated QR Code -->
+        <div id="myQrWrapper" class="bg-white p-2 rounded-2xl shadow-inner shrink-0 cursor-pointer" title="Tap to enlarge QR">
           <div id="myQrContainer" class="w-24 h-24 flex items-center justify-center"></div>
         </div>
       </div>
 
-      <!-- 3-Digit Entry Display + Action Bar -->
+      <!-- 3-Digit Entry Display + Scan / New Buttons -->
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3 shadow-lg">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">
-            Enter <span id="targetGenderPrompt" class="text-pink-400">Female (F)</span> Badge #
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-sm font-black uppercase tracking-wider text-slate-300">
+            Enter <span id="targetGenderPrompt" class="text-pink-400">Female</span> #
           </span>
-          <button id="btnOpenScanner"
-            class="px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/40 text-indigo-300 text-xs font-bold flex items-center gap-1.5 transition active:scale-95">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9V5a2 2 0 012-2h4M15 3h4a2 2 0 012 2v4M21 15v4a2 2 0 01-2 2h-4M9 21H5a2 2 0 01-2-2v-4" />
-            </svg>
-            <span>Scan QR</span>
-          </button>
+          <div class="flex items-center gap-2">
+            <button id="btnMeetNew" type="button"
+              class="hidden px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-extrabold transition active:scale-95">
+              New
+            </button>
+            <button id="btnOpenScanner" type="button"
+              class="px-3.5 py-1.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-extrabold flex items-center gap-1.5 transition active:scale-95">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M3 9V5a2 2 0 012-2h4M15 3h4a2 2 0 012 2v4M21 15v4a2 2 0 01-2 2h-4M9 21H5a2 2 0 01-2-2v-4" />
+              </svg>
+              <span>Scan</span>
+            </button>
+          </div>
         </div>
 
         <!-- 3-Digit Slot Display -->
-        <div class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto py-1">
+        <div class="grid grid-cols-3 gap-2.5 max-w-[240px] mx-auto">
           <div id="digitSlot0" class="h-14 rounded-2xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center text-3xl font-black text-white">_</div>
           <div id="digitSlot1" class="h-14 rounded-2xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center text-3xl font-black text-white">_</div>
           <div id="digitSlot2" class="h-14 rounded-2xl bg-slate-950 border-2 border-slate-700 flex items-center justify-center text-3xl font-black text-white">_</div>
         </div>
 
-        <!-- Inline Status / Validation Banner (e.g., Same-gender rejection or instant log confirmation) -->
-        <div id="keypadFeedback" class="hidden text-center text-xs font-semibold py-2 px-3 rounded-xl"></div>
+        <!-- Inline Error Banner (Only shown on invalid/same-gender input) -->
+        <div id="keypadFeedback" class="hidden text-center text-sm font-bold py-2 px-3 rounded-xl"></div>
 
-        <!-- Numeric Keypad (Instant trigger on 3rd digit) -->
-        <div class="grid grid-cols-3 gap-2 pt-1">
-          <button type="button" data-key="1" class="keypad-btn h-13 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xl font-bold transition active:scale-95">1</button>
-          <button type="button" data-key="2" class="keypad-btn h-13 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xl font-bold transition active:scale-95">2</button>
-          <button type="button" data-key="3" class="keypad-btn h-13 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xl font-bold transition active:scale-95">3</button>
-          <button type="button" data-key="4" class="keypad-btn h-13 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xl font-bold transition active:scale-95">4</button>
-          <button type="button" data-key="5" class="keypad-btn h-13 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xl font-bold transition active:scale-95">5</button>
-          <button type="button" data-key="6" class="keypad-btn h-13 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xl font-bold transition active:scale-95">6</button>
-          <button type="button" data-key="7" class="keypad-btn h-13 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xl font-bold transition active:scale-95">7</button>
-          <button type="button" data-key="8" class="keypad-btn h-13 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xl font-bold transition active:scale-95">8</button>
-          <button type="button" data-key="9" class="keypad-btn h-13 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xl font-bold transition active:scale-95">9</button>
-          <button type="button" id="btnKeypadClear" class="h-13 py-3 rounded-2xl bg-slate-800/60 hover:bg-slate-700 text-slate-300 text-xs font-bold uppercase tracking-wider transition active:scale-95">Clear</button>
-          <button type="button" data-key="0" class="keypad-btn h-13 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-xl font-bold transition active:scale-95">0</button>
-          <button type="button" id="btnKeypadBack" class="h-13 py-3 rounded-2xl bg-slate-800/60 hover:bg-slate-700 text-slate-300 text-sm font-bold transition active:scale-95">⌫</button>
+        <!-- Numeric Keypad -->
+        <div class="grid grid-cols-3 gap-2">
+          <button type="button" data-key="1" class="keypad-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-2xl font-black transition active:scale-95">1</button>
+          <button type="button" data-key="2" class="keypad-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-2xl font-black transition active:scale-95">2</button>
+          <button type="button" data-key="3" class="keypad-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-2xl font-black transition active:scale-95">3</button>
+          <button type="button" data-key="4" class="keypad-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-2xl font-black transition active:scale-95">4</button>
+          <button type="button" data-key="5" class="keypad-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-2xl font-black transition active:scale-95">5</button>
+          <button type="button" data-key="6" class="keypad-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-2xl font-black transition active:scale-95">6</button>
+          <button type="button" data-key="7" class="keypad-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-2xl font-black transition active:scale-95">7</button>
+          <button type="button" data-key="8" class="keypad-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-2xl font-black transition active:scale-95">8</button>
+          <button type="button" data-key="9" class="keypad-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-2xl font-black transition active:scale-95">9</button>
+          <button type="button" id="btnKeypadClear" class="py-3 rounded-2xl bg-slate-800/60 hover:bg-slate-700 text-slate-300 text-sm font-extrabold uppercase tracking-wider transition active:scale-95">Clear</button>
+          <button type="button" data-key="0" class="keypad-btn py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white text-2xl font-black transition active:scale-95">0</button>
+          <button type="button" id="btnKeypadBack" class="py-3 rounded-2xl bg-slate-800/60 hover:bg-slate-700 text-slate-300 text-lg font-extrabold transition active:scale-95">⌫</button>
         </div>
       </div>
 
-      <!-- Recent / Active Floor Roster Quick-Tap (Shows eligible opposite-gender people in room) -->
-      <div class="bg-slate-900/70 border border-slate-800 rounded-3xl p-3.5 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Active Floor Badges (Test Directory)</span>
-          <span id="rosterFilterBadge" class="text-[11px] text-slate-400">Showing M &amp; F</span>
+      <!-- SHARED SPACE: Either Active Person Spotlight OR Opposite-Gender Active Floor Badges -->
+      <div id="meetDynamicStage" class="bg-slate-900 border border-slate-800 rounded-3xl p-4 shadow-lg">
+        <!-- View A: Active Person Card (Shown right after entering a # or scanning QR) -->
+        <div id="activePersonSpotlight" class="hidden space-y-3"></div>
+
+        <!-- View B: Opposite-Gender Floor Badges (Shown by default & when "New" is tapped) -->
+        <div id="floorRosterPanel" class="space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Nearby Badges</span>
+            <span id="rosterFilterBadge" class="text-xs font-bold text-slate-400">Opposite Gender</span>
+          </div>
+          <div id="floorRosterChips" class="flex flex-wrap gap-2"></div>
         </div>
-        <div id="floorRosterChips" class="flex flex-wrap gap-1.5"></div>
       </div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 2: MET & MATCHES (Double-Blind Likes & Unlocked Contact Info)   -->
+    <!-- TAB 3: PEOPLE (All Met People, Likes & Unlocked Contacts)           -->
     <!-- =================================================================== -->
-    <section id="tabPeople" class="hidden px-3 space-y-3 flex-1">
+    <section id="tabPeople" class="hidden px-3 pt-3 space-y-3 flex-1">
       <div class="flex items-center justify-between gap-2">
-        <input id="searchMetInput" type="text" placeholder="Filter by name or #..."
-          class="flex-1 px-3.5 py-2 rounded-2xl bg-slate-900 border border-slate-800 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+        <input id="searchMetInput" type="text" placeholder="Search name or #..."
+          class="flex-1 px-4 py-2.5 rounded-2xl bg-slate-900 border border-slate-800 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
         <button id="btnSyncOnlineMatches"
-          class="px-3.5 py-2 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold shadow transition active:scale-95 shrink-0">
-          Sync Matches
+          class="px-4 py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-black shadow transition active:scale-95 shrink-0">
+          Find
         </button>
       </div>
 
-      <div id="metListContainer" class="space-y-2.5"></div>
+      <div id="metListContainer" class="space-y-3"></div>
     </section>
 
     <!-- =================================================================== -->
-    <!-- TAB 3: LEADERBOARD (Most Met, Most Liked, Most Matches)             -->
+    <!-- TAB 4: LEADERS (Ranked Strictly by Most People Met)                 -->
     <!-- =================================================================== -->
-    <section id="tabLeaderboard" class="hidden px-3 space-y-3 flex-1">
+    <section id="tabLeaderboard" class="hidden px-3 pt-3 space-y-3 flex-1">
       <div class="bg-slate-900 border border-slate-800 rounded-3xl p-4 space-y-3">
         <div class="flex items-center justify-between">
-          <h2 class="text-sm font-extrabold uppercase tracking-wider text-white">Court Standings</h2>
-          <span id="leaderboardScopeTag" class="text-xs font-semibold text-indigo-400">Current Session</span>
+          <h2 class="text-base font-black uppercase tracking-wider text-white">Most Met</h2>
+          <div class="flex items-center gap-1 bg-slate-950 p-1 rounded-xl border border-slate-800">
+            <button id="btnScopeCurrent" class="px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white transition">
+              Round
+            </button>
+            <button id="btnScopeAll" class="px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white transition">
+              All
+            </button>
+          </div>
         </div>
-        <div id="leaderboardList" class="space-y-2"></div>
+        <div id="leaderboardList" class="space-y-2.5"></div>
       </div>
     </section>
 
   </div>
 
   <!-- ===================================================================== -->
-  <!-- UNDO TOAST BAR (4.5s window after instant 3-digit log)                -->
+  <!-- UNDO TOAST BAR                                                        -->
   <!-- ===================================================================== -->
   <div id="undoToast" class="hidden fixed bottom-20 left-3 right-3 max-w-lg mx-auto z-40 bg-slate-800 border border-indigo-500/50 text-white px-4 py-3 rounded-2xl shadow-2xl flex items-center justify-between gap-3">
-    <div class="text-xs font-semibold truncate" id="undoToastText">Logged #---</div>
-    <button id="btnUndoMeet" class="px-3 py-1 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-bold shrink-0">
+    <div class="text-sm font-bold truncate" id="undoToastText">Logged #---</div>
+    <button id="btnUndoMeet" class="px-3.5 py-1.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs font-extrabold shrink-0">
       Undo
     </button>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- BOTTOM NAVIGATION BAR                                                 -->
+  <!-- BOTTOM NAVIGATION BAR (4 Tabs: Profile, Meet, People, Leaders)        -->
   <!-- ===================================================================== -->
-  <nav id="bottomNav" class="hidden fixed bottom-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur border-t border-slate-800 px-3 py-2">
-    <div class="max-w-lg mx-auto grid grid-cols-3 gap-2">
-      <button data-tab="Meet" class="nav-tab-btn py-2 rounded-2xl bg-indigo-600 text-white font-bold text-xs flex flex-col items-center gap-0.5 transition">
-        <span>Meet / QR</span>
+  <nav id="bottomNav" class="fixed bottom-0 left-0 right-0 z-30 bg-slate-900/95 backdrop-blur border-t border-slate-800 px-2.5 py-2">
+    <div class="max-w-lg mx-auto grid grid-cols-4 gap-1.5">
+      <button data-tab="Profile" class="nav-tab-btn py-2.5 rounded-2xl bg-indigo-600 text-white font-extrabold text-sm transition">
+        Profile
       </button>
-      <button data-tab="People" class="nav-tab-btn py-2 rounded-2xl bg-slate-800/70 text-slate-400 hover:text-white font-bold text-xs flex flex-col items-center gap-0.5 transition">
-        <span>People &amp; Likes</span>
+      <button data-tab="Meet" class="nav-tab-btn py-2.5 rounded-2xl bg-slate-800/70 text-slate-400 hover:text-white font-extrabold text-sm transition">
+        Meet
       </button>
-      <button data-tab="Leaderboard" class="nav-tab-btn py-2 rounded-2xl bg-slate-800/70 text-slate-400 hover:text-white font-bold text-xs flex flex-col items-center gap-0.5 transition">
-        <span>Leaderboard</span>
+      <button data-tab="People" class="nav-tab-btn py-2.5 rounded-2xl bg-slate-800/70 text-slate-400 hover:text-white font-extrabold text-sm transition">
+        People
+      </button>
+      <button data-tab="Leaderboard" class="nav-tab-btn py-2.5 rounded-2xl bg-slate-800/70 text-slate-400 hover:text-white font-extrabold text-sm transition">
+        Leaders
       </button>
     </div>
   </nav>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 1: QR CODE SCANNER (Camera + Manual QR Payload Paste/Test)      -->
+  <!-- MODAL 1: QR CODE SCANNER                                              -->
   <!-- ===================================================================== -->
   <div id="scannerModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-2xl">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-white">Scan Attendee QR Code</h3>
-        <button id="btnCloseScanner" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Close</button>
+        <h3 class="text-lg font-black text-white">Scan Badge QR</h3>
+        <button id="btnCloseScanner" class="px-3.5 py-1.5 rounded-xl bg-slate-800 text-slate-200 text-xs font-bold">Close</button>
       </div>
       <div id="qrReaderViewport" class="w-full rounded-2xl overflow-hidden bg-slate-950 border border-slate-800 min-h-[220px]"></div>
       <div id="scannerStatusMsg" class="text-xs text-slate-400 text-center">
-        Point camera at another player's QR code to read their 3-digit badge &amp; encrypted contact envelope.
+        Point camera at a player's QR code.
       </div>
-      <!-- Simulated QR Payload Test Bar for desktop/single-device testing -->
       <div class="pt-2 border-t border-slate-800 space-y-2">
-        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Quick Test: Simulate Scanning a Badge QR</div>
+        <div class="text-xs font-extrabold uppercase tracking-wider text-slate-400">Quick Test Scan</div>
         <div id="simScanQrButtons" class="flex flex-wrap gap-1.5"></div>
       </div>
     </div>
@@ -450,44 +415,34 @@
   <div id="myQrModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
       <div class="space-y-1">
-        <div class="text-xs font-bold uppercase tracking-wider text-indigo-400">Scan to Log Meeting</div>
         <div id="modalMyBadgeBig" class="text-4xl font-black text-white tracking-widest">#---</div>
-        <div id="modalMyNameGender" class="text-sm font-semibold text-slate-300">Player</div>
+        <div id="modalMyNameGender" class="text-base font-bold text-slate-300">Player</div>
       </div>
       <div class="bg-white p-4 rounded-3xl inline-block mx-auto shadow-xl">
         <div id="enlargedMyQrContainer" class="w-56 h-56 flex items-center justify-center"></div>
       </div>
-      <p class="text-[11px] text-slate-400 break-all font-mono bg-slate-950 p-2 rounded-xl border border-slate-800" id="qrPayloadPreview"></p>
-      <button id="btnCloseMyQrModal" class="w-full py-3 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm">
+      <button id="btnCloseMyQrModal" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-base">
         Done
       </button>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 3: JOIN / INVITE APP QR CODE (For Real Phones to Scan & Open)   -->
+  <!-- MODAL 3: JOIN / INVITE APP QR CODE                                    -->
   <!-- ===================================================================== -->
   <div id="joinAppQrModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-sm bg-slate-900 border border-slate-800 rounded-3xl p-6 text-center space-y-4 shadow-2xl">
       <div class="space-y-1">
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-[11px] font-bold">
-          <span>Court Entry QR</span>
-        </div>
-        <h3 class="text-lg font-extrabold text-white">Scan to Join Court Mixer</h3>
-        <p class="text-xs text-slate-400">
-          Have players scan this QR code with their phone camera to open the web app and get their 3-digit badge.
-        </p>
+        <h3 class="text-xl font-black text-white">Share &amp; Install</h3>
+        <p class="text-sm text-slate-300">Scan with phone camera to open.</p>
       </div>
-
       <div class="bg-white p-4 rounded-3xl inline-block mx-auto shadow-xl">
         <div id="joinAppQrContainer" class="w-56 h-56 flex items-center justify-center"></div>
       </div>
-
-      <!-- Editable URL input in case the host wants to paste a public tunnel/hosted HTTPS URL -->
+      <div class="p-3 rounded-2xl bg-slate-950 border border-slate-800 text-xs text-slate-300 leading-relaxed">
+        <span class="font-extrabold text-emerald-300">Install Tip:</span> Tap your browser's <span class="font-bold text-white">Share</span> or <span class="font-bold text-white">Menu (⋮)</span> icon and choose <span class="font-bold text-white">Add to Home Screen</span>.
+      </div>
       <div class="space-y-1.5 text-left">
-        <label for="joinUrlInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
-          App URL Encoded in QR (Editable)
-        </label>
         <div class="flex gap-1.5">
           <input id="joinUrlInput" type="text"
             class="flex-1 px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-xs text-slate-200 focus:outline-none focus:border-emerald-500" />
@@ -496,26 +451,22 @@
           </button>
         </div>
         <p id="localUrlWarning" class="hidden text-[11px] text-amber-300 leading-snug">
-          Note: You are currently viewing a local/preview URL. Host this single HTML file on any HTTPS link (e.g., Netlify Drop, GitHub Pages, Vercel) so other phones can load it over the internet.
+          Host on HTTPS so other phones can load this URL.
         </p>
       </div>
-
-      <button id="btnCloseJoinQrModal" class="w-full py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-sm">
-        Close
+      <button id="btnCloseJoinQrModal" class="w-full py-3.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-base">
+        Done
       </button>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 4: CROWD SIMULATOR (Test M & F Attendees, Likes & Unlocks)      -->
+  <!-- MODAL 4: CROWD SIMULATOR                                              -->
   <!-- ===================================================================== -->
   <div id="simModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-2xl max-h-[85vh] flex flex-col">
       <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-base font-extrabold text-white">Floor Crowd Simulator</h3>
-          <p class="text-xs text-slate-400">Toggle who likes you back to test mutual AES-256 unlocks.</p>
-        </div>
+        <h3 class="text-lg font-black text-white">Crowd Simulator</h3>
         <button id="btnCloseSim" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Close</button>
       </div>
       <div id="simAttendeesList" class="space-y-2 overflow-y-auto pr-1 flex-1"></div>
@@ -528,76 +479,65 @@
   <div id="backupModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-extrabold text-white">Encrypted Session Backup</h3>
+        <h3 class="text-lg font-black text-white">Backup &amp; Restore</h3>
         <button id="btnCloseBackup" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Close</button>
       </div>
 
-      <p class="text-xs text-slate-400">
-        Your identity, met list, pair hashes, and encrypted contact envelopes are encrypted with <span class="text-slate-200 font-semibold">PBKDF2 + AES-256-GCM</span> before export.
-      </p>
-
-      <!-- Export Section -->
       <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-        <div class="text-xs font-bold uppercase tracking-wider text-indigo-400">1. Create Encrypted Backup</div>
-        <input id="backupPassphrase" type="password" placeholder="Enter recovery passphrase..."
+        <div class="text-xs font-bold uppercase tracking-wider text-indigo-400">1. Export Backup</div>
+        <input id="backupPassphrase" type="password" placeholder="Passphrase..."
           class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
         <button id="btnGenerateBackup" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold">
-          Encrypt &amp; Copy Recovery Bundle
+          Encrypt &amp; Copy
         </button>
-        <textarea id="backupExportOutput" rows="3" readonly placeholder="Encrypted recovery bundle appears here..."
+        <textarea id="backupExportOutput" rows="3" readonly placeholder="Backup bundle..."
           class="w-full p-2 rounded-xl bg-slate-900 border border-slate-800 text-[11px] font-mono text-emerald-300 focus:outline-none"></textarea>
       </div>
 
-      <!-- Restore Section -->
       <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3.5 space-y-2.5">
-        <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Restore From Backup</div>
-        <textarea id="restoreBundleInput" rows="3" placeholder="Paste encrypted backup JSON here..."
+        <div class="text-xs font-bold uppercase tracking-wider text-emerald-400">2. Restore Backup</div>
+        <textarea id="restoreBundleInput" rows="3" placeholder="Paste backup JSON..."
           class="w-full p-2 rounded-xl bg-slate-900 border border-slate-700 text-[11px] font-mono text-slate-200 focus:outline-none"></textarea>
-        <input id="restorePassphrase" type="password" placeholder="Enter recovery passphrase..."
+        <input id="restorePassphrase" type="password" placeholder="Passphrase..."
           class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-500" />
         <button id="btnRestoreBackup" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold">
-          Decrypt &amp; Restore Session
+          Restore
         </button>
       </div>
 
       <div id="backupFeedback" class="hidden text-xs font-semibold p-2.5 rounded-xl text-center"></div>
 
-      <!-- Wipe Local Storage Test Control -->
       <div class="pt-2 border-t border-slate-800 flex items-center justify-between">
-        <span class="text-[11px] text-slate-500">Test browser storage eviction:</span>
+        <span class="text-xs text-slate-500">Reset local data:</span>
         <button id="btnWipeLocal" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 text-xs font-bold">
-          Wipe Local Storage
+          Wipe Storage
         </button>
       </div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- MODAL 6: SERVERLESS CLOUD SYNC (Zero-PII Firebase Realtime DB Relay)  -->
+  <!-- MODAL 6: LIVE MULTI-PHONE SYNC                                        -->
   <!-- ===================================================================== -->
   <div id="cloudSyncModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-slate-900 border border-slate-800 rounded-3xl p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
         <div>
-          <h3 class="text-base font-extrabold text-white">Live Multi-Phone Sync</h3>
-          <p class="text-[11px] text-sky-400 font-semibold">Zero Plain-Text PII • Client-Encrypted Relay</p>
+          <h3 class="text-lg font-black text-white">Live Multi-Phone Sync</h3>
+          <p class="text-xs text-sky-400 font-semibold">Firebase Realtime Database Relay</p>
         </div>
         <button id="btnCloseCloudSync" class="px-3 py-1 rounded-xl bg-slate-800 text-slate-300 text-xs font-bold">Close</button>
       </div>
 
-      <p class="text-xs text-slate-400 leading-relaxed">
-        Paste a free <span class="text-white font-semibold">Firebase Realtime Database URL</span> (e.g. <code class="text-sky-300">https://your-app-default-rtdb.firebaseio.com</code>). Only 3-digit badge metadata, <code class="text-emerald-300">AES-256</code> encrypted contact envelopes, and blind <code class="text-amber-300">SHA-256</code> like tokens are transmitted.
-      </p>
-
       <div class="space-y-2 bg-slate-950 border border-slate-800 rounded-2xl p-3.5">
-        <label for="firebaseDbUrlInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <label for="firebaseDbUrlInput" class="block text-xs font-bold uppercase tracking-wider text-slate-400">
           Firebase Realtime Database URL
         </label>
         <input id="firebaseDbUrlInput" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com"
           class="w-full px-3 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
 
-        <label for="cloudEventRoomInput" class="block text-[11px] font-bold uppercase tracking-wider text-slate-400 pt-1">
-          Event Room Code (Shared by All Phones)
+        <label for="cloudEventRoomInput" class="block text-xs font-bold uppercase tracking-wider text-slate-400 pt-1">
+          Event Room Code
         </label>
         <input id="cloudEventRoomInput" type="text" placeholder="COURT-ARENA-2026"
           class="w-full px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-sky-500" />
@@ -613,24 +553,14 @@
       </div>
 
       <div id="cloudSyncStatusBanner" class="hidden text-xs font-semibold p-2.5 rounded-xl text-center"></div>
-
-      <!-- Transparent Privacy Audit Box showing exact outbound JSON -->
-      <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-1.5">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Privacy Guarantee (Outbound Payload Preview)</div>
-        <pre id="cloudOutboundPreview" class="text-[10px] font-mono text-emerald-300 overflow-x-auto whitespace-pre-wrap break-all">Connect a database URL to inspect live encrypted records.</pre>
-      </div>
+      <div id="cloudSyncDiagnostic" class="hidden text-[11px] font-mono bg-slate-950 border border-slate-800 text-slate-300 p-2.5 rounded-xl break-all"></div>
     </div>
   </div>
 
   <!-- ===================================================================== -->
-  <!-- APPLICATION SCRIPT (Web Crypto, State, M↔F Rules, QR & Simulation)    -->
+  <!-- APPLICATION SCRIPT                                                    -->
   <!-- ===================================================================== -->
   <script>
-    /**
-     * CryptoEngine:
-     * Handles SHA-256 deterministic pair hashes, directional blind like commitments,
-     * AES-256-GCM contact envelope encryption/decryption, and PBKDF2 encrypted backups.
-     */
     const CryptoEngine = {
       encoder: new TextEncoder(),
       decoder: new TextDecoder(),
@@ -664,24 +594,15 @@
         return this.bufToHex(hash);
       },
 
-      /**
-       * Computes a canonical pair hash regardless of who entered whose badge first.
-       */
       async computePairHash(eventSalt, idA, idB) {
         const [first, second] = [String(idA), String(idB)].sort();
         return this.sha256Hex(`${eventSalt}:${first}:${second}`);
       },
 
-      /**
-       * Computes a blind directional like commitment token.
-       */
       async computeLikeToken(pairHash, userId) {
         return this.sha256Hex(`${pairHash}:LIKE:${userId}`);
       },
 
-      /**
-       * Derives an AES-256-GCM key bound to the canonical pair hash.
-       */
       async derivePairKey(pairHash) {
         const rawKey = await crypto.subtle.digest('SHA-256', this.encoder.encode(`PAIR_KEY:${pairHash}`));
         return crypto.subtle.importKey('raw', rawKey, { name: 'AES-GCM' }, false, ['encrypt', 'decrypt']);
@@ -709,7 +630,7 @@
           const plainBuf = await crypto.subtle.decrypt({ name: 'AES-GCM', iv }, key, ct);
           return this.decoder.decode(plainBuf);
         } catch (err) {
-          return '[Decryption Error]';
+          return '[Locked]';
         }
       },
 
@@ -763,9 +684,6 @@
       },
     };
 
-    /**
-     * Subtle Web Audio Chime for instant confirmation & match unlock feedback.
-     */
     function playChime(type = 'meet') {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -805,9 +723,6 @@
       } catch (_) {}
     }
 
-    /**
-     * Application State & Simulated Court Crowd
-     */
     const STORAGE_KEY = 'court_mixer_state_v3';
 
     const DEFAULT_CROWD = [
@@ -823,20 +738,21 @@
 
     let appState = {
       eventSalt: 'COURT-ARENA-2026',
-      firebaseUrl: '', // Optional Firebase Realtime Database base URL for multi-phone zero-PII sync
+      firebaseUrl: '',
       forecastUrl: 'https://forecast.weather.gov/MapClick.php?lat=33.3062&lon=-111.8413',
       sessionNumber: 1,
-      user: null, // { id, badge, gender: 'M'|'F', name, bio, contact }
+      user: null,
       crowd: JSON.parse(JSON.stringify(DEFAULT_CROWD)),
-      // meetings: Array of { pairHash, sessionNumber, otherBadge, otherGender, otherName, otherBio, envelope, decryptedContact, iLiked, theyLiked, matched, timestamp }
       meetings: [],
     };
 
     let selectedOnboardingGender = null;
-    let selectedOnboardingPhoto = null; // Compressed JPEG data URL (96x96)
+    let selectedOnboardingPhoto = null;
     let enteredDigits = '';
-    let activeTab = 'Meet';
-    let scopeFilter = 'current'; // 'current' | 'all'
+    let activeTab = 'Profile'; // 'Profile' | 'Meet' | 'People' | 'Leaderboard'
+    let activeSpotlightBadge = null; // Badge # currently shown in the Meet tab spotlight (null = show Floor Badges)
+    let isTestModeVisible = false;
+    let scopeFilter = 'current';
     let undoTimer = null;
     let lastLoggedPairHash = null;
     let html5QrInstance = null;
@@ -901,13 +817,13 @@
       });
     }
 
-    function renderAvatarMarkup(photoUrl, name, gender, sizeClasses = 'w-10 h-10 text-xs') {
+    function renderAvatarMarkup(photoUrl, name, gender, sizeClasses = 'w-12 h-12 text-sm') {
       if (photoUrl) {
-        return `<img src="${photoUrl}" alt="${name || 'User'}" class="${sizeClasses} rounded-xl object-cover border border-slate-700 shrink-0" />`;
+        return `<img src="${photoUrl}" alt="${name || 'User'}" class="${sizeClasses} rounded-2xl object-cover border border-slate-700 shrink-0" />`;
       }
       const initials = (name || '?').trim().slice(0, 2).toUpperCase();
       const bg = gender === 'F' ? 'bg-pink-500/20 text-pink-300 border-pink-500/30' : 'bg-sky-500/20 text-sky-300 border-sky-500/30';
-      return `<div class="${sizeClasses} rounded-xl ${bg} border flex items-center justify-center font-extrabold shrink-0">${initials}</div>`;
+      return `<div class="${sizeClasses} rounded-2xl ${bg} border flex items-center justify-center font-black shrink-0">${initials}</div>`;
     }
 
     function saveState() {
@@ -923,6 +839,9 @@
         const params = new URLSearchParams(window.location.search);
         const sharedDb = params.get('db');
         const sharedRoom = params.get('room');
+        if (params.get('test') === '1') {
+          isTestModeVisible = true;
+        }
 
         const raw = localStorage.getItem(STORAGE_KEY);
         if (raw) {
@@ -1071,20 +990,49 @@
       },
     };
 
+    function switchTab(tabName) {
+      if (!appState.user && tabName !== 'Profile') {
+        const errBox = document.getElementById('onboardingError');
+        errBox.textContent = 'Complete your profile first.';
+        errBox.classList.remove('hidden');
+        tabName = 'Profile';
+      }
+      activeTab = tabName;
+      document.querySelectorAll('.nav-tab-btn').forEach((b) => {
+        const isCurrent = b.getAttribute('data-tab') === activeTab;
+        b.classList.toggle('bg-indigo-600', isCurrent);
+        b.classList.toggle('text-white', isCurrent);
+        b.classList.toggle('bg-slate-800/70', !isCurrent);
+        b.classList.toggle('text-slate-400', !isCurrent);
+      });
+
+      document.getElementById('tabProfile').classList.toggle('hidden', activeTab !== 'Profile');
+      document.getElementById('tabMeet').classList.toggle('hidden', activeTab !== 'Meet');
+      document.getElementById('tabPeople').classList.toggle('hidden', activeTab !== 'People');
+      document.getElementById('tabLeaderboard').classList.toggle('hidden', activeTab !== 'Leaderboard');
+      refreshUI();
+    }
+
+    function clearActiveMeetSpotlight() {
+      activeSpotlightBadge = null;
+      document.getElementById('keypadFeedback').classList.add('hidden');
+      refreshUI();
+    }
+
     async function logMeetingWithPerson(targetProfile, source = 'keypad') {
       const me = appState.user;
       if (!me || !targetProfile) return;
 
       if (String(targetProfile.badge) === String(me.badge)) {
-        showKeypadFeedback('You cannot log your own badge number.', 'error');
+        showKeypadFeedback('That is your own badge #.', 'error');
         playChime('error');
         return;
       }
 
       if (targetProfile.gender === me.gender) {
-        const label = me.gender === 'M' ? 'Male (M)' : 'Female (F)';
+        const label = me.gender === 'M' ? 'Male' : 'Female';
         showKeypadFeedback(
-          `Same-gender match blocked: #${targetProfile.badge} (${targetProfile.name}) is also ${label}. Only M ↔ F matches are allowed.`,
+          `#${targetProfile.badge} (${targetProfile.name}) is also ${label}. Only M ↔ F allowed.`,
           'error'
         );
         playChime('error');
@@ -1100,11 +1048,12 @@
       const alreadyInSession = appState.meetings.find(
         (m) => m.pairHash === pairHash && m.sessionNumber === appState.sessionNumber
       );
+
       if (alreadyInSession) {
-        showKeypadFeedback(
-          `Already logged #${targetProfile.badge} (${targetProfile.name}) in Session SES-${appState.sessionNumber}.`,
-          'info'
-        );
+        // Stay on Meet tab and display this person in the spotlight
+        activeSpotlightBadge = String(targetProfile.badge);
+        document.getElementById('keypadFeedback').classList.add('hidden');
+        refreshUI();
         return;
       }
 
@@ -1117,7 +1066,7 @@
       const record = {
         pairHash,
         sessionNumber: appState.sessionNumber,
-        otherBadge: targetProfile.badge,
+        otherBadge: String(targetProfile.badge),
         otherGender: targetProfile.gender,
         otherName: targetProfile.name,
         otherBio: targetProfile.bio || '',
@@ -1132,17 +1081,15 @@
       };
 
       appState.meetings.unshift(record);
+      activeSpotlightBadge = String(targetProfile.badge);
+      document.getElementById('keypadFeedback').classList.add('hidden');
       saveState();
+
       if (CloudRelay.isEnabled()) {
         CloudRelay.recordCloudMeet(pairHash, targetProfile.badge).catch(() => {});
       }
       playChime('meet');
-
-      showKeypadFeedback(
-        `Met #${targetProfile.badge} (${targetProfile.name} • ${targetProfile.gender}) via ${source === 'qr' ? 'QR Scan' : 'Badge #'}! Mutual credit recorded.`,
-        'success'
-      );
-      triggerUndoToast(pairHash, `Logged #${targetProfile.badge} (${targetProfile.name} • ${targetProfile.gender})`);
+      triggerUndoToast(pairHash, `Met #${targetProfile.badge} ${targetProfile.name}`);
       refreshUI();
     }
 
@@ -1154,7 +1101,7 @@
       }
       const person = appState.crowd.find((p) => p.badge === code);
       if (!person) {
-        showKeypadFeedback(`Badge #${code} not found on floor. Make sure both phones are synced or scan their QR.`, 'error');
+        showKeypadFeedback(`Badge #${code} not found.`, 'error');
         playChime('error');
         return;
       }
@@ -1285,37 +1232,75 @@
       return appState.meetings;
     }
 
-    async function refreshUI() {
+    function populateProfileFormFromUser() {
       const me = appState.user;
-      if (!me) {
-        document.getElementById('onboardingScreen').classList.remove('hidden');
-        document.getElementById('appHeader').classList.add('hidden');
-        document.getElementById('mainApp').classList.add('hidden');
-        document.getElementById('bottomNav').classList.add('hidden');
-        return;
+      if (!me) return;
+
+      selectedOnboardingGender = me.gender;
+      document.querySelectorAll('.gender-option').forEach((el) => {
+        const g = el.getAttribute('data-gender');
+        el.classList.remove('border-sky-500', 'bg-sky-500/15', 'border-pink-500', 'bg-pink-500/15');
+        el.classList.add('border-slate-700', 'bg-slate-800/70');
+        if (g === 'M' && selectedOnboardingGender === 'M') {
+          el.classList.remove('border-slate-700', 'bg-slate-800/70');
+          el.classList.add('border-sky-500', 'bg-sky-500/15');
+        } else if (g === 'F' && selectedOnboardingGender === 'F') {
+          el.classList.remove('border-slate-700', 'bg-slate-800/70');
+          el.classList.add('border-pink-500', 'bg-pink-500/15');
+        }
+      });
+
+      document.getElementById('inputName').value = me.name || '';
+      document.getElementById('inputBadge').value = me.badge || generateAvailableBadge();
+      document.getElementById('inputBio').value = me.bio || '';
+      document.getElementById('inputContact').value = me.contact || '';
+
+      selectedOnboardingPhoto = me.photo || null;
+      const photoPreview = document.getElementById('onboardingPhotoPreview');
+      const clearPhotoBtn = document.getElementById('btnClearPhoto');
+      if (selectedOnboardingPhoto) {
+        photoPreview.innerHTML = `<img src="${selectedOnboardingPhoto}" alt="Preview" class="w-full h-full object-cover" />`;
+        clearPhotoBtn.classList.remove('hidden');
+      } else {
+        photoPreview.innerHTML = 'Photo';
+        clearPhotoBtn.classList.add('hidden');
       }
+    }
 
-      document.getElementById('onboardingScreen').classList.add('hidden');
-      document.getElementById('appHeader').classList.remove('hidden');
-      document.getElementById('mainApp').classList.remove('hidden');
-      document.getElementById('bottomNav').classList.remove('hidden');
+    async function refreshUI() {
+      // Test Mode Toolbar Visibility
+      const testToolbar = document.getElementById('testModeToolbar');
+      const testToggleBtn = document.getElementById('btnToggleTestMode');
+      testToolbar.classList.toggle('hidden', !isTestModeVisible);
+      testToggleBtn.classList.toggle('text-amber-300', isTestModeVisible);
+      testToggleBtn.classList.toggle('border-amber-500/40', isTestModeVisible);
 
-      document.getElementById('headerBadgePill').textContent = `#${me.badge}`;
-      document.getElementById('headerUserName').textContent = me.name;
       const forecastLinkEl = document.getElementById('linkForecast');
       if (forecastLinkEl) {
         forecastLinkEl.href = appState.forecastUrl || 'https://forecast.weather.gov/MapClick.php?lat=33.3062&lon=-111.8413';
       }
-      const genderPill = document.getElementById('headerGenderPill');
-      genderPill.textContent = me.gender;
-      genderPill.className =
-        me.gender === 'M'
-          ? 'px-1.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-sky-500/20 text-sky-300 border border-sky-500/40'
-          : 'px-1.5 py-0.5 rounded-md text-[10px] font-extrabold uppercase bg-pink-500/20 text-pink-300 border border-pink-500/40';
+
+      const dot = document.getElementById('cloudStatusDot');
+      if (dot) {
+        dot.className = CloudRelay.isEnabled()
+          ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
+          : 'w-2 h-2 rounded-full bg-slate-500';
+      }
+
+      const me = appState.user;
+      const badgePill = document.getElementById('headerBadgePill');
+      if (!me) {
+        badgePill.classList.add('hidden');
+        return;
+      }
+
+      badgePill.classList.remove('hidden');
+      badgePill.textContent = `#${me.badge}`;
       document.getElementById('headerSessionLabel').textContent = `SES-${appState.sessionNumber}`;
 
+      // Meet Tab Header Card
       document.getElementById('myBigBadgeNumber').textContent = `#${me.badge}`;
-      document.getElementById('myCardBioText').textContent = me.bio || 'Show code or scan QR';
+      document.getElementById('myCardBioText').textContent = me.bio || me.name;
       const cardGenderEl = document.getElementById('myCardGenderBadge');
       cardGenderEl.textContent = me.gender;
       cardGenderEl.className =
@@ -1325,10 +1310,10 @@
 
       const targetPromptEl = document.getElementById('targetGenderPrompt');
       if (me.gender === 'M') {
-        targetPromptEl.textContent = 'Female (F)';
+        targetPromptEl.textContent = 'Female';
         targetPromptEl.className = 'text-pink-400';
       } else {
-        targetPromptEl.textContent = 'Male (M)';
+        targetPromptEl.textContent = 'Male';
         targetPromptEl.className = 'text-sky-400';
       }
 
@@ -1339,52 +1324,104 @@
         myAvatarEl.textContent = (me.name || '?').slice(0, 2).toUpperCase();
       }
 
-      const dot = document.getElementById('cloudStatusDot');
-      if (dot) {
-        dot.className = CloudRelay.isEnabled()
-          ? 'w-2 h-2 rounded-full bg-emerald-400 animate-pulse'
-          : 'w-2 h-2 rounded-full bg-slate-500';
-      }
-
       const myPayload = await buildUserQrPayload(me);
       renderQrIntoElement(document.getElementById('myQrContainer'), myPayload, 96);
 
-      const scoped = getScopedMeetings();
-      document.getElementById('statMetCount').textContent = scoped.length;
-      document.getElementById('statLikedCount').textContent = scoped.filter((m) => m.iLiked).length;
-      document.getElementById('statMatchCount').textContent = scoped.filter((m) => m.matched).length;
+      // Meet Tab Shared Space: Active Person Spotlight OR Opposite-Gender Active Floor Badges
+      const spotlightEl = document.getElementById('activePersonSpotlight');
+      const rosterPanelEl = document.getElementById('floorRosterPanel');
+      const newBtnEl = document.getElementById('btnMeetNew');
 
-      const rosterEl = document.getElementById('floorRosterChips');
-      rosterEl.innerHTML = '';
-      appState.crowd.forEach((person) => {
-        if (person.badge === me.badge) return;
-        const isAllowed = person.gender !== me.gender;
-        const alreadyMet = appState.meetings.some(
-          (m) => m.otherBadge === person.badge && m.sessionNumber === appState.sessionNumber
-        );
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = `px-2.5 py-1.5 rounded-xl text-xs font-bold border flex items-center gap-1.5 transition active:scale-95 ${
-          alreadyMet
-            ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
-            : isAllowed
-            ? 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-100'
-            : 'bg-slate-950/80 border-slate-800 text-slate-500'
-        }`;
-        const gBadgeClass =
-          person.gender === 'M' ? 'bg-sky-500/20 text-sky-300' : 'bg-pink-500/20 text-pink-300';
-        const miniAvatar = person.photo
-          ? `<img src="${person.photo}" alt="${person.name}" class="w-5 h-5 rounded-full object-cover" />`
+      const activeMeeting = activeSpotlightBadge
+        ? appState.meetings.find(
+            (m) => m.otherBadge === activeSpotlightBadge && m.sessionNumber === appState.sessionNumber
+          )
+        : null;
+
+      if (activeMeeting) {
+        newBtnEl.classList.remove('hidden');
+        rosterPanelEl.classList.add('hidden');
+        spotlightEl.classList.remove('hidden');
+
+        const matchBanner = activeMeeting.matched
+          ? `<div class="p-3 rounded-2xl bg-emerald-500/15 border border-emerald-500/40 text-center space-y-1">
+               <div class="text-xs font-black uppercase tracking-wider text-emerald-300">It's a Match!</div>
+               <div class="text-lg font-black text-white select-all">${activeMeeting.decryptedContact}</div>
+             </div>`
+          : activeMeeting.iLiked
+          ? `<div class="p-2.5 rounded-2xl bg-amber-500/15 border border-amber-500/30 text-center text-xs font-extrabold text-amber-300">
+               Liked • Waiting for them
+             </div>`
           : '';
-        btn.innerHTML = `
-          ${miniAvatar}
-          <span class="font-mono">#${person.badge}</span>
-          <span>${person.name}</span>
-          <span class="px-1 rounded text-[10px] ${gBadgeClass}">${person.gender}</span>
+
+        spotlightEl.innerHTML = `
+          <div class="flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              ${renderAvatarMarkup(activeMeeting.otherPhoto, activeMeeting.otherName, activeMeeting.otherGender, 'w-16 h-16 text-lg')}
+              <div class="min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-black text-indigo-400 text-lg">#${activeMeeting.otherBadge}</span>
+                  <span class="font-black text-white text-xl truncate">${activeMeeting.otherName}</span>
+                </div>
+                <p class="text-sm text-slate-300 mt-0.5 truncate">${activeMeeting.otherBio || 'Attendee'}</p>
+              </div>
+            </div>
+            <button type="button" id="btnSpotlightLike"
+              class="px-5 py-3 rounded-2xl text-sm font-black transition active:scale-95 shrink-0 ${
+                activeMeeting.iLiked
+                  ? 'bg-amber-500 text-slate-950 shadow-lg shadow-amber-500/25'
+                  : 'bg-indigo-600 hover:bg-indigo-500 text-white shadow-lg shadow-indigo-600/25'
+              }">
+              ${activeMeeting.iLiked ? '★ Liked' : '☆ Like'}
+            </button>
+          </div>
+          ${matchBanner}
         `;
-        btn.addEventListener('click', () => logMeetingWithPerson(person, 'keypad'));
-        rosterEl.appendChild(btn);
-      });
+
+        document.getElementById('btnSpotlightLike').addEventListener('click', () => {
+          toggleLikeForMeeting(activeMeeting.pairHash, activeMeeting.sessionNumber);
+        });
+      } else {
+        newBtnEl.classList.add('hidden');
+        spotlightEl.classList.add('hidden');
+        rosterPanelEl.classList.remove('hidden');
+
+        const oppositeLabel = me.gender === 'M' ? 'Female' : 'Male';
+        document.getElementById('rosterFilterBadge').textContent = oppositeLabel;
+
+        const rosterEl = document.getElementById('floorRosterChips');
+        rosterEl.innerHTML = '';
+        const oppositeCrowd = appState.crowd.filter(
+          (person) => person.badge !== me.badge && person.gender !== me.gender
+        );
+
+        if (oppositeCrowd.length === 0) {
+          rosterEl.innerHTML = `<span class="text-xs text-slate-500">No ${oppositeLabel.toLowerCase()} badges nearby yet.</span>`;
+        } else {
+          oppositeCrowd.forEach((person) => {
+            const alreadyMet = appState.meetings.some(
+              (m) => m.otherBadge === person.badge && m.sessionNumber === appState.sessionNumber
+            );
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = `px-3 py-2 rounded-2xl text-sm font-extrabold border flex items-center gap-2 transition active:scale-95 ${
+              alreadyMet
+                ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-200'
+                : 'bg-slate-800 hover:bg-slate-700 border-slate-700 text-slate-100'
+            }`;
+            const miniAvatar = person.photo
+              ? `<img src="${person.photo}" alt="${person.name}" class="w-6 h-6 rounded-full object-cover" />`
+              : '';
+            btn.innerHTML = `
+              ${miniAvatar}
+              <span class="font-mono">#${person.badge}</span>
+              <span>${person.name}</span>
+            `;
+            btn.addEventListener('click', () => logMeetingWithPerson(person, 'keypad'));
+            rosterEl.appendChild(btn);
+          });
+        }
+      }
 
       renderMetList();
       renderLeaderboard();
@@ -1393,7 +1430,7 @@
     function renderMetList() {
       const container = document.getElementById('metListContainer');
       const query = (document.getElementById('searchMetInput').value || '').trim().toLowerCase();
-      let list = getScopedMeetings();
+      let list = appState.meetings.filter((m) => m.sessionNumber === appState.sessionNumber);
 
       if (query) {
         list = list.filter(
@@ -1406,9 +1443,8 @@
 
       if (list.length === 0) {
         container.innerHTML = `
-          <div class="bg-slate-900/70 border border-slate-800 rounded-3xl p-6 text-center space-y-1">
-            <div class="text-sm font-bold text-slate-300">No meetings recorded here yet</div>
-            <p class="text-xs text-slate-500">Enter an opposite-gender 3-digit badge number or scan a QR code on the Meet tab.</p>
+          <div class="bg-slate-900/70 border border-slate-800 rounded-3xl p-8 text-center">
+            <div class="text-base font-extrabold text-slate-300">No one met yet</div>
           </div>
         `;
         return;
@@ -1417,61 +1453,49 @@
       container.innerHTML = '';
       list.forEach((m) => {
         const card = document.createElement('div');
-        card.className = `p-4 rounded-3xl border transition space-y-2.5 ${
+        card.className = `p-4 rounded-3xl border transition space-y-3 ${
           m.matched
             ? 'bg-emerald-950/30 border-emerald-500/50 shadow-lg shadow-emerald-950/20'
             : 'bg-slate-900 border-slate-800'
         }`;
 
-        const gTag =
-          m.otherGender === 'M'
-            ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-extrabold">M</span>'
-            : '<span class="px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 text-[10px] font-extrabold">F</span>';
-
         const statusBadge = m.matched
-          ? '<span class="px-2.5 py-1 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-[11px] font-extrabold">MUTUAL MATCH</span>'
+          ? '<span class="px-3 py-1 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-300 text-xs font-black">MATCH</span>'
           : m.iLiked
-          ? '<span class="px-2.5 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-[11px] font-semibold">Waiting (Double-Blind)</span>'
-          : '<span class="px-2.5 py-1 rounded-xl bg-slate-800 text-slate-400 text-[11px] font-medium">Locked Envelope</span>';
+          ? '<span class="px-3 py-1 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-300 text-xs font-extrabold">Liked</span>'
+          : '';
 
         const contactSection = m.matched
-          ? `<div class="p-2.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-between gap-2">
-               <div class="text-xs">
-                 <div class="text-[10px] uppercase font-bold text-emerald-400">Decrypted Contact Info</div>
-                 <div class="font-bold text-white select-all">${m.decryptedContact}</div>
-               </div>
+          ? `<div class="p-3 rounded-2xl bg-emerald-500/10 border border-emerald-500/30">
+               <div class="text-xs font-extrabold uppercase text-emerald-400">Contact</div>
+               <div class="text-base font-black text-white select-all">${m.decryptedContact}</div>
              </div>`
-          : `<div class="text-[11px] text-slate-500 font-mono truncate">
-               AES-256 Cipher: ${m.envelope.ct.slice(0, 26)}...
-             </div>`;
+          : '';
 
         card.innerHTML = `
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-center gap-2.5 min-w-0">
-              ${renderAvatarMarkup(m.otherPhoto, m.otherName, m.otherGender, 'w-11 h-11 text-sm')}
+          <div class="flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+              ${renderAvatarMarkup(m.otherPhoto, m.otherName, m.otherGender, 'w-12 h-12 text-base')}
               <div class="min-w-0">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="font-mono font-black text-indigo-400 text-sm">#${m.otherBadge}</span>
-                  <span class="font-bold text-white text-base truncate">${m.otherName}</span>
-                  ${gTag}
-                  <span class="text-[10px] text-slate-500 font-semibold">SES-${m.sessionNumber}</span>
+                <div class="flex items-center gap-2">
+                  <span class="font-mono font-black text-indigo-400 text-base">#${m.otherBadge}</span>
+                  <span class="font-black text-white text-lg truncate">${m.otherName}</span>
                 </div>
-                <p class="text-xs text-slate-400 mt-0.5 truncate">${m.otherBio || 'Court Mixer Attendee'}</p>
+                <p class="text-sm text-slate-400 truncate">${m.otherBio || ''}</p>
               </div>
             </div>
-            ${statusBadge}
+            <div class="flex items-center gap-2 shrink-0">
+              ${statusBadge}
+              <button type="button" class="like-toggle-btn px-4 py-2.5 rounded-2xl text-sm font-black transition active:scale-95 ${
+                m.iLiked
+                  ? 'bg-amber-500 text-slate-950'
+                  : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
+              }">
+                ${m.iLiked ? '★ Liked' : '☆ Like'}
+              </button>
+            </div>
           </div>
           ${contactSection}
-          <div class="flex items-center justify-between pt-1">
-            <span class="text-[10px] text-slate-500 font-mono">Pair: ${m.pairHash.slice(0, 12)}…</span>
-            <button type="button" class="like-toggle-btn px-4 py-2 rounded-2xl text-xs font-extrabold transition active:scale-95 ${
-              m.iLiked
-                ? 'bg-amber-500 text-slate-950 shadow-md shadow-amber-500/20'
-                : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700'
-            }">
-              ${m.iLiked ? '★ Interested' : '☆ Mark Interested'}
-            </button>
-          </div>
         `;
 
         card.querySelector('.like-toggle-btn').addEventListener('click', () => {
@@ -1484,9 +1508,6 @@
 
     function renderLeaderboard() {
       const listEl = document.getElementById('leaderboardList');
-      document.getElementById('leaderboardScopeTag').textContent =
-        scopeFilter === 'current' ? `Session SES-${appState.sessionNumber}` : 'All Sessions';
-
       const scoped = getScopedMeetings();
       const me = appState.user;
 
@@ -1497,7 +1518,6 @@
           name: `${me.name} (You)`,
           photo: me.photo || null,
           met: scoped.length,
-          matches: scoped.filter((m) => m.matched).length,
           isMe: true,
         },
         ...appState.crowd.map((c) => {
@@ -1509,36 +1529,29 @@
             name: c.name,
             photo: c.photo || null,
             met: baseMet + (metRecord ? 1 : 0),
-            matches: (metRecord && metRecord.matched ? 1 : 0) + (c.likesUser ? 1 : 0),
             isMe: false,
           };
         }),
       ];
 
-      entries.sort((a, b) => b.matches - a.matches || b.met - a.met);
+      entries.sort((a, b) => b.met - a.met);
 
       listEl.innerHTML = '';
       entries.forEach((row, idx) => {
         const div = document.createElement('div');
-        div.className = `flex items-center justify-between p-3 rounded-2xl border ${
+        div.className = `flex items-center justify-between p-3.5 rounded-2xl border ${
           row.isMe ? 'bg-indigo-600/15 border-indigo-500/40' : 'bg-slate-950 border-slate-800'
         }`;
-        const gPill =
-          row.gender === 'M'
-            ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">M</span>'
-            : '<span class="px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 text-[10px] font-bold">F</span>';
 
         div.innerHTML = `
-          <div class="flex items-center gap-2 min-w-0">
-            <span class="w-5 text-xs font-black text-slate-500 shrink-0">#${idx + 1}</span>
-            ${renderAvatarMarkup(row.photo, row.name, row.gender, 'w-8 h-8 text-[11px]')}
-            <span class="font-mono text-xs font-bold text-indigo-400">#${row.badge}</span>
-            <span class="text-sm font-bold text-white truncate">${row.name}</span>
-            ${gPill}
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-6 text-sm font-black text-slate-400 shrink-0">#${idx + 1}</span>
+            ${renderAvatarMarkup(row.photo, row.name, row.gender, 'w-10 h-10 text-xs')}
+            <span class="font-mono text-sm font-black text-indigo-400">#${row.badge}</span>
+            <span class="text-base font-extrabold text-white truncate">${row.name}</span>
           </div>
-          <div class="flex items-center gap-3 text-xs shrink-0">
-            <span class="text-slate-300 font-semibold">${row.met} met</span>
-            <span class="text-emerald-400 font-extrabold">${row.matches} matches</span>
+          <div class="text-base font-black text-white shrink-0">
+            ${row.met} met
           </div>
         `;
         listEl.appendChild(div);
@@ -1569,6 +1582,9 @@
     }
 
     async function openScannerModal() {
+      // Starting a QR scan clears the previous person spotlight
+      clearActiveMeetSpotlight();
+
       const modal = document.getElementById('scannerModal');
       const simBtns = document.getElementById('simScanQrButtons');
       const statusMsg = document.getElementById('scannerStatusMsg');
@@ -1579,8 +1595,8 @@
         if (appState.user && person.badge === appState.user.badge) return;
         const b = document.createElement('button');
         b.type = 'button';
-        b.className = 'px-2.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200';
-        b.textContent = `Scan #${person.badge} (${person.name} • ${person.gender})`;
+        b.className = 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200';
+        b.textContent = `#${person.badge} ${person.name}`;
         b.addEventListener('click', async () => {
           const payload = await buildUserQrPayload(person);
           await handleDecodedQrText(payload);
@@ -1602,7 +1618,7 @@
             () => {}
           );
         } catch (err) {
-          statusMsg.textContent = 'Camera unavailable in this frame/permission state—use the simulated QR scan buttons below or allow camera access on HTTPS.';
+          statusMsg.textContent = 'Camera unavailable—use Quick Test Scan below.';
         }
       }
     }
@@ -1627,8 +1643,8 @@
             badge: String(data.b),
             gender: data.g,
             name: data.n || `Player #${data.b}`,
-            bio: data.bio || 'Scanned via QR',
-            contact: `Verified QR Contact (#${data.b})`,
+            bio: data.bio || '',
+            contact: `QR Contact (#${data.b})`,
             likesUser: true,
           };
           await logMeetingWithPerson(target, 'qr');
@@ -1640,11 +1656,29 @@
       if (/^\d{3}$/.test(clean)) {
         await handleThreeDigitsEntered(clean);
       } else {
-        showKeypadFeedback('Unrecognized QR code format.', 'error');
+        showKeypadFeedback('Invalid QR code.', 'error');
       }
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      // Test Mode Toggle Button + 5-Tap Title Secret Gesture
+      document.getElementById('btnToggleTestMode').addEventListener('click', () => {
+        isTestModeVisible = !isTestModeVisible;
+        refreshUI();
+      });
+      let titleTapCount = 0;
+      let titleTapResetTimer = null;
+      document.getElementById('appBrandTitle').addEventListener('click', () => {
+        titleTapCount++;
+        clearTimeout(titleTapResetTimer);
+        titleTapResetTimer = setTimeout(() => { titleTapCount = 0; }, 1500);
+        if (titleTapCount >= 5) {
+          titleTapCount = 0;
+          isTestModeVisible = !isTestModeVisible;
+          refreshUI();
+        }
+      });
+
       document.querySelectorAll('.gender-option').forEach((btn) => {
         btn.addEventListener('click', () => {
           selectedOnboardingGender = btn.getAttribute('data-gender');
@@ -1689,6 +1723,7 @@
         clearPhotoBtn.classList.add('hidden');
       });
 
+      // Save Profile -> Immediately navigate to second tab ("Meet")
       document.getElementById('btnJoinGame').addEventListener('click', async () => {
         const errBox = document.getElementById('onboardingError');
         errBox.classList.add('hidden');
@@ -1699,29 +1734,29 @@
         const contact = document.getElementById('inputContact').value.trim();
 
         if (!selectedOnboardingGender) {
-          errBox.textContent = 'Please select your gender (M or F) before entering.';
+          errBox.textContent = 'Select Male or Female.';
           errBox.classList.remove('hidden');
           return;
         }
         if (!name) {
-          errBox.textContent = 'Please enter your first name.';
+          errBox.textContent = 'Enter your name.';
           errBox.classList.remove('hidden');
           return;
         }
         if (!/^\d{3}$/.test(badge)) {
-          errBox.textContent = 'Please enter a valid 3-digit badge number (e.g., 142).';
+          errBox.textContent = 'Enter a 3-digit badge #.';
           errBox.classList.remove('hidden');
           return;
         }
         if (!contact) {
-          errBox.textContent = 'Please enter your contact info (encrypted until mutual match).';
+          errBox.textContent = 'Enter your contact info.';
           errBox.classList.remove('hidden');
           return;
         }
 
         const uid = await CryptoEngine.sha256Hex(`${badge}:${name}:${Date.now()}`);
         appState.user = {
-          id: uid.slice(0, 16),
+          id: appState.user && appState.user.id ? appState.user.id : uid.slice(0, 16),
           badge,
           gender: selectedOnboardingGender,
           name,
@@ -1736,11 +1771,16 @@
             .then(() => refreshUI())
             .catch(() => {});
         }
-        refreshUI();
+        switchTab('Meet');
       });
 
+      // Keypad Input: Entering a digit immediately clears previous spotlight back to Floor Badges
       document.querySelectorAll('.keypad-btn').forEach((btn) => {
         btn.addEventListener('click', async () => {
+          if (activeSpotlightBadge) {
+            activeSpotlightBadge = null;
+            refreshUI();
+          }
           if (enteredDigits.length >= 3) return;
           enteredDigits += btn.getAttribute('data-key');
           updateDigitSlots();
@@ -1755,9 +1795,16 @@
         });
       });
 
+      document.getElementById('btnMeetNew').addEventListener('click', () => {
+        enteredDigits = '';
+        updateDigitSlots();
+        clearActiveMeetSpotlight();
+      });
+
       document.getElementById('btnKeypadClear').addEventListener('click', () => {
         enteredDigits = '';
         updateDigitSlots();
+        clearActiveMeetSpotlight();
       });
 
       document.getElementById('btnKeypadBack').addEventListener('click', () => {
@@ -1770,47 +1817,41 @@
         appState.meetings = appState.meetings.filter(
           (m) => !(m.pairHash === lastLoggedPairHash && m.sessionNumber === appState.sessionNumber)
         );
+        activeSpotlightBadge = null;
         saveState();
         document.getElementById('undoToast').classList.add('hidden');
-        showKeypadFeedback('Last meeting undone.', 'info');
         refreshUI();
       });
 
+      // 4 Bottom Navigation Tabs
       document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
-          activeTab = btn.getAttribute('data-tab');
-          document.querySelectorAll('.nav-tab-btn').forEach((b) => {
-            b.classList.remove('bg-indigo-600', 'text-white');
-            b.classList.add('bg-slate-800/70', 'text-slate-400');
-          });
-          btn.classList.remove('bg-slate-800/70', 'text-slate-400');
-          btn.classList.add('bg-indigo-600', 'text-white');
-
-          document.getElementById('tabMeet').classList.toggle('hidden', activeTab !== 'Meet');
-          document.getElementById('tabPeople').classList.toggle('hidden', activeTab !== 'People');
-          document.getElementById('tabLeaderboard').classList.toggle('hidden', activeTab !== 'Leaderboard');
-          refreshUI();
+          const targetTab = btn.getAttribute('data-tab');
+          if (targetTab === 'Profile' && appState.user) {
+            populateProfileFormFromUser();
+          }
+          switchTab(targetTab);
         });
       });
 
       document.getElementById('btnScopeCurrent').addEventListener('click', () => {
         scopeFilter = 'current';
-        document.getElementById('btnScopeCurrent').className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
-        document.getElementById('btnScopeAll').className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+        document.getElementById('btnScopeCurrent').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white transition';
+        document.getElementById('btnScopeAll').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white transition';
         refreshUI();
       });
 
       document.getElementById('btnScopeAll').addEventListener('click', () => {
         scopeFilter = 'all';
-        document.getElementById('btnScopeAll').className = 'px-2.5 py-1 rounded-lg text-xs font-bold bg-indigo-600 text-white transition';
-        document.getElementById('btnScopeCurrent').className = 'px-2.5 py-1 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition';
+        document.getElementById('btnScopeAll').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold bg-indigo-600 text-white transition';
+        document.getElementById('btnScopeCurrent').className = 'px-2.5 py-1 rounded-lg text-xs font-extrabold text-slate-400 hover:text-white transition';
         refreshUI();
       });
 
       document.getElementById('btnHostReset').addEventListener('click', () => {
         appState.sessionNumber += 1;
+        activeSpotlightBadge = null;
         saveState();
-        showKeypadFeedback(`Host Reset: Started Session SES-${appState.sessionNumber}. Switch to "All Sessions" anytime to view prior rounds.`, 'info');
         refreshUI();
       });
 
@@ -1821,19 +1862,16 @@
         if (!appState.user) return;
         const payload = await buildUserQrPayload(appState.user);
         document.getElementById('modalMyBadgeBig').textContent = `#${appState.user.badge}`;
-        document.getElementById('modalMyNameGender').textContent = `${appState.user.name} • ${appState.user.gender === 'M' ? 'Male (M)' : 'Female (F)'}`;
-        document.getElementById('qrPayloadPreview').textContent = payload;
+        document.getElementById('modalMyNameGender').textContent = appState.user.name;
         renderQrIntoElement(document.getElementById('enlargedMyQrContainer'), payload, 210);
         document.getElementById('myQrModal').classList.remove('hidden');
       };
-      document.getElementById('btnEnlargeMyQr').addEventListener('click', openMyQr);
       document.getElementById('myQrWrapper').addEventListener('click', openMyQr);
       document.getElementById('btnCloseMyQrModal').addEventListener('click', () => {
         document.getElementById('myQrModal').classList.add('hidden');
       });
 
       document.getElementById('btnOpenJoinQr').addEventListener('click', openJoinAppQrModal);
-      document.getElementById('btnShowJoinQrFromOnboarding').addEventListener('click', openJoinAppQrModal);
       document.getElementById('btnCloseJoinQrModal').addEventListener('click', () => {
         document.getElementById('joinAppQrModal').classList.add('hidden');
       });
@@ -1855,20 +1893,15 @@
         appState.crowd.forEach((person) => {
           const row = document.createElement('div');
           row.className = 'flex items-center justify-between p-3 rounded-2xl bg-slate-950 border border-slate-800';
-          const gPill =
-            person.gender === 'M'
-              ? '<span class="px-1.5 py-0.5 rounded bg-sky-500/20 text-sky-300 text-[10px] font-bold">M</span>'
-              : '<span class="px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 text-[10px] font-bold">F</span>';
           row.innerHTML = `
             <div class="flex items-center gap-2.5 min-w-0">
-              ${renderAvatarMarkup(person.photo, person.name, person.gender, 'w-9 h-9 text-xs')}
+              ${renderAvatarMarkup(person.photo, person.name, person.gender, 'w-10 h-10 text-xs')}
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="font-mono text-xs font-bold text-indigo-400">#${person.badge}</span>
                   <span class="text-sm font-bold text-white truncate">${person.name}</span>
-                  ${gPill}
                 </div>
-                <div class="text-[11px] text-slate-400 truncate">${person.bio}</div>
+                <div class="text-xs text-slate-400 truncate">${person.bio}</div>
               </div>
             </div>
             <button type="button" class="sim-like-toggle px-3 py-1.5 rounded-xl text-xs font-bold transition shrink-0 ${
@@ -1876,7 +1909,7 @@
                 ? 'bg-emerald-500/20 border border-emerald-500/40 text-emerald-300'
                 : 'bg-slate-800 text-slate-400 border border-slate-700'
             }">
-              ${person.likesUser ? 'Likes You ✓' : 'No Like Yet'}
+              ${person.likesUser ? 'Likes You ✓' : 'No Like'}
             </button>
           `;
           row.querySelector('.sim-like-toggle').addEventListener('click', async () => {
@@ -1897,7 +1930,6 @@
         document.getElementById('backupModal').classList.remove('hidden');
       };
       document.getElementById('btnOpenBackup').addEventListener('click', openBackupModal);
-      document.getElementById('btnRestoreFromOnboarding').addEventListener('click', openBackupModal);
       document.getElementById('btnCloseBackup').addEventListener('click', () => {
         document.getElementById('backupModal').classList.add('hidden');
       });
@@ -1906,7 +1938,7 @@
         const pass = document.getElementById('backupPassphrase').value;
         const fb = document.getElementById('backupFeedback');
         if (!pass || pass.length < 4) {
-          fb.textContent = 'Enter a passphrase (at least 4 characters).';
+          fb.textContent = 'Enter a passphrase.';
           fb.className = 'text-xs font-semibold p-2.5 rounded-xl text-center bg-rose-500/15 text-rose-200';
           fb.classList.remove('hidden');
           return;
@@ -1916,7 +1948,7 @@
         out.value = bundle;
         out.select();
         document.execCommand('copy');
-        fb.textContent = 'Encrypted backup generated & copied to clipboard!';
+        fb.textContent = 'Copied to clipboard!';
         fb.className = 'text-xs font-semibold p-2.5 rounded-xl text-center bg-emerald-500/15 text-emerald-200';
         fb.classList.remove('hidden');
       });
@@ -1929,15 +1961,16 @@
           const restored = await CryptoEngine.decryptSessionBackup(pass, bundleStr);
           appState = restored;
           saveState();
-          fb.textContent = 'Session decrypted & restored!';
+          fb.textContent = 'Restored!';
           fb.className = 'text-xs font-semibold p-2.5 rounded-xl text-center bg-emerald-500/15 text-emerald-200';
           fb.classList.remove('hidden');
           setTimeout(() => {
             document.getElementById('backupModal').classList.add('hidden');
-            refreshUI();
-          }, 700);
+            populateProfileFormFromUser();
+            switchTab(appState.user ? 'Meet' : 'Profile');
+          }, 600);
         } catch (err) {
-          fb.textContent = 'Decryption failed. Check your passphrase and backup bundle.';
+          fb.textContent = 'Invalid passphrase or bundle.';
           fb.className = 'text-xs font-semibold p-2.5 rounded-xl text-center bg-rose-500/15 text-rose-200';
           fb.classList.remove('hidden');
         }
@@ -1955,7 +1988,6 @@
         document.getElementById('cloudSyncModal').classList.remove('hidden');
       };
       document.getElementById('btnOpenCloudSync').addEventListener('click', openCloudModal);
-      document.getElementById('btnCloudSetupFromOnboarding').addEventListener('click', openCloudModal);
       document.getElementById('btnCloseCloudSync').addEventListener('click', () => {
         document.getElementById('cloudSyncModal').classList.add('hidden');
       });
@@ -1966,7 +1998,7 @@
         const banner = document.getElementById('cloudSyncStatusBanner');
 
         if (!rawUrl.startsWith('https://')) {
-          banner.textContent = 'Please enter a valid HTTPS Firebase Realtime Database URL.';
+          banner.textContent = 'Enter a valid HTTPS Firebase Realtime Database URL.';
           banner.className = 'text-xs font-semibold p-2.5 rounded-xl text-center bg-rose-500/15 text-rose-200';
           banner.classList.remove('hidden');
           return;
@@ -1976,24 +2008,28 @@
         appState.eventSalt = roomCode;
         saveState();
 
-        banner.textContent = 'Connecting & publishing encrypted badge presence...';
+        const diagEl = document.getElementById('cloudSyncDiagnostic');
+        diagEl.classList.remove('hidden');
+        diagEl.textContent = `Target: ${CloudRelay.basePath()}/directory.json`;
+
+        banner.textContent = 'Connecting...';
         banner.className = 'text-xs font-semibold p-2.5 rounded-xl text-center bg-sky-500/15 text-sky-200';
         banner.classList.remove('hidden');
 
         try {
-          const outbound = await CloudRelay.publishMyPresence();
+          await CloudRelay.publishMyPresence();
           await CloudRelay.pullLiveDirectory();
           await syncAllOnlineMatches();
 
-          if (outbound) {
-            document.getElementById('cloudOutboundPreview').textContent = JSON.stringify(outbound, null, 2);
-          }
-          banner.textContent = 'Connected! All phones on this DB URL + Room Code now share live badges & double-blind likes.';
+          banner.textContent = 'Connected!';
           banner.className = 'text-xs font-semibold p-2.5 rounded-xl text-center bg-emerald-500/15 text-emerald-200';
+          diagEl.textContent = `OK • Connected to ${CloudRelay.basePath()}`;
           refreshUI();
         } catch (err) {
-          banner.textContent = `Firebase sync error: ${err && err.message ? err.message : 'Check database URL and rules.'}`;
+          const errDetail = err && err.message ? err.message : String(err);
+          banner.textContent = `Sync error: ${errDetail}`;
           banner.className = 'text-xs font-semibold p-2.5 rounded-xl text-center bg-rose-500/15 text-rose-200';
+          diagEl.textContent = `Error: ${errDetail}`;
         }
       });
 
@@ -2014,10 +2050,13 @@
         if (CloudRelay.isEnabled() && appState.user) {
           syncAllOnlineMatches().catch(() => {});
         }
-      }, 12000);
+      }, 6000);
 
       if (hasUser) {
-        refreshUI();
+        populateProfileFormFromUser();
+        switchTab('Meet');
+      } else {
+        switchTab('Profile');
       }
     });
   </script>
