@@ -445,6 +445,7 @@
     const DEVICE_BADGE_KEY = 'az_conf_device_badge_v1';
     const ADMIN_DEVICE_KEY = 'az_conf_admin_unlocked_v1';
     const ORGANIZER_PIN = '4444';
+    const DEFAULT_FIREBASE_URL = 'https://court-mixer-default-rtdb.firebaseio.com';
 
     const DEFAULT_CROWD = [
       { badge: '104', name: 'Maya Lin', gender: 'F', bio: 'Product designer, pickleball & gelato', contact: '@mayalin.design', likedMe: true, metMe: false, meetsCount: 4, meetBacksCount: 2 },
@@ -460,9 +461,9 @@
     let appState = {
       activeTab: 'Profile',
       sessionId: 'session_1',
-      firebaseUrl: '',
+      firebaseUrl: DEFAULT_FIREBASE_URL,
       allowSameGender: false,
-      useSimCrowd: true,
+      useSimCrowd: false,
       profile: {
         badge: '',
         name: '',
@@ -488,6 +489,250 @@
     let logoTapResetTimer = null;
     let html5QrScanner = null;
     let longPressTimer = null;
+    let firebaseSyncTimer = null;
+    let isSyncingFirebase = false;
+
+    function getCleanFirebaseUrl() {
+      const raw = (appState.firebaseUrl || DEFAULT_FIREBASE_URL || '').trim();
+      return raw.replace(/\/+$/, '');
+    }
+
+    async function fbRequest(path, method = 'GET', body = null) {
+      const base = getCleanFirebaseUrl();
+      if (!base) return null;
+      const opts = { method };
+      if (body !== null) {
+        opts.headers = { 'Content-Type': 'application/json' };
+        opts.body = JSON.stringify(body);
+      }
+      const res = await fetch(`${base}${path}.json`, opts);
+      if (!res.ok) throw new Error(`Firebase ${method} ${path} failed (${res.status})`);
+      return res.json();
+    }
+
+    async function pushMyProfileToFirebase() {
+      const base = getCleanFirebaseUrl();
+      const p = appState.profile || {};
+      const badge = String(p.badge || '').padStart(3, '0');
+      const name = (p.name || '').trim();
+      if (!base || !/^\d{3}$/.test(badge) || !name) return;
+
+      const myMetEntries = Object.values(appState.metPeople || {}).filter(m => m.sessionId === appState.sessionId);
+      const meetsCount = myMetEntries.length;
+      const meetBacksCount = myMetEntries.filter(m => m.metMe).length;
+
+      try {
+        await fbRequest(`/attendees/${badge}`, 'PATCH', {
+          badge,
+          name,
+          gender: p.gender === 'F' ? 'F' : 'M',
+          bio: (p.bio || '').trim(),
+          contact: (p.contact || '').trim(),
+          meetsCount,
+          meetBacksCount,
+          sessionId: appState.sessionId || 'session_1',
+          updatedAt: Date.now()
+        });
+      } catch (e) {
+        console.warn('Profile sync skipped:', e);
+      }
+    }
+
+    async function pushInteractionToFirebase(targetBadge, overrides = {}) {
+      const base = getCleanFirebaseUrl();
+      const myBadge = String(appState.profile.badge || '').padStart(3, '0');
+      const toBadge = String(targetBadge || '').padStart(3, '0');
+      if (!base || !/^\d{3}$/.test(myBadge) || !/^\d{3}$/.test(toBadge)) return;
+
+      const metEntry = appState.metPeople[toBadge];
+      const payload = {
+        fromBadge: myBadge,
+        fromName: (appState.profile.name || '').trim() || `Guest #${myBadge}`,
+        fromGender: appState.profile.gender === 'F' ? 'F' : 'M',
+        fromBio: (appState.profile.bio || '').trim(),
+        fromContact: (appState.profile.contact || '').trim(),
+        toBadge,
+        met: Boolean(metEntry),
+        liked: Boolean(metEntry && metEntry.likedByMe),
+        sessionId: appState.sessionId || 'session_1',
+        updatedAt: Date.now(),
+        ...overrides
+      };
+
+      try {
+        await fbRequest(`/interactions/${myBadge}_${toBadge}`, 'PATCH', payload);
+      } catch (e) {
+        console.warn('Interaction sync skipped:', e);
+      }
+    }
+
+    async function pushGlobalConfigToFirebase() {
+      const base = getCleanFirebaseUrl();
+      if (!base) return;
+      try {
+        await fbRequest('/config', 'PATCH', {
+          sessionId: appState.sessionId || 'session_1',
+          allowSameGender: Boolean(appState.allowSameGender),
+          updatedAt: Date.now()
+        });
+      } catch (e) {
+        console.warn('Config sync skipped:', e);
+      }
+    }
+
+    async function syncFromFirebase() {
+      const base = getCleanFirebaseUrl();
+      if (!base || isSyncingFirebase) return;
+      isSyncingFirebase = true;
+
+      try {
+        const myBadge = String(appState.profile.badge || '').padStart(3, '0');
+        const myGender = document.querySelector('input[name="profileGender"]:checked')?.value || appState.profile.gender || 'M';
+
+        const [configData, attendeesData, interactionsData] = await Promise.all([
+          fbRequest('/config', 'GET').catch(() => null),
+          fbRequest('/attendees', 'GET').catch(() => null),
+          fbRequest('/interactions', 'GET').catch(() => null)
+        ]);
+
+        let changed = false;
+
+        // 1. Sync shared Session & Same-Gender rule from Organizer
+        if (configData && typeof configData === 'object') {
+          if (configData.sessionId && configData.sessionId !== appState.sessionId) {
+            appState.sessionId = configData.sessionId;
+            appState.activeMetBadge = null;
+            appState.incomingQueue = [];
+            changed = true;
+          }
+          if (typeof configData.allowSameGender === 'boolean' && configData.allowSameGender !== appState.allowSameGender) {
+            appState.allowSameGender = configData.allowSameGender;
+            changed = true;
+          }
+        }
+
+        // 2. Merge live attendees into crowd list
+        if (attendeesData && typeof attendeesData === 'object') {
+          const simBadges = new Set(DEFAULT_CROWD.map(p => p.badge));
+          const livePeople = Object.values(attendeesData).filter(a => a && /^\d{3}$/.test(String(a.badge)));
+
+          livePeople.forEach(live => {
+            const code = String(live.badge).padStart(3, '0');
+            if (code === myBadge) return;
+            const existing = appState.crowd.find(c => c.badge === code);
+            if (existing) {
+              if (
+                existing.name !== live.name ||
+                existing.gender !== live.gender ||
+                existing.bio !== (live.bio || '') ||
+                existing.contact !== (live.contact || '') ||
+                existing.meetsCount !== (live.meetsCount || 0) ||
+                existing.meetBacksCount !== (live.meetBacksCount || 0)
+              ) {
+                existing.name = live.name || existing.name;
+                existing.gender = live.gender === 'F' ? 'F' : 'M';
+                existing.bio = live.bio || '';
+                existing.contact = live.contact || '';
+                existing.meetsCount = Number(live.meetsCount || 0);
+                existing.meetBacksCount = Number(live.meetBacksCount || 0);
+                changed = true;
+              }
+            } else {
+              appState.crowd.unshift({
+                badge: code,
+                name: live.name || `Guest #${code}`,
+                gender: live.gender === 'F' ? 'F' : 'M',
+                bio: live.bio || '',
+                contact: live.contact || '',
+                likedMe: false,
+                metMe: false,
+                meetsCount: Number(live.meetsCount || 0),
+                meetBacksCount: Number(live.meetBacksCount || 0)
+              });
+              changed = true;
+            }
+
+            if (appState.metPeople[code]) {
+              const mp = appState.metPeople[code];
+              if (live.name && mp.name !== live.name) { mp.name = live.name; changed = true; }
+              if (live.bio !== undefined && mp.bio !== live.bio) { mp.bio = live.bio; changed = true; }
+              if (live.contact !== undefined && mp.contact !== live.contact) { mp.contact = live.contact; changed = true; }
+            }
+          });
+
+          // Remove stale non-sim entries if deleted during a remote reset
+          const liveBadgeSet = new Set(livePeople.map(a => String(a.badge).padStart(3, '0')));
+          const beforeLen = appState.crowd.length;
+          appState.crowd = appState.crowd.filter(c => simBadges.has(c.badge) || liveBadgeSet.has(c.badge));
+          if (appState.crowd.length !== beforeLen) changed = true;
+        }
+
+        // 3. Process incoming meets & likes directed to myBadge
+        if (interactionsData && typeof interactionsData === 'object' && /^\d{3}$/.test(myBadge)) {
+          Object.values(interactionsData).forEach(edge => {
+            if (!edge || String(edge.toBadge) !== myBadge) return;
+            const fromBadge = String(edge.fromBadge || '').padStart(3, '0');
+            if (!/^\d{3}$/.test(fromBadge) || fromBadge === myBadge) return;
+
+            const senderGender = edge.fromGender === 'F' ? 'F' : 'M';
+            if (!appState.allowSameGender && senderGender === myGender) return;
+
+            const crowdPerson = appState.crowd.find(c => c.badge === fromBadge);
+            if (crowdPerson) {
+              if (edge.met && !crowdPerson.metMe) { crowdPerson.metMe = true; changed = true; }
+              if (Boolean(edge.liked) !== Boolean(crowdPerson.likedMe)) { crowdPerson.likedMe = Boolean(edge.liked); changed = true; }
+              if (edge.fromContact && !crowdPerson.contact) { crowdPerson.contact = edge.fromContact; changed = true; }
+            }
+
+            if (appState.metPeople[fromBadge]) {
+              const mp = appState.metPeople[fromBadge];
+              if (edge.met && !mp.metMe) { mp.metMe = true; changed = true; }
+              if (Boolean(edge.liked) !== Boolean(mp.likedMe)) { mp.likedMe = Boolean(edge.liked); changed = true; }
+              if (edge.fromContact && !mp.contact) { mp.contact = edge.fromContact; changed = true; }
+            } else if (edge.met && (!edge.sessionId || edge.sessionId === appState.sessionId)) {
+              const alreadyQueued = (appState.incomingQueue || []).some(q => q.badge === fromBadge);
+              if (!alreadyQueued) {
+                appState.incomingQueue = appState.incomingQueue || [];
+                appState.incomingQueue.unshift({
+                  badge: fromBadge,
+                  name: edge.fromName || (crowdPerson && crowdPerson.name) || `Guest #${fromBadge}`,
+                  gender: senderGender,
+                  bio: edge.fromBio || (crowdPerson && crowdPerson.bio) || 'Entered your badge #',
+                  timestamp: edge.updatedAt || Date.now()
+                });
+                const banner = document.getElementById('incomingNotifyBanner');
+                const bannerText = document.getElementById('incomingNotifyText');
+                if (banner && bannerText) {
+                  bannerText.textContent = `#${fromBadge} ${edge.fromName || 'Someone'} just entered your badge #!`;
+                  banner.classList.remove('hidden');
+                }
+                changed = true;
+              }
+            }
+          });
+        }
+
+        if (changed) {
+          saveState();
+          renderAll();
+        }
+      } catch (e) {
+        console.warn('Firebase poll skipped:', e);
+      } finally {
+        isSyncingFirebase = false;
+      }
+    }
+
+    function startFirebaseSyncLoop() {
+      clearInterval(firebaseSyncTimer);
+      if (!getCleanFirebaseUrl()) return;
+      pushMyProfileToFirebase();
+      syncFromFirebase();
+      firebaseSyncTimer = setInterval(() => {
+        pushMyProfileToFirebase();
+        syncFromFirebase();
+      }, 3000);
+    }
 
     function isAdminUnlockedOnDevice() {
       try {
@@ -634,6 +879,9 @@
       if (cachedPhoto) {
         appState.profile.photo = cachedPhoto;
       }
+      if (!appState.firebaseUrl) {
+        appState.firebaseUrl = DEFAULT_FIREBASE_URL;
+      }
       // Check URL params for scanned/shared badge QR link or secret admin unlock (?admin=4444)
       try {
         const params = new URLSearchParams(window.location.search);
@@ -775,6 +1023,8 @@
 
       saveState();
       renderAll();
+      pushMyProfileToFirebase();
+      pushInteractionToFirebase(code);
     }
 
     function toggleLikePerson(badge) {
@@ -784,6 +1034,7 @@
       entry.likedByMe = !entry.likedByMe;
       saveState();
       renderAll();
+      pushInteractionToFirebase(code);
     }
 
     function jumpToPersonInPeopleTab(badge) {
@@ -1638,6 +1889,8 @@
           return;
         }
         saveState();
+        pushMyProfileToFirebase();
+        syncFromFirebase();
         switchTab('Meet');
       });
 
@@ -1741,11 +1994,12 @@
         const statusEl = document.getElementById('testAdminStatus');
         if (statusEl) {
           statusEl.textContent = appState.allowSameGender
-            ? 'Same-gender meets enabled.'
+            ? 'Same-gender meets enabled across all phones.'
             : 'Same-gender meets disabled (opposite gender only).';
           statusEl.classList.remove('hidden');
         }
         saveState();
+        pushGlobalConfigToFirebase();
         renderAll();
         renderSimModal();
       });
@@ -1790,10 +2044,12 @@
         appState.incomingQueue = [];
         const statusEl = document.getElementById('testAdminStatus');
         if (statusEl) {
-          statusEl.textContent = `Started Session #${num} (previous contacts kept under All Sessions).`;
+          statusEl.textContent = `Started Session #${num} across all connected phones!`;
           statusEl.classList.remove('hidden');
         }
         saveState();
+        pushGlobalConfigToFirebase();
+        pushMyProfileToFirebase();
         renderAll();
       });
 
@@ -1816,11 +2072,14 @@
           if (simToggle) simToggle.checked = false;
           renderSimModal();
           renderAll();
+          startFirebaseSyncLoop();
+        } else {
+          clearInterval(firebaseSyncTimer);
         }
         saveState();
         const statusEl = document.getElementById('testAdminStatus');
         if (statusEl) {
-          statusEl.textContent = val ? 'Firebase URL saved & simulated crowd turned OFF!' : 'Cleared Firebase URL.';
+          statusEl.textContent = val ? 'Connected to Firebase & simulated crowd turned OFF!' : 'Cleared Firebase URL.';
           statusEl.classList.remove('hidden');
         }
       });
@@ -1830,6 +2089,7 @@
       loadState();
       setupEventListeners();
       switchTab(appState.activeTab || 'Profile');
+      startFirebaseSyncLoop();
     });
   </script>
 </body>
