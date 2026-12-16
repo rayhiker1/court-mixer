@@ -44,7 +44,7 @@
   <header id="topTitleBar" class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800/80 px-3 py-2.5 select-none">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-black text-white text-sm shrink-0 shadow">
+        <div id="azLogoBtn" class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-violet-600 flex items-center justify-center font-black text-white text-sm shrink-0 shadow cursor-pointer active:scale-95 transition">
           AZ
         </div>
         <h1 class="text-base font-black tracking-tight text-white truncate">AZ Conference Network</h1>
@@ -345,6 +345,38 @@
     </div>
   </div>
 
+  <!-- Organizer PIN Unlock Modal -->
+  <div id="adminPinModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-3xl p-5 max-w-xs w-full space-y-3 shadow-2xl text-center">
+      <div class="flex items-center justify-between">
+        <h3 class="text-sm font-black text-white">Organizer PIN</h3>
+        <button id="closeAdminPinModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-black">×</button>
+      </div>
+      <p class="text-xs text-slate-400">Enter 4-digit Organizer PIN to unlock Admin mode on this device</p>
+      <div class="flex justify-center gap-2 py-1">
+        <span id="pinDot0" class="w-9 h-10 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center font-mono text-lg font-black text-amber-300">-</span>
+        <span id="pinDot1" class="w-9 h-10 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center font-mono text-lg font-black text-amber-300">-</span>
+        <span id="pinDot2" class="w-9 h-10 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center font-mono text-lg font-black text-amber-300">-</span>
+        <span id="pinDot3" class="w-9 h-10 rounded-xl bg-slate-950 border border-slate-700 flex items-center justify-center font-mono text-lg font-black text-amber-300">-</span>
+      </div>
+      <p id="adminPinError" class="hidden text-xs font-bold text-rose-400">Incorrect PIN</p>
+      <div class="grid grid-cols-3 gap-1.5">
+        <button type="button" data-pin-digit="1" class="pin-key-btn py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 font-mono text-base font-black text-white">1</button>
+        <button type="button" data-pin-digit="2" class="pin-key-btn py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 font-mono text-base font-black text-white">2</button>
+        <button type="button" data-pin-digit="3" class="pin-key-btn py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 font-mono text-base font-black text-white">3</button>
+        <button type="button" data-pin-digit="4" class="pin-key-btn py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 font-mono text-base font-black text-white">4</button>
+        <button type="button" data-pin-digit="5" class="pin-key-btn py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 font-mono text-base font-black text-white">5</button>
+        <button type="button" data-pin-digit="6" class="pin-key-btn py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 font-mono text-base font-black text-white">6</button>
+        <button type="button" data-pin-digit="7" class="pin-key-btn py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 font-mono text-base font-black text-white">7</button>
+        <button type="button" data-pin-digit="8" class="pin-key-btn py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 font-mono text-base font-black text-white">8</button>
+        <button type="button" data-pin-digit="9" class="pin-key-btn py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 font-mono text-base font-black text-white">9</button>
+        <button type="button" id="pinClearBtn" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-black text-slate-300">CLR</button>
+        <button type="button" data-pin-digit="0" class="pin-key-btn py-2.5 rounded-xl bg-slate-950 hover:bg-slate-800 border border-slate-800 font-mono text-base font-black text-white">0</button>
+        <button type="button" id="pinBackBtn" class="py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-black text-slate-300">⌫</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Test & Admin Tools Modal -->
   <div id="simModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-700 rounded-3xl p-4 max-w-md w-full max-h-[86vh] flex flex-col space-y-3 shadow-2xl">
@@ -370,6 +402,20 @@
             Reset App
           </button>
         </div>
+        <label class="flex items-center justify-between gap-3 pt-1.5 border-t border-slate-800/80 cursor-pointer">
+          <div>
+            <div class="text-xs font-extrabold text-slate-200">Allow Same-Gender Meets</div>
+            <div class="text-[11px] text-slate-400">Let men meet men &amp; women meet women (Default: Off)</div>
+          </div>
+          <input id="allowSameGenderToggle" type="checkbox" class="w-4 h-4 rounded accent-indigo-500 cursor-pointer" />
+        </label>
+        <label class="flex items-center justify-between gap-3 pt-1.5 border-t border-slate-800/80 cursor-pointer">
+          <div>
+            <div class="text-xs font-extrabold text-slate-200">Simulated Demo Crowd</div>
+            <div class="text-[11px] text-slate-400">Include 8 sample attendees for solo testing (Turn Off for live event)</div>
+          </div>
+          <input id="useSimCrowdToggle" type="checkbox" class="w-4 h-4 rounded accent-indigo-500 cursor-pointer" />
+        </label>
         <p id="testAdminStatus" class="hidden text-xs font-bold text-emerald-300"></p>
       </div>
 
@@ -397,6 +443,8 @@
     const CACHED_PROFILE_KEY = 'az_conf_cached_profile_v1';
     const CACHED_PHOTO_KEY = 'az_conf_cached_photo_v1';
     const DEVICE_BADGE_KEY = 'az_conf_device_badge_v1';
+    const ADMIN_DEVICE_KEY = 'az_conf_admin_unlocked_v1';
+    const ORGANIZER_PIN = '4444';
 
     const DEFAULT_CROWD = [
       { badge: '104', name: 'Maya Lin', gender: 'F', bio: 'Product designer, pickleball & gelato', contact: '@mayalin.design', likedMe: true, metMe: false, meetsCount: 4, meetBacksCount: 2 },
@@ -413,6 +461,8 @@
       activeTab: 'Profile',
       sessionId: 'session_1',
       firebaseUrl: '',
+      allowSameGender: false,
+      useSimCrowd: true,
       profile: {
         badge: '',
         name: '',
@@ -433,8 +483,29 @@
     };
 
     let digitsBuffer = [];
+    let pinDigitsBuffer = [];
+    let logoTapCount = 0;
+    let logoTapResetTimer = null;
     let html5QrScanner = null;
     let longPressTimer = null;
+
+    function isAdminUnlockedOnDevice() {
+      try {
+        return localStorage.getItem(ADMIN_DEVICE_KEY) === '1';
+      } catch (e) {
+        return false;
+      }
+    }
+
+    function unlockAdminOnDevice(openModalImmediately = false) {
+      try {
+        localStorage.setItem(ADMIN_DEVICE_KEY, '1');
+      } catch (e) {}
+      document.getElementById('openSimBtn')?.classList.remove('hidden');
+      if (openModalImmediately) {
+        document.getElementById('openSimBtn')?.click();
+      }
+    }
 
     // ==================== HELPER UTILITIES ====================
     function badgeColorClass(gender) {
@@ -470,16 +541,24 @@
       return candidate;
     }
 
+    function getActiveCrowd() {
+      const simBadges = new Set(DEFAULT_CROWD.map(p => p.badge));
+      if (appState.useSimCrowd !== false) {
+        return appState.crowd;
+      }
+      return (appState.crowd || []).filter(p => !simBadges.has(p.badge));
+    }
+
     function buildBadgeShareUrl(profile) {
-      const base = (window.location.href && window.location.href.startsWith('http'))
-        ? window.location.href.split('?')[0].split('#')[0]
-        : 'https://azconferencenetwork.app/';
+      const p = profile || appState.profile || {};
+      const badge = String(p.badge || '000').padStart(3, '0');
+      const baseUrl = `${window.location.origin}${window.location.pathname}`;
       const params = new URLSearchParams();
-      params.set('b', String(profile.badge || '000').padStart(3, '0'));
-      if (profile.name) params.set('n', profile.name.slice(0, 28));
-      if (profile.gender) params.set('g', profile.gender);
-      if (profile.bio) params.set('t', profile.bio.slice(0, 48));
-      return `${base}?${params.toString()}`;
+      params.set('b', badge);
+      if (p.name) params.set('n', p.name.trim());
+      params.set('g', p.gender === 'F' ? 'F' : 'M');
+      if (p.bio) params.set('t', p.bio.trim());
+      return `${baseUrl}?${params.toString()}`;
     }
 
     function renderQrIntoContainer(containerEl, payloadText, sizePx = 160) {
@@ -555,17 +634,18 @@
       if (cachedPhoto) {
         appState.profile.photo = cachedPhoto;
       }
-
-      // Enforce name requirement before leaving Profile tab
-      if (!appState.profile.name || !appState.profile.name.trim()) {
-        appState.activeTab = 'Profile';
-      } else if (appState.activeTab === 'Profile') {
-        appState.activeTab = 'Meet';
-      }
-
-      // Check URL params for scanned/shared badge QR link
+      // Check URL params for scanned/shared badge QR link or secret admin unlock (?admin=4444)
       try {
         const params = new URLSearchParams(window.location.search);
+        const adminParam = params.get('admin');
+        if (adminParam === ORGANIZER_PIN) {
+          unlockAdminOnDevice(false);
+          params.delete('admin');
+          const cleanSearch = params.toString();
+          const cleanUrl = window.location.pathname + (cleanSearch ? `?${cleanSearch}` : '') + window.location.hash;
+          window.history.replaceState({}, '', cleanUrl);
+        }
+
         const sharedBadge = params.get('b');
         if (sharedBadge && /^\d{3}$/.test(sharedBadge) && sharedBadge !== assignedBadge) {
           const existing = appState.crowd.find(c => c.badge === sharedBadge);
@@ -631,9 +711,14 @@
         return;
       }
 
-      const person = appState.crowd.find(p => p.badge === code);
+      const person = getActiveCrowd().find(p => p.badge === code);
       if (!person) {
         showKeypadFeedback(`Badge #${code} is not assigned to anyone.`, true);
+        return;
+      }
+
+      const myGender = document.querySelector('input[name="profileGender"]:checked')?.value || appState.profile.gender || 'M';
+      if (!appState.allowSameGender && person.gender === myGender) {
         return;
       }
 
@@ -885,7 +970,9 @@
 
       const meetKeypadHeading = document.getElementById('meetKeypadHeading');
       if (meetKeypadHeading) {
-        if (p.gender === 'F') {
+        if (appState.allowSameGender) {
+          meetKeypadHeading.innerHTML = 'Meet <span class="text-indigo-400">Attendees</span>: type or scan their badge #';
+        } else if (p.gender === 'F') {
           meetKeypadHeading.innerHTML = 'Meet <span class="text-sky-400">Males</span>: type or scan their badge #';
         } else {
           meetKeypadHeading.innerHTML = 'Meet <span class="text-rose-400">Females</span>: type or scan their badge #';
@@ -980,7 +1067,10 @@
       }
 
       // Incoming Meet Queue
-      const queue = appState.incomingQueue || [];
+      const myCurrentGender = document.querySelector('input[name="profileGender"]:checked')?.value || p.gender || 'M';
+      const queue = (appState.incomingQueue || []).filter(item =>
+        appState.allowSameGender || item.gender !== myCurrentGender
+      );
       const queueBadge = document.getElementById('navMeetQueueBadge');
       const queuePanel = document.getElementById('incomingQueuePanel');
       const queueList = document.getElementById('incomingQueueList');
@@ -1016,11 +1106,11 @@
         });
       }
 
-      // Nearby Opposite-Gender Badges
+      // Nearby Badges (opposite gender by default, or all attendees if same-gender meets enabled)
       const myGender = p.gender || 'M';
       const oppositeGender = myGender === 'F' ? 'M' : 'F';
-      const nearby = appState.crowd.filter(person =>
-        person.badge !== myBadge && person.gender === oppositeGender
+      const nearby = getActiveCrowd().filter(person =>
+        person.badge !== myBadge && (appState.allowSameGender || person.gender === oppositeGender)
       );
 
       document.getElementById('floorRosterCount').textContent = String(nearby.length);
@@ -1186,7 +1276,7 @@
           points: myPoints,
           isMe: true
         },
-        ...appState.crowd.map(p => {
+        ...getActiveCrowd().map(p => {
           const meets = p.meetsCount || 0;
           const meetBacks = p.meetBacksCount || 0;
           return {
@@ -1238,10 +1328,19 @@
       const listEl = document.getElementById('simCrowdList');
       if (!listEl) return;
       const myBadge = String(appState.profile.badge || '000').padStart(3, '0');
+      const myGender = document.querySelector('input[name="profileGender"]:checked')?.value || appState.profile.gender || 'M';
+      const activeCrowd = getActiveCrowd();
 
-      listEl.innerHTML = appState.crowd
+      if (activeCrowd.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Simulated crowd is turned OFF (Live Event Mode).</p>`;
+        return;
+      }
+
+      listEl.innerHTML = activeCrowd
         .filter(p => p.badge !== myBadge)
-        .map(p => `
+        .map(p => {
+          const sameGenderBlocked = !appState.allowSameGender && p.gender === myGender;
+          return `
           <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-slate-950 border border-slate-800">
             <div class="min-w-0">
               <div class="flex items-center gap-1.5">
@@ -1252,7 +1351,11 @@
             </div>
             <div class="flex items-center gap-1.5 shrink-0">
               <button type="button" data-sim-ping="${escapeHtml(p.badge)}"
-                class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-[11px] font-black text-amber-300">
+                class="px-2.5 py-1.5 rounded-lg border text-[11px] font-black ${
+                  sameGenderBlocked
+                    ? 'bg-slate-900 border-slate-800 text-slate-600 cursor-not-allowed'
+                    : 'bg-amber-500/20 hover:bg-amber-500/30 border-amber-500/40 text-amber-300'
+                }">
                 Ping Me
               </button>
               <button type="button" data-sim-like="${escapeHtml(p.badge)}"
@@ -1265,7 +1368,8 @@
               </button>
             </div>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
       listEl.querySelectorAll('[data-sim-ping]').forEach(btn => {
         btn.addEventListener('click', () => triggerIncomingMeetFrom(btn.dataset.simPing));
@@ -1290,6 +1394,11 @@
       const b = String(badge).padStart(3, '0');
       const person = appState.crowd.find(p => p.badge === b);
       if (!person) return;
+
+      const myGender = document.querySelector('input[name="profileGender"]:checked')?.value || appState.profile.gender || 'M';
+      if (!appState.allowSameGender && person.gender === myGender) {
+        return;
+      }
 
       person.metMe = true;
       if (appState.metPeople[b]) {
@@ -1387,7 +1496,73 @@
         btn.addEventListener('click', () => switchTab(btn.dataset.tab));
       });
 
-      // Long-press on top title bar to toggle Test button
+      // Restore remembered admin button on this device
+      if (isAdminUnlockedOnDevice()) {
+        document.getElementById('openSimBtn')?.classList.remove('hidden');
+      }
+
+      // 5-tap on AZ logo to open Organizer PIN modal
+      const updatePinDots = () => {
+        for (let i = 0; i < 4; i++) {
+          const dot = document.getElementById(`pinDot${i}`);
+          if (dot) dot.textContent = pinDigitsBuffer[i] !== undefined ? '•' : '-';
+        }
+      };
+
+      document.getElementById('azLogoBtn')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        logoTapCount += 1;
+        clearTimeout(logoTapResetTimer);
+        logoTapResetTimer = setTimeout(() => { logoTapCount = 0; }, 1600);
+        if (logoTapCount >= 5) {
+          logoTapCount = 0;
+          pinDigitsBuffer = [];
+          updatePinDots();
+          document.getElementById('adminPinError')?.classList.add('hidden');
+          document.getElementById('adminPinModal')?.classList.remove('hidden');
+        }
+      });
+
+      document.querySelectorAll('.pin-key-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (pinDigitsBuffer.length >= 4) pinDigitsBuffer = [];
+          pinDigitsBuffer.push(btn.dataset.pinDigit);
+          updatePinDots();
+          document.getElementById('adminPinError')?.classList.add('hidden');
+          if (pinDigitsBuffer.length === 4) {
+            const entered = pinDigitsBuffer.join('');
+            setTimeout(() => {
+              if (entered === ORGANIZER_PIN) {
+                document.getElementById('adminPinModal')?.classList.add('hidden');
+                unlockAdminOnDevice(true);
+              } else {
+                document.getElementById('adminPinError')?.classList.remove('hidden');
+              }
+              pinDigitsBuffer = [];
+              updatePinDots();
+            }, 100);
+          }
+        });
+      });
+
+      document.getElementById('pinClearBtn')?.addEventListener('click', () => {
+        pinDigitsBuffer = [];
+        updatePinDots();
+        document.getElementById('adminPinError')?.classList.add('hidden');
+      });
+
+      document.getElementById('pinBackBtn')?.addEventListener('click', () => {
+        pinDigitsBuffer.pop();
+        updatePinDots();
+      });
+
+      document.getElementById('closeAdminPinModalBtn')?.addEventListener('click', () => {
+        pinDigitsBuffer = [];
+        updatePinDots();
+        document.getElementById('adminPinModal')?.classList.add('hidden');
+      });
+
+      // Long-press on top title bar to toggle Test button (kept active for now)
       const titleBar = document.getElementById('topTitleBar');
       const startLongPress = () => {
         clearTimeout(longPressTimer);
@@ -1552,9 +1727,46 @@
       document.getElementById('openSimBtn')?.addEventListener('click', () => {
         const fbInput = document.getElementById('firebaseUrlInput');
         if (fbInput) fbInput.value = appState.firebaseUrl || '';
+        const sameGenderCheckbox = document.getElementById('allowSameGenderToggle');
+        if (sameGenderCheckbox) sameGenderCheckbox.checked = Boolean(appState.allowSameGender);
+        const simCrowdCheckbox = document.getElementById('useSimCrowdToggle');
+        if (simCrowdCheckbox) simCrowdCheckbox.checked = appState.useSimCrowd !== false;
         document.getElementById('testAdminStatus')?.classList.add('hidden');
         renderSimModal();
         document.getElementById('simModal')?.classList.remove('hidden');
+      });
+
+      document.getElementById('allowSameGenderToggle')?.addEventListener('change', (e) => {
+        appState.allowSameGender = Boolean(e.target.checked);
+        const statusEl = document.getElementById('testAdminStatus');
+        if (statusEl) {
+          statusEl.textContent = appState.allowSameGender
+            ? 'Same-gender meets enabled.'
+            : 'Same-gender meets disabled (opposite gender only).';
+          statusEl.classList.remove('hidden');
+        }
+        saveState();
+        renderAll();
+        renderSimModal();
+      });
+
+      document.getElementById('useSimCrowdToggle')?.addEventListener('change', (e) => {
+        appState.useSimCrowd = Boolean(e.target.checked);
+        if (!appState.useSimCrowd) {
+          const simBadges = new Set(DEFAULT_CROWD.map(p => p.badge));
+          appState.incomingQueue = (appState.incomingQueue || []).filter(q => !simBadges.has(q.badge));
+          if (simBadges.has(appState.activeMetBadge)) appState.activeMetBadge = null;
+        }
+        const statusEl = document.getElementById('testAdminStatus');
+        if (statusEl) {
+          statusEl.textContent = appState.useSimCrowd
+            ? 'Simulated demo crowd enabled.'
+            : 'Simulated demo crowd turned OFF — ready for live attendees!';
+          statusEl.classList.remove('hidden');
+        }
+        saveState();
+        renderAll();
+        renderSimModal();
       });
 
       document.getElementById('closeSimModalBtn')?.addEventListener('click', () => {
@@ -1563,7 +1775,10 @@
 
       document.getElementById('simPingMeBtn')?.addEventListener('click', () => {
         const myBadge = String(appState.profile.badge || '000').padStart(3, '0');
-        const candidates = appState.crowd.filter(p => p.badge !== myBadge);
+        const myGender = document.querySelector('input[name="profileGender"]:checked')?.value || appState.profile.gender || 'M';
+        const candidates = getActiveCrowd().filter(p =>
+          p.badge !== myBadge && (appState.allowSameGender || p.gender !== myGender)
+        );
         const pick = candidates[Math.floor(Math.random() * candidates.length)];
         if (pick) triggerIncomingMeetFrom(pick.badge);
       });
@@ -1595,10 +1810,17 @@
       document.getElementById('saveFirebaseBtn')?.addEventListener('click', () => {
         const val = document.getElementById('firebaseUrlInput')?.value.trim() || '';
         appState.firebaseUrl = val;
+        if (val) {
+          appState.useSimCrowd = false;
+          const simToggle = document.getElementById('useSimCrowdToggle');
+          if (simToggle) simToggle.checked = false;
+          renderSimModal();
+          renderAll();
+        }
         saveState();
         const statusEl = document.getElementById('testAdminStatus');
         if (statusEl) {
-          statusEl.textContent = val ? 'Firebase URL saved!' : 'Cleared Firebase URL.';
+          statusEl.textContent = val ? 'Firebase URL saved & simulated crowd turned OFF!' : 'Cleared Firebase URL.';
           statusEl.classList.remove('hidden');
         }
       });
