@@ -153,13 +153,13 @@
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Tagline / Interests <span class="text-slate-400 text-[11px] font-normal">(Optional)</span></label>
+            <label for="profileBio" class="block text-xs font-bold text-slate-300 mb-1">Tagline / Interests <span class="text-slate-400 text-[11px] font-normal">(Optional)</span></label>
             <input id="profileBio" type="text" maxlength="80" placeholder="e.g. AI builder, trail runner, board game fan"
               class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
           </div>
 
           <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Contact Info <span class="text-slate-400 text-[11px] font-normal">(Optional · only shared with mutual matches)</span></label>
+            <label for="profileContact" class="block text-xs font-bold text-slate-300 mb-1">Contact Info <span class="text-slate-400 text-[11px] font-normal">(Optional · only shared with mutual matches)</span></label>
             <input id="profileContact" type="text" maxlength="80" placeholder="e.g. @jordanlee or 480-555-0192"
               class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
           </div>
@@ -384,7 +384,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h3 class="text-base font-black text-white">Test &amp; Admin Tools</h3>
-            <span id="appVersionBadge" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 font-mono text-[11px] font-bold text-slate-300">2026-12-16 12:43 PM MST</span>
+            <span id="appVersionBadge" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 font-mono text-[11px] font-bold text-slate-300">2026-12-16 06:36 PM MST</span>
           </div>
           <p class="text-xs text-slate-400">Crowd simulator, live sync, session &amp; full reset</p>
         </div>
@@ -447,76 +447,120 @@
     const CACHED_PHOTO_KEY = 'az_conf_cached_photo_v1';
     const DEVICE_BADGE_KEY = 'az_conf_device_badge_v1';
     const ADMIN_DEVICE_KEY = 'az_conf_admin_unlocked_v1';
-    const APP_BUILD_TIME = '2026-12-16 06:23 PM MST';
     const ORGANIZER_PIN = '4444';
     const DEFAULT_FIREBASE_URL = 'https://court-mixer-default-rtdb.firebaseio.com';
     const NEARBY_BADGES_MAX_ROSTER = 20;
-// ... existing code ... -->
-    // Helper: decide whether to show/poll Nearby Badges based on roster size (<= 20)
-    function shouldShowNearbyBadges() {
-      const rosterCount = (typeof getActiveRoster === 'function' ? getActiveRoster().length : (appState.rosterCount || 0));
-      return rosterCount <= NEARBY_BADGES_MAX_ROSTER;
+    const APP_BUILD_TIME = '2026-12-16 06:36 PM MST';
+
+    // Compress uploaded profile photos to a tiny square JPEG (~2 KB)
+    // so they load fast and keep Firebase / localStorage bandwidth minimal.
+    function compressProfilePhoto(file, maxSize = 96, quality = 0.65) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onerror = () => reject(new Error('Could not read image file'));
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onerror = () => reject(new Error('Could not decode image'));
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            const side = Math.min(img.width, img.height);
+            const sx = (img.width - side) / 2;
+            const sy = (img.height - side) / 2;
+            canvas.width = maxSize;
+            canvas.height = maxSize;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
+            resolve(canvas.toDataURL('image/jpeg', quality));
+          };
+          img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+      });
     }
 
-    // Lightweight on-demand single-attendee lookup (avoids downloading full 600-person list)
-    async function fetchSingleAttendeeFromFirebase(badge) {
-      const fbUrl = (appState.firebaseUrl || DEFAULT_FIREBASE_URL || '').replace(/\/+$/, '');
-      if (!fbUrl || !badge) return null;
-      try {
-        const res = await fetch(`${fbUrl}/attendees/${encodeURIComponent(badge)}.json`);
-        if (!res.ok) return null;
-        return await res.json();
-      } catch (err) {
-        return null;
+    // Helper: build the dynamic share URL using the live hosted address
+    function buildBadgeShareUrl(badge, name, gender, tagline) {
+      const base = window.location.origin + window.location.pathname;
+      const params = new URLSearchParams();
+      if (badge) params.set('b', badge);
+      if (name) params.set('n', name);
+      if (gender) params.set('g', gender);
+      if (tagline) params.set('t', tagline);
+      return `${base}?${params.toString()}`;
+    }
+
+    // Helper: render a crisp QR code into any container element using an external QR image API
+    function renderQrIntoBox(containerId, text, size = 128) {
+      const box = document.getElementById(containerId);
+      if (!box || !text) return;
+      const encoded = encodeURIComponent(text);
+      const url = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=0&data=${encoded}`;
+      box.innerHTML = `<img src="${url}" alt="QR Code" class="w-full h-full object-contain" />`;
+    }
+
+    // Helper: refresh both Profile and Meet QR previews
+    function refreshAllQrPreviews() {
+      const badge = localStorage.getItem(DEVICE_BADGE_KEY) || '000';
+      const name = (document.getElementById('profileName')?.value || '').trim() || 'Your Name';
+      const gender = document.querySelector('input[name="profileGender"]:checked')?.value || 'M';
+      const bio = (document.getElementById('profileBio')?.value || '').trim();
+      const shareUrl = buildBadgeShareUrl(badge, name, gender, bio);
+
+      renderQrIntoBox('profileTabQrBox', shareUrl, 128);
+      renderQrIntoBox('myBadgeQrBox', shareUrl, 128);
+
+      const modalQr = document.getElementById('modalQrContainer');
+      if (modalQr) renderQrIntoBox('modalQrContainer', shareUrl, 224);
+
+      const badgeEls = ['headerBadgePill', 'profileAssignedBadgeDisplay', 'profileQrPreviewBadge', 'myCardBadgeNum', 'modalQrBadge'];
+      badgeEls.forEach((id) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = `#${badge}`;
+      });
+    }
+
+    // Bind DOM interactions on load
+    document.addEventListener('DOMContentLoaded', () => {
+      const versionBadge = document.getElementById('appVersionBadge');
+      if (versionBadge) versionBadge.textContent = APP_BUILD_TIME;
+
+      // Ensure device has a 3-digit badge #
+      if (!localStorage.getItem(DEVICE_BADGE_KEY)) {
+        const randomBadge = String(Math.floor(100 + Math.random() * 900));
+        localStorage.setItem(DEVICE_BADGE_KEY, randomBadge);
       }
-    }
 
-    // Optimized Firebase sync:
-    // - Always polls tiny /config and personal /interactions/{myBadge}
-    // - Only polls full /attendees roster if there are <= 20 attendees
-    async function pollFirebaseLightweight() {
-      const fbUrl = (appState.firebaseUrl || DEFAULT_FIREBASE_URL || '').replace(/\/+$/, '');
-      if (!fbUrl) return;
-      try {
-        const cfgRes = await fetch(`${fbUrl}/config.json`);
-        if (cfgRes.ok) {
-          const cfg = await cfgRes.json();
-          if (cfg && cfg.currentSession && cfg.currentSession !== appState.currentSession) {
-            appState.currentSession = cfg.currentSession;
-          }
-          if (cfg && typeof cfg.allowSameGender === 'boolean') {
-            appState.allowSameGender = cfg.allowSameGender;
-          }
-        }
+      // Render QR codes immediately on load
+      refreshAllQrPreviews();
 
-        const myBadge = appState.profile?.badge;
-        if (myBadge) {
-          const myIntRes = await fetch(`${fbUrl}/interactions/${encodeURIComponent(myBadge)}.json`);
-          if (myIntRes.ok && typeof mergeIncomingInteractions === 'function') {
-            const myInts = await myIntRes.json();
-            if (myInts) mergeIncomingInteractions(myInts);
-          }
-        }
+      // Re-render QR when profile fields change
+      ['profileName', 'profileBio'].forEach((id) => {
+        document.getElementById(id)?.addEventListener('input', refreshAllQrPreviews);
+      });
+      document.querySelectorAll('input[name="profileGender"]').forEach((el) => {
+        el.addEventListener('change', refreshAllQrPreviews);
+      });
 
-        // Only poll full /attendees list when roster is 20 or fewer
-        if (appState.lastKnownRosterCount === undefined || appState.lastKnownRosterCount <= NEARBY_BADGES_MAX_ROSTER) {
-          const attRes = await fetch(`${fbUrl}/attendees.json`);
-          if (attRes.ok) {
-            const allAtt = await attRes.json();
-            const count = allAtt ? Object.keys(allAtt).length : 0;
-            appState.lastKnownRosterCount = count;
-            if (count <= NEARBY_BADGES_MAX_ROSTER && typeof mergeRemoteAttendees === 'function') {
-              mergeRemoteAttendees(allAtt || {});
-            } else {
-              const panel = document.getElementById('floorRosterPanel');
-              if (panel) panel.classList.add('hidden');
-            }
+      // Automatic photo compression on upload
+      const photoInput = document.getElementById('profilePhotoInput');
+      if (photoInput) {
+        photoInput.addEventListener('change', async (e) => {
+          const file = e.target.files?.[0];
+          if (!file) return;
+          try {
+            const compressedDataUrl = await compressProfilePhoto(file, 96, 0.65);
+            localStorage.setItem(CACHED_PHOTO_KEY, compressedDataUrl);
+            const imgHtml = `<img src="${compressedDataUrl}" alt="Profile" class="w-full h-full object-cover" />`;
+            ['profilePhotoPreview', 'profileQrPhotoThumb', 'myCardPhotoThumb'].forEach((id) => {
+              const el = document.getElementById(id);
+              if (el) el.innerHTML = imgHtml;
+            });
+          } catch (err) {
+            // Keep existing photo if compression fails
           }
-        } else {
-          const panel = document.getElementById('floorRosterPanel');
-          if (panel) panel.classList.add('hidden');
-        }
-      } catch (err) {
-        // Ignore transient network errors
+        });
       }
-    }
+    });
+  </script>
+</body>
+</html>
