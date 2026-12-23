@@ -98,6 +98,7 @@
               <span id="profileQrPreviewName" class="text-base font-black text-white truncate">Your Name</span>
             </div>
             <p id="profileQrPreviewBio" class="text-sm text-slate-300 leading-snug line-clamp-2 mt-0.5">Your interests appear here</p>
+            <p id="profileQrPreviewAttrs" class="text-[11px] text-indigo-300 font-semibold truncate mt-0.5"></p>
           </div>
           <button id="openProfileQrModalBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-200 shrink-0 transition">
             Big QR
@@ -152,6 +153,46 @@
             </div>
           </div>
 
+          <!-- Registration Attributes for Attribute Quests -->
+          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-black text-indigo-300">Hobbies</span>
+              <span class="text-[11px] text-slate-400">Powers Hobby Quests</span>
+            </div>
+            <div class="hidden grid-cols-2 gap-2">
+              <div>
+                <label for="profileAge" class="block text-[11px] font-bold text-slate-300 mb-1">Age</label>
+                <input id="profileAge" type="number" min="14" max="110" placeholder="e.g. 28"
+                  class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+              </div>
+              <div>
+                <label for="profileBirthMonth" class="block text-[11px] font-bold text-slate-300 mb-1">Birth Month</label>
+                <select id="profileBirthMonth"
+                  class="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
+                  <option value="">Select month</option>
+                  <option value="1">January</option>
+                  <option value="2">February</option>
+                  <option value="3">March</option>
+                  <option value="4">April</option>
+                  <option value="5">May</option>
+                  <option value="6">June</option>
+                  <option value="7">July</option>
+                  <option value="8">August</option>
+                  <option value="9">September</option>
+                  <option value="10">October</option>
+                  <option value="11">November</option>
+                  <option value="12">December</option>
+                </select>
+              </div>
+            </div>
+            <div>
+              <label for="profileHobbies" class="block text-[11px] font-bold text-slate-300 mb-1">Hobbies <span class="text-slate-400 font-normal">(tap chips or comma-separated)</span></label>
+              <div id="presetHobbiesPicker" class="flex flex-wrap gap-1.5 mb-2"></div>
+              <input id="profileHobbies" type="text" maxlength="100" placeholder="e.g. hiking, board games, pickleball"
+                class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            </div>
+          </div>
+
           <div>
             <label for="profileBio" class="block text-xs font-bold text-slate-300 mb-1">Tagline / Interests <span class="text-slate-400 text-[11px] font-normal">(Optional)</span></label>
             <input id="profileBio" type="text" maxlength="80" placeholder="e.g. AI builder, trail runner, board game fan"
@@ -198,6 +239,8 @@
           </button>
         </div>
       </div>
+
+
 
       <!-- Compact 3-Digit Keypad Entry -->
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-2.5 space-y-2">
@@ -254,27 +297,44 @@
 
       <!-- Incoming Meet Queue -->
       <div id="incomingQueuePanel" class="hidden bg-slate-900 border border-amber-500/35 rounded-2xl p-2.5 space-y-1.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-xs font-black uppercase tracking-wider text-amber-300">Incoming Meet Queue</h3>
-          <span id="incomingQueueCount" class="text-xs font-black text-amber-200">0</span>
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <h3 class="text-xs font-black uppercase tracking-wider text-amber-300">Incoming Meet Queue</h3>
+            <span id="incomingQueueCount" class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-[11px] font-black text-amber-200">0</span>
+          </div>
+          <button id="clearIncomingQueueBtn" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-black text-slate-300 hover:text-white transition">
+            Clear
+          </button>
         </div>
         <div id="incomingQueueList" class="space-y-1.5 max-h-28 overflow-y-auto pr-1"></div>
       </div>
 
-      <!-- Nearby Opposite-Gender Badges -->
+      <!-- Unified Nearby & Hobby Quest Panel -->
       <div id="floorRosterPanel" class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2.5">
-        <div class="flex items-center justify-between">
-          <h3 class="text-sm font-black text-slate-200">Nearby Badges: <span class="text-slate-400 font-bold">Tap to Meet</span></h3>
-          <span id="floorRosterCount" class="text-xs font-bold text-slate-400">0</span>
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 id="unifiedRosterTitle" class="text-sm font-black text-slate-200">Nearby Badges: <span class="text-slate-400 font-bold">Tap to Meet</span></h3>
+            <p class="text-[11px] text-slate-400">Select a hobby chip to filter matching people · +2 pts per shared interest on meet-back</p>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <span id="questProgressPill" class="hidden px-2 py-0.5 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-[11px] font-black text-indigo-300">0 done</span>
+            <span id="floorRosterCount" class="text-xs font-bold text-slate-400">0</span>
+          </div>
         </div>
-        <div id="floorRosterChips" class="flex flex-wrap gap-2"></div>
+
+        <!-- Selectable Hobby Filter Chips -->
+        <div id="hobbyFilterChipsRow" class="flex flex-wrap gap-1.5"></div>
+
+        <!-- Unified Attendee List (starts with all nearby; filters to purple matching hobbies when selected) -->
+        <div id="unifiedRosterList" class="space-y-1.5 max-h-60 overflow-y-auto pr-1"></div>
+        <div id="floorRosterChips" class="hidden"></div>
       </div>
     </section>
 
     <!-- ==================== TAB 3: PEOPLE ==================== -->
     <section id="tab-People" class="tab-panel hidden space-y-2.5">
       <div class="relative">
-        <input id="peopleSearchInput" type="text" placeholder="Search name, #, interests..."
+        <input id="peopleSearchInput" type="text" placeholder="Search name, #, interests, hobbies..."
           class="w-full pl-3.5 pr-9 py-2.5 rounded-2xl bg-slate-900 border border-slate-800 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
         <button id="clearPeopleSearchBtn" type="button" aria-label="Clear search"
           class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-black flex items-center justify-center transition">
@@ -309,7 +369,7 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
         <div>
           <h2 class="text-base font-black text-white">Mixer Leaderboard</h2>
-          <p class="text-xs text-slate-400">+1 pt per meet (15s cooldown) · +1 pt per meet back</p>
+          <p class="text-xs text-slate-400">+1 pt meet (15s cooldown) · +2 pts/shared interest on meet-back</p>
         </div>
         <span class="px-2.5 py-1 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-black">
           Live
@@ -384,7 +444,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h3 class="text-base font-black text-white">Test &amp; Admin Tools</h3>
-            <span id="appVersionBadge" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 font-mono text-[11px] font-bold text-slate-300">2026-12-16 06:36 PM MST</span>
+            <span id="appVersionBadge" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 font-mono text-[11px] font-bold text-slate-300">2026-12-21 11:51 PM MST</span>
           </div>
           <p class="text-xs text-slate-400">Crowd simulator, live sync, session &amp; full reset</p>
         </div>
@@ -441,7 +501,7 @@
   </div>
 
   <script>
-    // ==================== STORAGE KEYS & INITIAL ROSTER ====================
+    // ==================== STORAGE KEYS & CONSTANTS ====================
     const STATE_STORAGE_KEY = 'az_conf_network_state_v1';
     const CACHED_PROFILE_KEY = 'az_conf_cached_profile_v1';
     const CACHED_PHOTO_KEY = 'az_conf_cached_photo_v1';
@@ -450,116 +510,1715 @@
     const ORGANIZER_PIN = '4444';
     const DEFAULT_FIREBASE_URL = 'https://court-mixer-default-rtdb.firebaseio.com';
     const NEARBY_BADGES_MAX_ROSTER = 20;
-    const APP_BUILD_TIME = '2026-12-16 06:36 PM MST';
+    const OFFLINE_QUEUE_KEY = 'az_conf_offline_queue_v1';
+    const CONTACTS_STORAGE_KEY = 'az_conf_contacts_v1';
+    const QUEST_COMPLETIONS_KEY = 'az_conf_quest_completions_v1';
+    const APP_BUILD_TIME = '2026-12-21 11:51 PM MST';
 
-    // Compress uploaded profile photos to a tiny square JPEG (~2 KB)
-    // so they load fast and keep Firebase / localStorage bandwidth minimal.
-    function compressProfilePhoto(file, maxSize = 96, quality = 0.65) {
+    const MONTH_NAMES = [
+      '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
+    ];
+
+    const PRESET_HOBBIES = [
+      'hiking', 'board games', 'pickleball', 'trail running', 'reading',
+      'climbing', 'mountain biking', 'salsa dancing', 'travel', 'desert botanical',
+      'photography', 'cooking'
+    ];
+    const ATTRIBUTE_QUESTS = [
+      { id: 'same_hobby', label: 'Shared Hobby', short: 'Hobbies' },
+    ];
+
+    const SAMPLE_CROWD = [
+      { badge: '104', name: 'Maya', gender: 'F', age: 28, birthMonth: 7, hobbies: ['hiking', 'board games'], bio: 'Product designer, hiking & matcha', contact: '@mayadesigns', score: 4 },
+      { badge: '218', name: 'Liam', gender: 'M', age: 31, birthMonth: 10, hobbies: ['pickleball', 'hiking'], bio: 'Fintech founder, pickleball', contact: '480-555-0142', score: 3 },
+      { badge: '309', name: 'Chloe', gender: 'F', age: 26, birthMonth: 3, hobbies: ['desert botanical', 'reading'], bio: 'UX researcher, Desert Botanical fan', contact: '@chloeinaz', score: 5 },
+      { badge: '415', name: 'Noah', gender: 'M', age: 28, birthMonth: 7, hobbies: ['board games', 'trail running'], bio: 'Cloud architect & runner', contact: '@noahbuilds', score: 2 },
+      { badge: '527', name: 'Elena', gender: 'F', age: 34, birthMonth: 12, hobbies: ['salsa dancing', 'travel'], bio: 'Healthcare AI, salsa dancing', contact: '602-555-0188', score: 6 },
+      { badge: '631', name: 'Ethan', gender: 'M', age: 29, birthMonth: 5, hobbies: ['mountain biking', 'hiking'], bio: 'iOS developer, mountain biking', contact: '@ethancodes', score: 4 },
+      { badge: '742', name: 'Sofia', gender: 'F', age: 27, birthMonth: 7, hobbies: ['reading', 'pickleball'], bio: 'Startup operator & bookworm', contact: '@sofia_phx', score: 3 },
+      { badge: '856', name: 'Lucas', gender: 'M', age: 31, birthMonth: 9, hobbies: ['climbing', 'board games'], bio: 'Robotics engineer, climbing', contact: '480-555-0199', score: 5 },
+    ];
+
+    let currentTab = 'Profile';
+    let keypadDigits = [];
+    let activeSpotlightBadge = null;
+    let activeHobbyFilters = new Set(); // empty = all nearby attendees; matching ALL selected hobbies
+    let peopleFilter = 'all';
+    let lastMeetAwardAt = 0;
+    let html5QrScanner = null;
+    let pollTimer = null;
+
+    // ==================== STATE HELPERS ====================
+    function getFirebaseBaseUrl() {
+      const saved = localStorage.getItem('az_conf_firebase_url');
+      return (saved || DEFAULT_FIREBASE_URL).replace(/\/$/, '');
+    }
+
+    function ensureDeviceBadge() {
+      let badge = localStorage.getItem(DEVICE_BADGE_KEY);
+      if (!badge || !/^\d{3}$/.test(badge)) {
+        badge = String(Math.floor(100 + Math.random() * 900));
+        localStorage.setItem(DEVICE_BADGE_KEY, badge);
+      }
+      return badge;
+    }
+
+    function getAppState() {
+      try {
+        const raw = localStorage.getItem(STATE_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          sessionId: parsed.sessionId || 'session_1',
+          allowSameGender: Boolean(parsed.allowSameGender),
+          useSimCrowd: parsed.useSimCrowd === false && parsed.useSimCrowdExplicit ? false : true,
+          useSimCrowdExplicit: Boolean(parsed.useSimCrowdExplicit),
+          myScore: Number(parsed.myScore || 0),
+          incomingQueue: Array.isArray(parsed.incomingQueue) ? parsed.incomingQueue : [],
+          liveRoster: parsed.liveRoster && typeof parsed.liveRoster === 'object' ? parsed.liveRoster : {},
+          lastSeenIncomingTs: Number(parsed.lastSeenIncomingTs || 0),
+        };
+      } catch (e) {
+        return {
+          sessionId: 'session_1',
+          allowSameGender: false,
+          useSimCrowd: true,
+          myScore: 0,
+          incomingQueue: [],
+          liveRoster: {},
+          lastSeenIncomingTs: 0,
+        };
+      }
+    }
+
+    function saveAppState(patch) {
+      const next = { ...getAppState(), ...patch };
+      localStorage.setItem(STATE_STORAGE_KEY, JSON.stringify(next));
+      return next;
+    }
+
+    function normalizeHobbies(input) {
+      if (Array.isArray(input)) {
+        return input.map((h) => String(h || '').trim().toLowerCase()).filter(Boolean);
+      }
+      return String(input || '')
+        .split(',')
+        .map((h) => h.trim().toLowerCase())
+        .filter(Boolean);
+    }
+
+    function getProfile() {
+      try {
+        const prof = JSON.parse(localStorage.getItem(CACHED_PROFILE_KEY) || '{}');
+        return {
+          ...prof,
+          age: prof.age ? Number(prof.age) : '',
+          birthMonth: prof.birthMonth ? Number(prof.birthMonth) : '',
+          hobbies: normalizeHobbies(prof.hobbies),
+        };
+      } catch (e) {
+        return { hobbies: [] };
+      }
+    }
+
+    function saveProfile(profile) {
+      const normalized = {
+        ...profile,
+        age: profile.age ? Number(profile.age) : '',
+        birthMonth: profile.birthMonth ? Number(profile.birthMonth) : '',
+        hobbies: normalizeHobbies(profile.hobbies),
+      };
+      localStorage.setItem(CACHED_PROFILE_KEY, JSON.stringify(normalized));
+    }
+
+    function getContacts() {
+      try {
+        return JSON.parse(localStorage.getItem(CONTACTS_STORAGE_KEY) || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveContacts(list) {
+      localStorage.setItem(CONTACTS_STORAGE_KEY, JSON.stringify(list));
+    }
+
+    // Quest entry shape: { status: 'pending' | 'confirmed', awarded: boolean }
+    function getQuestCompletions() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(QUEST_COMPLETIONS_KEY) || '{}');
+        return raw && typeof raw === 'object' ? raw : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveQuestCompletions(map) {
+      localStorage.setItem(QUEST_COMPLETIONS_KEY, JSON.stringify(map));
+    }
+
+    function getSharedHobbiesCount(person) {
+      const myHobbies = new Set(normalizeHobbies(getProfile().hobbies));
+      if (!myHobbies.size || !person) return 0;
+      const theirHobbies = new Set(normalizeHobbies(person.hobbies));
+      let count = 0;
+      myHobbies.forEach((h) => {
+        if (theirHobbies.has(h)) count += 1;
+      });
+      return count;
+    }
+
+    function getMutualInterestBonusState() {
+      try {
+        const raw = localStorage.getItem('az_conf_mutual_interest_bonus_v1');
+        const parsed = raw ? JSON.parse(raw) : {};
+        return parsed && typeof parsed === 'object' ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function saveMutualInterestBonusState(map) {
+      localStorage.setItem('az_conf_mutual_interest_bonus_v1', JSON.stringify(map));
+    }
+
+    function applyMutualInterestBonus(badge, person = null) {
+      if (!badge) return 0;
+      const state = getAppState();
+      const contact = person || getContacts().find((c) => c.badge === badge);
+      if (!contact) return 0;
+      const sharedCount = getSharedHobbiesCount(contact);
+      if (sharedCount <= 0) return 0;
+
+      const key = `${state.sessionId}:${badge}`;
+      const bonusMap = getMutualInterestBonusState();
+      const prevAwardedCount = Number(bonusMap[key] || 0);
+      if (sharedCount <= prevAwardedCount) return 0;
+
+      const deltaInterests = sharedCount - prevAwardedCount;
+      const bonusPoints = deltaInterests * 2;
+      bonusMap[key] = sharedCount;
+      saveMutualInterestBonusState(bonusMap);
+      saveAppState({ myScore: getAppState().myScore + bonusPoints });
+      return bonusPoints;
+    }
+
+    function hasMutualMeetSignal(badge) {
+      const state = getAppState();
+      const contact = getContacts().find((c) => c.badge === badge);
+      const inQueue = state.incomingQueue.some((q) => q.badge === badge);
+      const inContactsMet = Boolean(contact && (contact.likedMe || contact.metBack));
+      return Boolean(inQueue || inContactsMet);
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==================== HOBBY PICKER & UNIFIED ROSTER ====================
+    function renderPresetHobbiesPicker() {
+      const box = document.getElementById('presetHobbiesPicker');
+      const input = document.getElementById('profileHobbies');
+      if (!box || !input) return;
+      const selected = new Set(normalizeHobbies(input.value));
+
+      box.innerHTML = PRESET_HOBBIES.map((h) => {
+        const active = selected.has(h);
+        return `<button type="button" data-preset-hobby="${escapeHtml(h)}" class="preset-hobby-btn px-2.5 py-1 rounded-full text-xs font-extrabold border transition ${
+          active
+            ? 'bg-purple-600 text-white border-purple-400'
+            : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-purple-400/60'
+        }">${escapeHtml(h)}</button>`;
+      }).join('');
+
+      box.querySelectorAll('.preset-hobby-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const hobby = btn.dataset.presetHobby;
+          const set = new Set(normalizeHobbies(input.value));
+          if (set.has(hobby)) set.delete(hobby);
+          else set.add(hobby);
+          input.value = Array.from(set).join(', ');
+          saveProfile({ ...getProfile(), hobbies: Array.from(set) });
+          renderPresetHobbiesPicker();
+          syncProfilePreviews();
+        });
+      });
+    }
+
+    function getAvailableHobbies() {
+      const me = getProfile();
+      return Array.from(new Set(normalizeHobbies(me.hobbies)));
+    }
+
+    function confirmQuestIfMutual(badge) {
+      const state = getAppState();
+      const completions = getQuestCompletions();
+      let awardedNow = 0;
+      let changed = false;
+
+      Object.entries(completions).forEach(([key, entry]) => {
+        if (!key.startsWith(`${state.sessionId}:hobby:`)) return;
+        if (key.endsWith(`:${badge}`) && entry && entry.status === 'pending') {
+          completions[key] = { status: 'confirmed', awarded: true };
+          if (!entry.awarded) awardedNow += 2;
+          changed = true;
+        }
+      });
+
+      if (changed) {
+        saveQuestCompletions(completions);
+        if (awardedNow > 0) {
+          saveAppState({ myScore: getAppState().myScore + awardedNow });
+          showKeypadFeedback(`Both met #${badge}! Hobby quest confirmed (+${awardedNow} pts)`);
+        }
+        renderUnifiedRoster();
+        if (currentTab === 'Leaderboard') renderLeaderboard();
+      }
+    }
+
+    function renderUnifiedRoster() {
+      const panel = document.getElementById('floorRosterPanel');
+      const titleEl = document.getElementById('unifiedRosterTitle');
+      const countEl = document.getElementById('floorRosterCount');
+      const chipsRow = document.getElementById('hobbyFilterChipsRow');
+      const listEl = document.getElementById('unifiedRosterList');
+      const progressEl = document.getElementById('questProgressPill');
+      if (!panel || !titleEl || !countEl || !chipsRow || !listEl || !progressEl) return;
+
+      const state = getAppState();
+      const me = getProfile();
+      const myHobbies = normalizeHobbies(me.hobbies);
+      const myGender = me.gender || 'M';
+      const completions = getQuestCompletions();
+      const prefix = `${state.sessionId}:hobby:`;
+
+      const confirmedCount = Object.entries(completions).filter(
+        ([k, v]) => k.startsWith(prefix) && v && v.status === 'confirmed'
+      ).length;
+      progressEl.textContent = `${confirmedCount} done`;
+
+      const roster = getCombinedRoster();
+      const hobbies = getAvailableHobbies();
+      const hobbySet = new Set(hobbies);
+      // Drop any selected filter no longer in Profile hobbies
+      for (const h of Array.from(activeHobbyFilters)) {
+        if (!hobbySet.has(h)) activeHobbyFilters.delete(h);
+      }
+      const selectedHobbies = Array.from(activeHobbyFilters);
+      const hasFilters = selectedHobbies.length > 0;
+
+      if (roster.length > NEARBY_BADGES_MAX_ROSTER && !hasFilters) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+
+      const nearby = roster.filter((p) => state.allowSameGender || p.gender !== myGender);
+
+      chipsRow.innerHTML = [
+        `<button type="button" data-hobby-filter="" class="hobby-filter-chip px-2.5 py-1 rounded-full text-xs font-extrabold border transition ${
+          !hasFilters
+            ? 'bg-indigo-600 text-white border-indigo-400'
+            : 'bg-slate-950 text-slate-300 border-slate-800 hover:border-slate-700'
+        }">All Nearby</button>`,
+        ...hobbies.map((h) => {
+          const active = activeHobbyFilters.has(h);
+          return `<button type="button" data-hobby-filter="${escapeHtml(h)}" class="hobby-filter-chip px-2.5 py-1 rounded-full text-xs font-extrabold border transition ${
+            active
+              ? 'bg-purple-600 text-white border-purple-400 shadow'
+              : 'bg-purple-950/40 text-purple-200 border-purple-500/35 hover:bg-purple-900/50'
+          }">${escapeHtml(h)}</button>`;
+        }),
+      ].join('');
+
+      chipsRow.querySelectorAll('.hobby-filter-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const h = btn.dataset.hobbyFilter || '';
+          if (!h) {
+            activeHobbyFilters.clear();
+          } else if (activeHobbyFilters.has(h)) {
+            activeHobbyFilters.delete(h);
+          } else {
+            activeHobbyFilters.add(h);
+          }
+          renderUnifiedRoster();
+        });
+      });
+
+      const filtered = hasFilters
+        ? nearby.filter((p) => {
+            const pHobbies = normalizeHobbies(p.hobbies);
+            return selectedHobbies.every((h) => pHobbies.includes(h));
+          })
+        : nearby;
+
+      countEl.textContent = String(filtered.length);
+      titleEl.innerHTML = hasFilters
+        ? `Hobby Quest: <span class="text-purple-300 font-black">${escapeHtml(selectedHobbies.join(' + '))}</span>`
+        : `Nearby Badges: <span class="text-slate-400 font-bold">Tap to Meet</span>`;
+
+      if (!filtered.length) {
+        listEl.innerHTML = hasFilters
+          ? `<div class="text-xs text-slate-400">No nearby attendees matching all selected hobbies (${escapeHtml(selectedHobbies.join(', '))}). Tap <button type="button" id="resetHobbyFilterBtn" class="underline text-purple-300 font-bold">All Nearby</button></div>`
+          : `<div class="text-xs text-slate-500">No nearby badges checked in yet. Share your QR or enter a 3-digit # above.</div>`;
+        document.getElementById('resetHobbyFilterBtn')?.addEventListener('click', () => {
+          activeHobbyFilters.clear();
+          renderUnifiedRoster();
+        });
+        return;
+      }
+
+      listEl.innerHTML = filtered
+        .map((p) => {
+          const pHobbies = normalizeHobbies(p.hobbies);
+          const shared = pHobbies.filter((h) => myHobbies.includes(h));
+          const isPurpleMatch = Boolean(hasFilters && selectedHobbies.every((h) => pHobbies.includes(h)));
+          const isF = p.gender === 'F';
+          const primaryHobby = selectedHobbies[0] || '';
+          const questKey = hasFilters ? `${prefix}${selectedHobbies.join('+')}:${p.badge}` : null;
+          const qEntry = questKey ? completions[questKey] : null;
+
+          let actionHtml = `<button type="button" data-meet-badge="${escapeHtml(p.badge)}" class="unified-meet-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-black text-white shrink-0">Meet</button>`;
+          if (hasFilters) {
+            if (qEntry?.status === 'confirmed') {
+              actionHtml = `<button type="button" data-quest-badge="${escapeHtml(p.badge)}" data-quest-hobby="${escapeHtml(primaryHobby)}" class="unified-quest-btn px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-black text-emerald-300 shrink-0">Confirmed - Meet Again</button>`;
+            } else if (qEntry?.status === 'pending') {
+              actionHtml = `<button type="button" data-quest-badge="${escapeHtml(p.badge)}" data-quest-hobby="${escapeHtml(primaryHobby)}" class="unified-quest-btn px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-[11px] font-black text-amber-200 shrink-0">Meet Again</button>`;
+            } else {
+              actionHtml = `<button type="button" data-quest-badge="${escapeHtml(p.badge)}" data-quest-hobby="${escapeHtml(primaryHobby)}" class="unified-quest-btn px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-[11px] font-black text-white shrink-0">Meet</button>`;
+            }
+          }
+
+          return `
+            <div class="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 border ${
+              isPurpleMatch
+                ? 'bg-purple-950/55 border-purple-400/60 shadow-sm'
+                : 'bg-slate-950 border-slate-800'
+            }">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="font-mono text-xs font-black ${isF ? 'text-rose-400' : 'text-sky-400'}">#${escapeHtml(p.badge)}</span>
+                  <span class="text-xs font-black text-white truncate">${escapeHtml(p.name)}</span>
+                  ${shared.length ? `<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200 text-[10px] font-bold">${escapeHtml(shared[0])}</span>` : ''}
+                </div>
+                <div class="text-[11px] ${isPurpleMatch ? 'text-purple-200' : 'text-slate-400'} truncate">
+                  ${pHobbies.length ? escapeHtml(pHobbies.join(', ')) : escapeHtml(p.bio || 'No hobbies listed')}
+                </div>
+              </div>
+              ${actionHtml}
+            </div>`;
+        })
+        .join('');
+
+      listEl.querySelectorAll('.unified-meet-btn').forEach((btn) => {
+        btn.addEventListener('click', () => handleMeetByBadge(btn.dataset.meetBadge));
+      });
+      listEl.querySelectorAll('.unified-quest-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const badge = btn.dataset.questBadge;
+          const hobby = btn.dataset.questHobby;
+          const person = filtered.find((m) => m.badge === badge) || null;
+          handleMeetByBadge(badge, person, { questId: `hobby:${hobby}` });
+        });
+      });
+      listEl.querySelectorAll('.unified-confirm-btn').forEach((btn) => {
+        btn.addEventListener('click', () => confirmQuestIfMutual(btn.dataset.confirmBadge));
+      });
+    }
+
+    function renderAttributeQuests() {
+      renderUnifiedRoster();
+    }
+
+    function renderNearbyBadges() {
+      renderUnifiedRoster();
+    }
+
+    // ==================== PHOTO COMPRESSION ====================
+    function compressProfilePhoto(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onerror = () => reject(new Error('Could not read image file'));
-        reader.onload = (e) => {
+        reader.onerror = () => reject(new Error('Read failed'));
+        reader.onload = () => {
           const img = new Image();
-          img.onerror = () => reject(new Error('Could not decode image'));
+          img.onerror = () => reject(new Error('Image decode failed'));
           img.onload = () => {
+            const size = 96;
             const canvas = document.createElement('canvas');
-            const side = Math.min(img.width, img.height);
-            const sx = (img.width - side) / 2;
-            const sy = (img.height - side) / 2;
-            canvas.width = maxSize;
-            canvas.height = maxSize;
+            canvas.width = size;
+            canvas.height = size;
             const ctx = canvas.getContext('2d');
-            ctx.drawImage(img, sx, sy, side, side, 0, 0, maxSize, maxSize);
-            resolve(canvas.toDataURL('image/jpeg', quality));
+            const minSide = Math.min(img.width, img.height);
+            const sx = (img.width - minSide) / 2;
+            const sy = (img.height - minSide) / 2;
+            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+            resolve(canvas.toDataURL('image/jpeg', 0.72));
           };
-          img.src = e.target.result;
+          img.src = reader.result;
         };
         reader.readAsDataURL(file);
       });
     }
 
-    // Helper: build the dynamic share URL using the live hosted address
-    function buildBadgeShareUrl(badge, name, gender, tagline) {
-      const base = window.location.origin + window.location.pathname;
-      const params = new URLSearchParams();
-      if (badge) params.set('b', badge);
-      if (name) params.set('n', name);
-      if (gender) params.set('g', gender);
-      if (tagline) params.set('t', tagline);
-      return `${base}?${params.toString()}`;
+    // ==================== QR & OFFLINE HELPERS ====================
+    function buildBadgeShareUrl() {
+      const badge = ensureDeviceBadge();
+      const prof = getProfile();
+      const url = new URL(window.location.origin + window.location.pathname);
+      url.searchParams.set('b', badge);
+      url.searchParams.set('n', (prof.name || 'Attendee').trim());
+      url.searchParams.set('g', prof.gender || 'M');
+      if (prof.bio) url.searchParams.set('t', prof.bio.trim());
+      if (prof.contact) url.searchParams.set('c', prof.contact.trim());
+      if (prof.age) url.searchParams.set('a', String(prof.age));
+      if (prof.birthMonth) url.searchParams.set('m', String(prof.birthMonth));
+      if (prof.hobbies && prof.hobbies.length) url.searchParams.set('h', prof.hobbies.join(','));
+      return url.toString();
     }
 
-    // Helper: render a crisp QR code into any container element using an external QR image API
     function renderQrIntoBox(containerId, text, size = 128) {
       const box = document.getElementById(containerId);
       if (!box || !text) return;
+      const badge = ensureDeviceBadge();
+      const fallbackSvg = encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 120 120">` +
+        `<rect width="120" height="120" rx="14" fill="#ffffff"/>` +
+        `<rect x="8" y="8" width="104" height="104" rx="10" fill="none" stroke="#0f172a" stroke-width="3" stroke-dasharray="6 4"/>` +
+        `<text x="60" y="54" text-anchor="middle" font-family="monospace" font-size="28" font-weight="900" fill="#0f172a">#${badge}</text>` +
+        `<text x="60" y="78" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#64748b">OFFLINE BADGE</text>` +
+        `<text x="60" y="95" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600" fill="#94a3b8">Use 3-digit #</text>` +
+        `</svg>`
+      );
+      const fallbackSrc = `data:image/svg+xml;charset=utf-8,${fallbackSvg}`;
+      if (!navigator.onLine) {
+        box.innerHTML = `<img src="${fallbackSrc}" alt="Offline Badge #${badge}" class="w-full h-full object-contain" />`;
+        return;
+      }
       const encoded = encodeURIComponent(text);
       const url = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=0&data=${encoded}`;
-      box.innerHTML = `<img src="${url}" alt="QR Code" class="w-full h-full object-contain" />`;
+      box.innerHTML = `<img src="${url}" alt="QR Code" onerror="this.onerror=null;this.src='${fallbackSrc}'" class="w-full h-full object-contain" />`;
     }
 
-    // Helper: refresh both Profile and Meet QR previews
     function refreshAllQrPreviews() {
-      const badge = localStorage.getItem(DEVICE_BADGE_KEY) || '000';
-      const name = (document.getElementById('profileName')?.value || '').trim() || 'Your Name';
-      const gender = document.querySelector('input[name="profileGender"]:checked')?.value || 'M';
-      const bio = (document.getElementById('profileBio')?.value || '').trim();
-      const shareUrl = buildBadgeShareUrl(badge, name, gender, bio);
-
+      const shareUrl = buildBadgeShareUrl();
       renderQrIntoBox('profileTabQrBox', shareUrl, 128);
       renderQrIntoBox('myBadgeQrBox', shareUrl, 128);
+    }
 
-      const modalQr = document.getElementById('modalQrContainer');
-      if (modalQr) renderQrIntoBox('modalQrContainer', shareUrl, 224);
+    function upsertContact(entry, options = {}) {
+      if (!entry || !entry.badge) return null;
+      const state = getAppState();
+      const list = getContacts();
+      const idx = list.findIndex((c) => c.badge === entry.badge);
+      const normalizedHobbies = entry.hobbies !== undefined ? normalizeHobbies(entry.hobbies) : undefined;
+      let record;
+      if (idx >= 0) {
+        record = {
+          ...list[idx],
+          ...entry,
+          age: entry.age !== undefined ? entry.age : list[idx].age || '',
+          birthMonth: entry.birthMonth !== undefined ? entry.birthMonth : list[idx].birthMonth || '',
+          hobbies: normalizedHobbies !== undefined ? normalizedHobbies : normalizeHobbies(list[idx].hobbies),
+          sessionId: list[idx].sessionId || state.sessionId,
+          updatedAt: Date.now(),
+        };
+        list[idx] = record;
+      } else {
+        record = {
+          badge: entry.badge,
+          name: entry.name || `Badge #${entry.badge}`,
+          gender: entry.gender || 'M',
+          age: entry.age || '',
+          birthMonth: entry.birthMonth || '',
+          hobbies: normalizedHobbies || [],
+          bio: entry.bio || '',
+          contact: entry.contact || '',
+          photo: entry.photo || '',
+          likedByMe: Boolean(entry.likedByMe),
+          likedMe: Boolean(entry.likedMe),
+          metBack: Boolean(entry.metBack),
+          sessionId: state.sessionId,
+          metAt: Date.now(),
+          updatedAt: Date.now(),
+        };
+        list.unshift(record);
+      }
+      if (options.markLikedByMe !== undefined) record.likedByMe = options.markLikedByMe;
+      if (options.markLikedMe !== undefined) record.likedMe = options.markLikedMe;
+      if (options.markMetBack !== undefined) record.metBack = options.markMetBack;
+      saveContacts(list);
+      updateNavCounts();
+      return record;
+    }
 
-      const badgeEls = ['headerBadgePill', 'profileAssignedBadgeDisplay', 'profileQrPreviewBadge', 'myCardBadgeNum', 'modalQrBadge'];
-      badgeEls.forEach((id) => {
+    function queueOfflineAction(action) {
+      try {
+        const q = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+        q.push({ ...action, ts: Date.now() });
+        localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(q));
+      } catch (e) {}
+    }
+
+    async function flushOfflineQueue() {
+      if (!navigator.onLine) return;
+      try {
+        const q = JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY) || '[]');
+        if (!q.length) return;
+        const base = getFirebaseBaseUrl();
+        const remaining = [];
+        for (const item of q) {
+          try {
+            if (item.type === 'profile' && item.badge) {
+              await fetch(`${base}/attendees/${item.badge}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(item.payload),
+              });
+            } else if (item.type === 'interaction' && item.targetBadge && item.fromBadge) {
+              await fetch(`${base}/interactions/${item.targetBadge}/${item.fromBadge}.json`, {
+                method: 'PUT',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(item.payload),
+              });
+            }
+          } catch (err) {
+            remaining.push(item);
+          }
+        }
+        localStorage.setItem(OFFLINE_QUEUE_KEY, JSON.stringify(remaining));
+      } catch (e) {}
+    }
+
+    // ==================== FIREBASE LIVE SYNC ====================
+    async function fetchSingleAttendeeFromFirebase(badge) {
+      if (!navigator.onLine || !badge) return null;
+      try {
+        const base = getFirebaseBaseUrl();
+        const res = await fetch(`${base}/attendees/${badge}.json`);
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data && data.badge ? data : null;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    async function pushInteractionToFirebase(targetBadge, extra = {}) {
+      const myBadge = ensureDeviceBadge();
+      const prof = getProfile();
+      const state = getAppState();
+      const payload = {
+        fromBadge: myBadge,
+        name: prof.name || `Badge #${myBadge}`,
+        gender: prof.gender || 'M',
+        age: prof.age || '',
+        birthMonth: prof.birthMonth || '',
+        hobbies: prof.hobbies || [],
+        bio: prof.bio || '',
+        contact: prof.contact || '',
+        sessionId: state.sessionId,
+        met: true,
+        updatedAt: Date.now(),
+        ...extra,
+      };
+      if (!navigator.onLine) {
+        queueOfflineAction({ type: 'interaction', targetBadge, fromBadge: myBadge, payload });
+        return;
+      }
+      try {
+        const base = getFirebaseBaseUrl();
+        await fetch(`${base}/interactions/${targetBadge}/${myBadge}.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+      } catch (e) {
+        queueOfflineAction({ type: 'interaction', targetBadge, fromBadge: myBadge, payload });
+      }
+    }
+
+    async function syncConfigToFirebase(patch) {
+      if (!navigator.onLine) return;
+      try {
+        const base = getFirebaseBaseUrl();
+        const state = getAppState();
+        const body = {
+          currentSession: patch.sessionId || state.sessionId,
+          allowSameGender: patch.allowSameGender !== undefined ? patch.allowSameGender : state.allowSameGender,
+          updatedAt: Date.now(),
+        };
+        await fetch(`${base}/config.json`, {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+        });
+      } catch (e) {}
+    }
+
+    async function pollFirebaseLightweight() {
+      if (!navigator.onLine) return;
+      const base = getFirebaseBaseUrl();
+      const myBadge = ensureDeviceBadge();
+      const state = getAppState();
+
+      try {
+        const cfgRes = await fetch(`${base}/config.json`);
+        if (cfgRes.ok) {
+          const cfg = await cfgRes.json();
+          if (cfg && typeof cfg === 'object') {
+            const updates = {};
+            if (cfg.currentSession && cfg.currentSession !== state.sessionId) {
+              updates.sessionId = cfg.currentSession;
+            }
+            if (typeof cfg.allowSameGender === 'boolean' && cfg.allowSameGender !== state.allowSameGender) {
+              updates.allowSameGender = cfg.allowSameGender;
+            }
+            if (Object.keys(updates).length) {
+              saveAppState(updates);
+              syncProfilePreviews();
+              if (currentTab === 'People') renderPeopleList();
+            }
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const intRes = await fetch(`${base}/interactions/${myBadge}.json`);
+        if (intRes.ok) {
+          const map = await intRes.json();
+          if (map && typeof map === 'object') {
+            const curState = getAppState();
+            const queue = [...curState.incomingQueue];
+            let latestTs = curState.lastSeenIncomingTs;
+            let newestPerson = null;
+
+            Object.values(map).forEach((item) => {
+              if (!item || !item.fromBadge || item.fromBadge === myBadge) return;
+              const existing = getContacts().find((c) => c.badge === item.fromBadge);
+              if (existing || item.liked || item.met) {
+                upsertContact(
+                  {
+                    badge: item.fromBadge,
+                    name: item.name,
+                    gender: item.gender,
+                    age: item.age,
+                    birthMonth: item.birthMonth,
+                    hobbies: item.hobbies,
+                    bio: item.bio,
+                    contact: item.contact,
+                  },
+                  { markLikedMe: Boolean(item.liked), markMetBack: Boolean(item.met) }
+                );
+              }
+              if (item.met) {
+                confirmQuestIfMutual(item.fromBadge);
+                const bonus = applyMutualInterestBonus(item.fromBadge, item);
+                if (bonus > 0) {
+                  const sharedCount = getSharedHobbiesCount(item);
+                  showKeypadFeedback(`Meet-back mutual interest bonus! +${bonus} pts (${sharedCount} shared)`);
+                }
+              }
+              if (item.met && Number(item.updatedAt || 0) > curState.lastSeenIncomingTs) {
+                if (!queue.some((q) => q.badge === item.fromBadge)) {
+                  queue.unshift({
+                    badge: item.fromBadge,
+                    name: item.name || `Badge #${item.fromBadge}`,
+                    gender: item.gender || 'M',
+                    age: item.age || '',
+                    birthMonth: item.birthMonth || '',
+                    hobbies: normalizeHobbies(item.hobbies),
+                    bio: item.bio || '',
+                    contact: item.contact || '',
+                    ts: Number(item.updatedAt || Date.now()),
+                  });
+                }
+                if (Number(item.updatedAt || 0) > latestTs) {
+                  latestTs = Number(item.updatedAt || 0);
+                  newestPerson = item;
+                }
+              }
+            });
+
+            if (newestPerson) {
+              saveAppState({ incomingQueue: queue, lastSeenIncomingTs: latestTs });
+              showIncomingBanner(`#${newestPerson.fromBadge} ${newestPerson.name || 'Someone'} just entered your badge #!`);
+              renderIncomingQueue();
+            }
+            if (currentTab === 'Meet' && activeSpotlightBadge) renderSpotlight();
+            if (currentTab === 'People') renderPeopleList();
+          }
+        }
+      } catch (e) {}
+
+      try {
+        const panel = document.getElementById('floorRosterPanel');
+        const attRes = await fetch(`${base}/attendees.json?shallow=true`);
+        if (attRes.ok) {
+          const keysObj = await attRes.json();
+          const keys = keysObj && typeof keysObj === 'object' ? Object.keys(keysObj) : [];
+          if (keys.length > NEARBY_BADGES_MAX_ROSTER) {
+            panel?.classList.add('hidden');
+          } else {
+            const fullRes = await fetch(`${base}/attendees.json`);
+            if (fullRes.ok) {
+              const allAtt = await fullRes.json();
+              saveAppState({ liveRoster: allAtt && typeof allAtt === 'object' ? allAtt : {} });
+              renderNearbyBadges();
+              renderAttributeQuests();
+              if (currentTab === 'Leaderboard') renderLeaderboard();
+            }
+          }
+        }
+      } catch (e) {}
+    }
+
+    // ==================== UI SYNC & NAVIGATION ====================
+    function syncProfilePreviews() {
+      const badge = ensureDeviceBadge();
+      const prof = getProfile();
+      const photo = localStorage.getItem(CACHED_PHOTO_KEY) || '';
+      const name = (prof.name || '').trim() || 'Your Name';
+      const gender = prof.gender || 'M';
+      const bio = (prof.bio || '').trim() || 'Your interests appear here';
+      const state = getAppState();
+
+      const badgeColorClass = gender === 'F' ? 'text-rose-400' : 'text-sky-400';
+      const genderPillClass =
+        gender === 'F'
+          ? 'px-1.5 py-0.5 rounded-md text-xs font-black bg-rose-500/20 text-rose-300 border border-rose-500/30'
+          : 'px-1.5 py-0.5 rounded-md text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-500/30';
+
+      const headerPill = document.getElementById('headerBadgePill');
+      if (headerPill) {
+        headerPill.textContent = `#${badge}`;
+        headerPill.className = `px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 font-mono text-base font-black ${badgeColorClass}`;
+      }
+      const assignedDisplay = document.getElementById('profileAssignedBadgeDisplay');
+      if (assignedDisplay) {
+        assignedDisplay.textContent = `#${badge}`;
+        assignedDisplay.className = `font-mono text-lg font-black leading-tight ${badgeColorClass}`;
+      }
+
+      document.getElementById('profileQrPreviewBadge').textContent = `#${badge}`;
+      document.getElementById('profileQrPreviewBadge').className = `font-mono text-base font-black ${badgeColorClass}`;
+      document.getElementById('profileQrPreviewGender').textContent = gender;
+      document.getElementById('profileQrPreviewGender').className = genderPillClass;
+      document.getElementById('profileQrPreviewName').textContent = name;
+      document.getElementById('profileQrPreviewBio').textContent = bio;
+
+      const attrParts = [];
+      if (prof.age) attrParts.push(`Age ${prof.age}`);
+      if (prof.birthMonth) attrParts.push(MONTH_NAMES[prof.birthMonth]);
+      if (prof.hobbies && prof.hobbies.length) attrParts.push(prof.hobbies.join(', '));
+      const attrEl = document.getElementById('profileQrPreviewAttrs');
+      if (attrEl) attrEl.textContent = attrParts.join(' · ');
+
+      document.getElementById('myCardBadgeNum').textContent = `#${badge}`;
+      document.getElementById('myCardBadgeNum').className = `font-mono text-base font-black ${badgeColorClass}`;
+      document.getElementById('myCardGenderFlag').textContent = gender;
+      document.getElementById('myCardGenderFlag').className = genderPillClass;
+      document.getElementById('myCardName').textContent = name;
+      document.getElementById('myCardBio').textContent = bio;
+
+      ['profilePhotoPreview', 'profileQrPhotoThumb', 'myCardPhotoThumb'].forEach((id) => {
         const el = document.getElementById(id);
-        if (el) el.textContent = `#${badge}`;
+        if (!el) return;
+        if (photo) {
+          el.innerHTML = `<img src="${photo}" alt="Avatar" class="w-full h-full object-cover" />`;
+        } else {
+          el.textContent = name !== 'Your Name' ? name.charAt(0).toUpperCase() : '?';
+        }
+      });
+
+      const heading = document.getElementById('meetKeypadHeading');
+      if (heading) {
+        if (state.allowSameGender) {
+          heading.innerHTML = `Meet <span class="text-indigo-400">Attendees</span>: type or scan their badge #`;
+        } else if (gender === 'F') {
+          heading.innerHTML = `Meet <span class="text-sky-400">Males</span>: type or scan their badge #`;
+        } else {
+          heading.innerHTML = `Meet <span class="text-rose-400">Females</span>: type or scan their badge #`;
+        }
+      }
+
+      try { refreshAllQrPreviews(); } catch (e) {}
+      try { renderUnifiedRoster(); } catch (e) {}
+    }
+
+    function updateNavCounts() {
+      const contacts = getContacts();
+      const countEl = document.getElementById('navPeopleCount');
+      if (countEl) countEl.textContent = String(contacts.length);
+      const state = getAppState();
+      const qBadge = document.getElementById('navMeetQueueBadge');
+      if (qBadge) {
+        if (state.incomingQueue.length > 0) {
+          qBadge.textContent = String(state.incomingQueue.length);
+          qBadge.classList.remove('hidden');
+        } else {
+          qBadge.classList.add('hidden');
+        }
+      }
+    }
+
+    function switchTab(tabName) {
+      const prof = getProfile();
+      const hasName = Boolean((prof.name || '').trim());
+      if (tabName !== 'Profile' && !hasName) {
+        document.getElementById('profileGateHint')?.classList.remove('hidden');
+        tabName = 'Profile';
+      } else {
+        document.getElementById('profileGateHint')?.classList.add('hidden');
+      }
+
+      currentTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-tab-btn py-2.5 px-2 rounded-xl text-sm font-extrabold transition bg-indigo-600 text-white border border-indigo-500 shadow'
+          : 'nav-tab-btn py-2.5 px-2 rounded-xl text-sm font-extrabold transition bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200';
+      });
+
+      if (tabName === 'Meet') {
+        try { renderUnifiedRoster(); } catch (e) {}
+        try { renderIncomingQueue(); } catch (e) {}
+        try { renderSpotlight(); } catch (e) {}
+      } else if (tabName === 'People') {
+        renderPeopleList();
+      } else if (tabName === 'Leaderboard') {
+        renderLeaderboard();
+      }
+    }
+
+    // ==================== MEET FLOW, KEYPAD & NEARBY BADGES ====================
+    function getCombinedRoster() {
+      const state = getAppState();
+      const myBadge = ensureDeviceBadge();
+      const map = new Map();
+      if (state.useSimCrowd) {
+        SAMPLE_CROWD.forEach((p) => map.set(p.badge, { ...p }));
+      }
+      Object.values(state.liveRoster || {}).forEach((p) => {
+        if (p && p.badge && p.badge !== myBadge) {
+          const prev = map.get(p.badge) || {};
+          const merged = { ...prev, ...p };
+          if (!merged.gender && prev.gender) merged.gender = prev.gender;
+          if (!merged.hobbies && prev.hobbies) merged.hobbies = prev.hobbies;
+          map.set(p.badge, merged);
+        }
+      });
+      return Array.from(map.values()).filter((p) => p.badge !== myBadge);
+    }
+
+    function showKeypadFeedback(msg, isError = false) {
+      const el = document.getElementById('keypadFeedback');
+      if (!el) return;
+      el.textContent = msg;
+      el.className = isError
+        ? 'text-sm font-bold px-2.5 py-1.5 rounded-xl bg-rose-500/15 border border-rose-500/35 text-rose-300'
+        : 'text-sm font-bold px-2.5 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300';
+      el.classList.remove('hidden');
+      setTimeout(() => el.classList.add('hidden'), 3200);
+    }
+
+    function renderKeypadSlots() {
+      for (let i = 0; i < 3; i++) {
+        const slot = document.getElementById(`digitSlot${i}`);
+        if (slot) slot.textContent = keypadDigits[i] !== undefined ? keypadDigits[i] : '-';
+      }
+    }
+
+    async function handleMeetByBadge(rawBadge, preloadedPerson = null, opts = {}) {
+      const badge = String(rawBadge || '').trim().padStart(3, '0');
+      const myBadge = ensureDeviceBadge();
+      if (badge === myBadge) {
+        showKeypadFeedback("That's your own badge #!", true);
+        return;
+      }
+
+      let person =
+        preloadedPerson ||
+        getCombinedRoster().find((p) => p.badge === badge) ||
+        getContacts().find((c) => c.badge === badge);
+
+      if (!person) {
+        person = await fetchSingleAttendeeFromFirebase(badge);
+      }
+
+      if (!person) {
+        showKeypadFeedback(`Badge #${badge} not found yet. Try scanning their QR!`, true);
+        return;
+      }
+
+      const state = getAppState();
+      const myGender = getProfile().gender || 'M';
+      if (!opts.questId && !state.allowSameGender && person.gender === myGender) {
+        showKeypadFeedback(`#${badge} (${person.name}) is same gender. Admin can enable same-gender meets.`, true);
+        return;
+      }
+
+      const prevContact = getContacts().find((c) => c.badge === badge);
+      const alreadyMet = Boolean(prevContact && prevContact.sessionId === state.sessionId);
+      const wasMutualBefore = hasMutualMeetSignal(badge);
+      const saved = upsertContact(person);
+      activeSpotlightBadge = saved.badge;
+
+      let awardedPoints = 0;
+      const now = Date.now();
+      if (!alreadyMet && now - lastMeetAwardAt >= 15000) {
+        lastMeetAwardAt = now;
+        awardedPoints += 1;
+      }
+
+      let bonusPoints = 0;
+      if (wasMutualBefore) {
+        bonusPoints = applyMutualInterestBonus(badge, saved);
+      }
+
+      if (opts.questId) {
+        const completions = getQuestCompletions();
+        const key = `${state.sessionId}:${opts.questId}:${badge}`;
+        const existing = completions[key];
+        const mutual = wasMutualBefore;
+
+        if (mutual) {
+          const alreadyAwarded = Boolean(existing && existing.awarded);
+          completions[key] = { status: 'confirmed', awarded: true };
+          saveQuestCompletions(completions);
+          if (!alreadyAwarded) awardedPoints += 2;
+        } else if (!existing) {
+          completions[key] = { status: 'pending', awarded: false };
+          saveQuestCompletions(completions);
+          showKeypadFeedback(`Logged #${saved.badge} ${saved.name} — have them enter/scan your # to confirm`);
+        }
+      }
+
+      const totalPoints = awardedPoints + bonusPoints;
+      if (totalPoints > 0) {
+        saveAppState({ myScore: getAppState().myScore + totalPoints });
+        const sharedCount = getSharedHobbiesCount(saved);
+        const bonusNote = bonusPoints > 0 ? ` · +${bonusPoints} interest bonus (${sharedCount} shared)` : '';
+        showKeypadFeedback(`Met #${saved.badge} ${saved.name}! (+${totalPoints} pt${totalPoints > 1 ? 's' : ''}${bonusNote})`);
+      } else if (!opts.questId) {
+        showKeypadFeedback(`Connected with #${saved.badge} ${saved.name}!`);
+      }
+
+      const nextQueue = getAppState().incomingQueue.filter((q) => q.badge !== badge);
+      saveAppState({ incomingQueue: nextQueue });
+      updateNavCounts();
+      renderIncomingQueue();
+      confirmQuestIfMutual(badge);
+      renderAttributeQuests();
+      if (currentTab === 'Leaderboard') renderLeaderboard();
+
+      pushInteractionToFirebase(badge, { liked: Boolean(saved.likedByMe) });
+      renderSpotlight();
+    }
+
+    function renderSpotlight() {
+      const box = document.getElementById('activePersonSpotlight');
+      if (!box) return;
+      if (!activeSpotlightBadge) {
+        box.classList.add('hidden');
+        return;
+      }
+      const person = getContacts().find((c) => c.badge === activeSpotlightBadge);
+      if (!person) {
+        box.classList.add('hidden');
+        return;
+      }
+      const isF = person.gender === 'F';
+      const isMatch = Boolean(person.likedByMe && person.likedMe);
+      const likeBtnClass = person.likedByMe
+        ? 'bg-rose-600 text-white border-rose-400'
+        : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700';
+
+      box.classList.remove('hidden');
+      box.innerHTML = `
+        <div class="flex items-start justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black uppercase">Active Contact</span>
+              <span class="font-mono text-base font-black ${isF ? 'text-rose-400' : 'text-sky-400'}">#${escapeHtml(person.badge)}</span>
+              <span class="text-lg font-black text-white">${escapeHtml(person.name)}</span>
+              ${isMatch ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-black">Mutual Match!</span>' : ''}
+            </div>
+            <p class="text-sm text-slate-300 mt-1">${escapeHtml(person.bio || 'No tagline added yet')}</p>
+            ${normalizeHobbies(person.hobbies).length ? `<p class="text-xs text-indigo-300 mt-1">Hobbies: ${escapeHtml(normalizeHobbies(person.hobbies).join(', '))}</p>` : ''}
+            ${
+              isMatch && person.contact
+                ? `<div class="mt-2 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-xs font-black text-emerald-200">Contact: ${escapeHtml(person.contact)}</div>`
+                : person.likedByMe
+                ? `<div class="mt-2 text-xs text-slate-400">Liked! Contact info unlocks automatically if they Like you back.</div>`
+                : ''
+            }
+          </div>
+          <button type="button" id="spotlightLikeBtn" class="px-3.5 py-2 rounded-xl border text-sm font-black shrink-0 transition ${likeBtnClass}">
+            ${person.likedByMe ? 'Liked ♥' : 'Like ♡'}
+          </button>
+        </div>
+      `;
+
+      document.getElementById('spotlightLikeBtn')?.addEventListener('click', () => {
+        toggleLikeForBadge(person.badge);
       });
     }
 
-    // Bind DOM interactions on load
-    document.addEventListener('DOMContentLoaded', () => {
-      const versionBadge = document.getElementById('appVersionBadge');
-      if (versionBadge) versionBadge.textContent = APP_BUILD_TIME;
+    function toggleLikeForBadge(badge) {
+      const list = getContacts();
+      const idx = list.findIndex((c) => c.badge === badge);
+      if (idx < 0) return;
+      const nextLiked = !list[idx].likedByMe;
+      list[idx].likedByMe = nextLiked;
+      list[idx].updatedAt = Date.now();
+      saveContacts(list);
+      pushInteractionToFirebase(badge, { liked: nextLiked });
+      renderSpotlight();
+      if (currentTab === 'People') renderPeopleList();
+    }
 
-      // Ensure device has a 3-digit badge #
-      if (!localStorage.getItem(DEVICE_BADGE_KEY)) {
-        const randomBadge = String(Math.floor(100 + Math.random() * 900));
-        localStorage.setItem(DEVICE_BADGE_KEY, randomBadge);
+    function showIncomingBanner(text) {
+      const banner = document.getElementById('incomingNotifyBanner');
+      const label = document.getElementById('incomingNotifyText');
+      if (!banner || !label) return;
+      label.textContent = text;
+      banner.classList.remove('hidden');
+    }
+
+    function renderIncomingQueue() {
+      const panel = document.getElementById('incomingQueuePanel');
+      const listEl = document.getElementById('incomingQueueList');
+      const countEl = document.getElementById('incomingQueueCount');
+      if (!panel || !listEl || !countEl) return;
+
+      const queue = getAppState().incomingQueue;
+      countEl.textContent = String(queue.length);
+      if (!queue.length) {
+        panel.classList.add('hidden');
+        return;
+      }
+      panel.classList.remove('hidden');
+      listEl.innerHTML = queue
+        .map(
+          (q) => `
+          <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5">
+            <div class="min-w-0 truncate text-xs font-extrabold text-white">
+              <span class="font-mono text-amber-300">#${escapeHtml(q.badge)}</span> ${escapeHtml(q.name)}
+            </div>
+            <button type="button" data-meetback-badge="${escapeHtml(q.badge)}" class="meetback-btn pulse-new-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black shrink-0">
+              Meet Back (+1)
+            </button>
+          </div>`
+        )
+        .join('');
+
+      listEl.querySelectorAll('.meetback-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = queue.find((item) => item.badge === btn.dataset.meetbackBadge);
+          handleMeetByBadge(btn.dataset.meetbackBadge, target || null);
+        });
+      });
+    }
+
+    // ==================== PEOPLE / CONTACTS TAB ====================
+    function renderPeopleList() {
+      const listEl = document.getElementById('peopleList');
+      if (!listEl) return;
+      const state = getAppState();
+      const scope = document.getElementById('scopeSelect')?.value || 'current';
+      const query = (document.getElementById('peopleSearchInput')?.value || '').trim().toLowerCase();
+
+      let contacts = getContacts();
+      if (scope === 'current') {
+        contacts = contacts.filter((c) => c.sessionId === state.sessionId);
+      }
+      if (peopleFilter === 'liked') {
+        contacts = contacts.filter((c) => c.likedByMe);
+      } else if (peopleFilter === 'match') {
+        contacts = contacts.filter((c) => c.likedByMe && c.likedMe);
+      }
+      if (query) {
+        contacts = contacts.filter(
+          (c) =>
+            (c.name || '').toLowerCase().includes(query) ||
+            (c.badge || '').includes(query) ||
+            (c.bio || '').toLowerCase().includes(query) ||
+            normalizeHobbies(c.hobbies).join(',').includes(query)
+        );
       }
 
-      // Render QR codes immediately on load
-      refreshAllQrPreviews();
+      if (!contacts.length) {
+        listEl.innerHTML = `<div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 text-center text-sm text-slate-400">No contacts in this view yet. Meet people on the Meet tab!</div>`;
+        return;
+      }
 
-      // Re-render QR when profile fields change
-      ['profileName', 'profileBio'].forEach((id) => {
-        document.getElementById(id)?.addEventListener('input', refreshAllQrPreviews);
+      listEl.innerHTML = contacts
+        .map((c) => {
+          const isF = c.gender === 'F';
+          const isMatch = Boolean(c.likedByMe && c.likedMe);
+          const likeClass = c.likedByMe
+            ? 'bg-rose-600 text-white border-rose-400'
+            : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700';
+          const hobbies = normalizeHobbies(c.hobbies);
+          return `
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-start justify-between gap-2.5">
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="font-mono text-sm font-black ${isF ? 'text-rose-400' : 'text-sky-400'}">#${escapeHtml(c.badge)}</span>
+                  <span class="text-base font-black text-white">${escapeHtml(c.name)}</span>
+                  ${isMatch ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black">Match!</span>' : ''}
+                </div>
+                <p class="text-xs text-slate-300 mt-0.5">${escapeHtml(c.bio || 'No tagline')}</p>
+                ${hobbies.length ? `<p class="text-[11px] text-indigo-300 mt-0.5">Hobbies: ${escapeHtml(hobbies.join(', '))}</p>` : ''}
+                ${
+                  isMatch && c.contact
+                    ? `<div class="mt-1.5 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-400/35 text-xs font-extrabold text-emerald-200 inline-block">${escapeHtml(c.contact)}</div>`
+                    : ''
+                }
+              </div>
+              <button type="button" data-like-badge="${escapeHtml(c.badge)}" class="person-like-btn px-3 py-1.5 rounded-xl border text-xs font-black shrink-0 transition ${likeClass}">
+                ${c.likedByMe ? 'Liked ♥' : 'Like ♡'}
+              </button>
+            </div>`;
+        })
+        .join('');
+
+      listEl.querySelectorAll('.person-like-btn').forEach((btn) => {
+        btn.addEventListener('click', () => toggleLikeForBadge(btn.dataset.likeBadge));
       });
-      document.querySelectorAll('input[name="profileGender"]').forEach((el) => {
-        el.addEventListener('change', refreshAllQrPreviews);
+    }
+
+    // ==================== LEADERBOARD TAB ====================
+    function renderLeaderboard() {
+      const listEl = document.getElementById('leaderboardList');
+      if (!listEl) return;
+      const myBadge = ensureDeviceBadge();
+      const prof = getProfile();
+      const state = getAppState();
+
+      const entries = [
+        {
+          badge: myBadge,
+          name: `${(prof.name || 'You').trim()} (You)`,
+          gender: prof.gender || 'M',
+          score: state.myScore,
+          isMe: true,
+        },
+      ];
+
+      getCombinedRoster().forEach((p) => {
+        entries.push({
+          badge: p.badge,
+          name: p.name,
+          gender: p.gender || 'M',
+          score: Number(p.score || 0),
+          isMe: false,
+        });
       });
 
-      // Automatic photo compression on upload
-      const photoInput = document.getElementById('profilePhotoInput');
-      if (photoInput) {
-        photoInput.addEventListener('change', async (e) => {
-          const file = e.target.files?.[0];
-          if (!file) return;
-          try {
-            const compressedDataUrl = await compressProfilePhoto(file, 96, 0.65);
-            localStorage.setItem(CACHED_PHOTO_KEY, compressedDataUrl);
-            const imgHtml = `<img src="${compressedDataUrl}" alt="Profile" class="w-full h-full object-cover" />`;
-            ['profilePhotoPreview', 'profileQrPhotoThumb', 'myCardPhotoThumb'].forEach((id) => {
-              const el = document.getElementById(id);
-              if (el) el.innerHTML = imgHtml;
-            });
-          } catch (err) {
-            // Keep existing photo if compression fails
-          }
+      entries.sort((a, b) => b.score - a.score);
+
+      listEl.innerHTML = entries
+        .slice(0, 25)
+        .map((e, idx) => {
+          const isF = e.gender === 'F';
+          return `
+            <div class="bg-slate-900 border ${e.isMe ? 'border-indigo-500/60' : 'border-slate-800'} rounded-2xl px-3.5 py-2.5 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-6 text-center font-mono text-sm font-black text-slate-400">#${idx + 1}</span>
+                <span class="font-mono text-sm font-black ${isF ? 'text-rose-400' : 'text-sky-400'}">#${escapeHtml(e.badge)}</span>
+                <span class="text-sm font-extrabold text-white truncate">${escapeHtml(e.name)}</span>
+              </div>
+              <span class="px-2.5 py-1 rounded-xl bg-slate-950 border border-slate-800 font-mono text-xs font-black text-amber-300 shrink-0">
+                ${e.score} pts
+              </span>
+            </div>`;
+        })
+        .join('');
+    }
+
+    // ==================== MODALS: BIG QR, SCANNER, ADMIN PIN & TOOLS ====================
+    function openBigQrModal() {
+      const badge = ensureDeviceBadge();
+      const prof = getProfile();
+      document.getElementById('modalQrBadge').textContent = `#${badge}`;
+      document.getElementById('modalQrName').textContent = (prof.name || 'Attendee').trim();
+      renderQrIntoBox('modalQrContainer', buildBadgeShareUrl(), 220);
+      document.getElementById('qrModal')?.classList.remove('hidden');
+    }
+
+    function openScannerModal() {
+      const modal = document.getElementById('scannerModal');
+      const status = document.getElementById('scannerStatusText');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      if (status) status.textContent = 'Starting camera...';
+
+      if (typeof Html5Qrcode === 'undefined') {
+        if (status) status.textContent = 'Scanner unavailable offline. Enter the 3-digit badge # instead.';
+        return;
+      }
+
+      html5QrScanner = new Html5Qrcode('qrReaderBox');
+      html5QrScanner
+        .start(
+          { facingMode: 'environment' },
+          { fps: 10, qrbox: { width: 200, height: 200 } },
+          (decodedText) => {
+            closeScannerModal();
+            try {
+              const url = new URL(decodedText);
+              const b = url.searchParams.get('b');
+              if (b) {
+                handleMeetByBadge(b, {
+                  badge: b,
+                  name: url.searchParams.get('n') || `Badge #${b}`,
+                  gender: url.searchParams.get('g') || 'M',
+                  age: url.searchParams.get('a') || '',
+                  birthMonth: url.searchParams.get('m') || '',
+                  hobbies: normalizeHobbies(url.searchParams.get('h') || ''),
+                  bio: url.searchParams.get('t') || '',
+                  contact: url.searchParams.get('c') || '',
+                });
+                return;
+              }
+            } catch (e) {}
+            const digits = decodedText.replace(/\D/g, '').slice(0, 3);
+            if (digits.length === 3) handleMeetByBadge(digits);
+          },
+          () => {}
+        )
+        .then(() => {
+          if (status) status.textContent = 'Point camera at an AZ Conference Network QR code';
+        })
+        .catch(() => {
+          if (status) status.textContent = 'Camera blocked or unavailable. Type the 3-digit badge # instead.';
+        });
+    }
+
+    function closeScannerModal() {
+      document.getElementById('scannerModal')?.classList.add('hidden');
+      if (html5QrScanner) {
+        html5QrScanner.stop().catch(() => {}).finally(() => {
+          html5QrScanner = null;
         });
       }
+    }
+
+    function renderSimCrowdModalList() {
+      const listEl = document.getElementById('simCrowdList');
+      if (!listEl) return;
+      listEl.innerHTML = SAMPLE_CROWD.map(
+        (p) => `
+        <div class="bg-slate-950 border border-slate-800 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+          <div class="min-w-0">
+            <div class="text-xs font-black text-white">
+              <span class="font-mono ${p.gender === 'F' ? 'text-rose-400' : 'text-sky-400'}">#${p.badge}</span> ${p.name}
+            </div>
+            <div class="text-[11px] text-slate-400 truncate">${p.bio}</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button type="button" data-sim-ping="${p.badge}" class="sim-ping-btn px-2.5 py-1 rounded-lg bg-amber-500/20 border border-amber-500/40 text-[11px] font-black text-amber-300">
+              Ping Me
+            </button>
+            <button type="button" data-sim-like="${p.badge}" class="sim-like-btn px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-[11px] font-black text-rose-300">
+              Like Me
+            </button>
+          </div>
+        </div>`
+      ).join('');
+
+      listEl.querySelectorAll('.sim-ping-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const person = SAMPLE_CROWD.find((c) => c.badge === btn.dataset.simPing);
+          if (!person) return;
+          const state = getAppState();
+          const queue = [{ ...person, ts: Date.now() }, ...state.incomingQueue.filter((q) => q.badge !== person.badge)];
+          saveAppState({ incomingQueue: queue });
+          upsertContact(person, { markMetBack: true });
+          confirmQuestIfMutual(person.badge);
+          const bonus = applyMutualInterestBonus(person.badge, person);
+          if (bonus > 0) {
+            showKeypadFeedback(`Meet-back mutual interest bonus! +${bonus} pts with #${person.badge}`);
+          }
+          updateNavCounts();
+          renderIncomingQueue();
+          showIncomingBanner(`#${person.badge} ${person.name} just entered your badge #!`);
+        });
+      });
+
+      listEl.querySelectorAll('.sim-like-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const person = SAMPLE_CROWD.find((c) => c.badge === btn.dataset.simLike);
+          if (!person) return;
+          upsertContact(person, { markLikedMe: true });
+          if (currentTab === 'Meet') renderSpotlight();
+          if (currentTab === 'People') renderPeopleList();
+          const status = document.getElementById('testAdminStatus');
+          if (status) {
+            status.textContent = `${person.name} (#${person.badge}) liked you back!`;
+            status.classList.remove('hidden');
+          }
+        });
+      });
+    }
+
+    // ==================== INITIALIZATION ====================
+    document.addEventListener('DOMContentLoaded', () => {
+      ensureDeviceBadge();
+
+      const verBadge = document.getElementById('appVersionBadge');
+      if (verBadge) verBadge.textContent = APP_BUILD_TIME;
+
+      const params = new URLSearchParams(window.location.search);
+      if (params.get('admin') === ORGANIZER_PIN) {
+        localStorage.setItem(ADMIN_DEVICE_KEY, '1');
+        params.delete('admin');
+        const cleanQuery = params.toString();
+        window.history.replaceState({}, '', window.location.pathname + (cleanQuery ? `?${cleanQuery}` : ''));
+      }
+
+      if (params.get('b') && params.get('n')) {
+        upsertContact({
+          badge: params.get('b'),
+          name: params.get('n'),
+          gender: params.get('g') || 'M',
+          age: params.get('a') || '',
+          birthMonth: params.get('m') || '',
+          hobbies: normalizeHobbies(params.get('h') || ''),
+          bio: params.get('t') || '',
+          contact: params.get('c') || '',
+        });
+      }
+
+      if (localStorage.getItem(ADMIN_DEVICE_KEY) === '1') {
+        document.getElementById('openSimBtn')?.classList.remove('hidden');
+      }
+
+      window.addEventListener('online', () => {
+        refreshAllQrPreviews();
+        flushOfflineQueue();
+        pollFirebaseLightweight();
+      });
+      window.addEventListener('offline', () => {
+        refreshAllQrPreviews();
+      });
+      flushOfflineQueue();
+
+      const savedProf = getProfile();
+      renderPresetHobbiesPicker();
+      if (savedProf.name) document.getElementById('profileName').value = savedProf.name;
+      if (savedProf.age) document.getElementById('profileAge').value = savedProf.age;
+      if (savedProf.birthMonth) document.getElementById('profileBirthMonth').value = savedProf.birthMonth;
+      if (savedProf.hobbies && savedProf.hobbies.length) document.getElementById('profileHobbies').value = savedProf.hobbies.join(', ');
+      if (savedProf.bio) document.getElementById('profileBio').value = savedProf.bio;
+      if (savedProf.contact) document.getElementById('profileContact').value = savedProf.contact;
+      if (savedProf.gender) {
+        const radio = document.querySelector(`input[name="profileGender"][value="${savedProf.gender}"]`);
+        if (radio) radio.checked = true;
+      }
+
+      document.querySelectorAll('.nav-tab-btn').forEach((btn) => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      function readProfileFormValues() {
+        const name = (document.getElementById('profileName')?.value || '').trim();
+        const gender = document.querySelector('input[name="profileGender"]:checked')?.value || 'M';
+        const age = document.getElementById('profileAge')?.value || '';
+        const birthMonth = document.getElementById('profileBirthMonth')?.value || '';
+        const hobbies = normalizeHobbies(document.getElementById('profileHobbies')?.value || '');
+        const bio = (document.getElementById('profileBio')?.value || '').trim();
+        const contact = (document.getElementById('profileContact')?.value || '').trim();
+        return { name, gender, age, birthMonth, hobbies, bio, contact };
+      }
+
+      document.getElementById('profileForm')?.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const values = readProfileFormValues();
+        const fallbackName = (values.name || '').trim() || `Attendee ${ensureDeviceBadge()}`;
+        const nextValues = { ...values, name: fallbackName };
+        const nameInput = document.getElementById('profileName');
+        if (nameInput && !nameInput.value.trim()) nameInput.value = fallbackName;
+
+        saveProfile(nextValues);
+        const myBadge = ensureDeviceBadge();
+        queueOfflineAction({
+          type: 'profile',
+          badge: myBadge,
+          payload: { badge: myBadge, ...nextValues, updatedAt: Date.now() },
+        });
+        try { flushOfflineQueue(); } catch (err) {}
+        try { syncProfilePreviews(); } catch (err) {}
+        switchTab('Meet');
+      });
+
+      ['profileName', 'profileAge', 'profileBirthMonth', 'profileHobbies', 'profileBio', 'profileContact'].forEach((id) => {
+        const evt = id === 'profileBirthMonth' ? 'change' : 'input';
+        document.getElementById(id)?.addEventListener(evt, () => {
+          saveProfile(readProfileFormValues());
+          syncProfilePreviews();
+        });
+      });
+      document.querySelectorAll('input[name="profileGender"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          saveProfile(readProfileFormValues());
+          syncProfilePreviews();
+        });
+      });
+
+      document.getElementById('profilePhotoInput')?.addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        try {
+          const compressed = await compressProfilePhoto(file);
+          localStorage.setItem(CACHED_PHOTO_KEY, compressed);
+          syncProfilePreviews();
+        } catch (err) {}
+      });
+
+      document.getElementById('clearQuestFilterBtn')?.addEventListener('click', () => {
+        activeHobbyFilters.clear();
+        renderAttributeQuests();
+        renderNearbyBadges();
+      });
+
+      document.getElementById('openProfileQrModalBtn')?.addEventListener('click', openBigQrModal);
+      document.getElementById('openQrModalBtn')?.addEventListener('click', openBigQrModal);
+      document.getElementById('closeQrModalBtn')?.addEventListener('click', () => {
+        document.getElementById('qrModal')?.classList.add('hidden');
+      });
+
+      document.querySelectorAll('.keypad-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (keypadDigits.length >= 3) return;
+          keypadDigits.push(btn.dataset.digit);
+          renderKeypadSlots();
+          if (keypadDigits.length === 3) {
+            const code = keypadDigits.join('');
+            setTimeout(() => {
+              keypadDigits = [];
+              renderKeypadSlots();
+              handleMeetByBadge(code);
+            }, 120);
+          }
+        });
+      });
+      document.getElementById('keypadClearBtn')?.addEventListener('click', () => {
+        keypadDigits = [];
+        renderKeypadSlots();
+      });
+      document.getElementById('keypadBackBtn')?.addEventListener('click', () => {
+        keypadDigits.pop();
+        renderKeypadSlots();
+      });
+      document.getElementById('resetSpotlightBtn')?.addEventListener('click', () => {
+        activeSpotlightBadge = null;
+        keypadDigits = [];
+        renderKeypadSlots();
+        renderSpotlight();
+      });
+
+      document.getElementById('scanQrBtn')?.addEventListener('click', openScannerModal);
+      document.getElementById('closeScannerModalBtn')?.addEventListener('click', closeScannerModal);
+
+      document.getElementById('dismissIncomingBannerBtn')?.addEventListener('click', () => {
+        document.getElementById('incomingNotifyBanner')?.classList.add('hidden');
+      });
+
+      document.getElementById('clearIncomingQueueBtn')?.addEventListener('click', () => {
+        saveAppState({ incomingQueue: [] });
+        document.getElementById('incomingNotifyBanner')?.classList.add('hidden');
+        updateNavCounts();
+        renderIncomingQueue();
+      });
+
+      document.querySelectorAll('.people-filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          peopleFilter = btn.dataset.peopleFilter;
+          document.querySelectorAll('.people-filter-btn').forEach((b) => {
+            const active = b === btn;
+            b.className = active
+              ? 'people-filter-btn px-3.5 py-2 rounded-xl text-sm font-extrabold transition bg-indigo-600 text-white'
+              : 'people-filter-btn px-3.5 py-2 rounded-xl text-sm font-extrabold transition bg-slate-900 text-slate-400 border border-slate-800';
+          });
+          renderPeopleList();
+        });
+      });
+      document.getElementById('scopeSelect')?.addEventListener('change', renderPeopleList);
+      const searchInput = document.getElementById('peopleSearchInput');
+      const clearSearchBtn = document.getElementById('clearPeopleSearchBtn');
+      searchInput?.addEventListener('input', () => {
+        clearSearchBtn?.classList.toggle('hidden', !searchInput.value);
+        renderPeopleList();
+      });
+      clearSearchBtn?.addEventListener('click', () => {
+        if (searchInput) searchInput.value = '';
+        clearSearchBtn.classList.add('hidden');
+        renderPeopleList();
+      });
+
+      let logoTapCount = 0;
+      let logoTapTimer = null;
+      document.getElementById('azLogoBtn')?.addEventListener('click', () => {
+        logoTapCount += 1;
+        clearTimeout(logoTapTimer);
+        logoTapTimer = setTimeout(() => { logoTapCount = 0; }, 1500);
+        if (logoTapCount >= 5) {
+          logoTapCount = 0;
+          if (localStorage.getItem(ADMIN_DEVICE_KEY) === '1') {
+            document.getElementById('openSimBtn')?.classList.remove('hidden');
+          } else {
+            document.getElementById('adminPinModal')?.classList.remove('hidden');
+          }
+        }
+      });
+
+      let headerHoldTimer = null;
+      const topBar = document.getElementById('topTitleBar');
+      topBar?.addEventListener('pointerdown', () => {
+        headerHoldTimer = setTimeout(() => {
+          if (localStorage.getItem(ADMIN_DEVICE_KEY) === '1') {
+            document.getElementById('openSimBtn')?.classList.remove('hidden');
+          } else {
+            document.getElementById('adminPinModal')?.classList.remove('hidden');
+          }
+        }, 900);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach((evt) => {
+        topBar?.addEventListener(evt, () => clearTimeout(headerHoldTimer));
+      });
+
+      let pinBuffer = [];
+      function updatePinDots() {
+        for (let i = 0; i < 4; i++) {
+          const dot = document.getElementById(`pinDot${i}`);
+          if (dot) dot.textContent = pinBuffer[i] !== undefined ? '•' : '-';
+        }
+      }
+      document.querySelectorAll('.pin-key-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (pinBuffer.length >= 4) return;
+          pinBuffer.push(btn.dataset.pinDigit);
+          updatePinDots();
+          if (pinBuffer.length === 4) {
+            if (pinBuffer.join('') === ORGANIZER_PIN) {
+              localStorage.setItem(ADMIN_DEVICE_KEY, '1');
+              document.getElementById('adminPinModal')?.classList.add('hidden');
+              document.getElementById('openSimBtn')?.classList.remove('hidden');
+              document.getElementById('adminPinError')?.classList.add('hidden');
+            } else {
+              document.getElementById('adminPinError')?.classList.remove('hidden');
+            }
+            pinBuffer = [];
+            updatePinDots();
+          }
+        });
+      });
+      document.getElementById('pinClearBtn')?.addEventListener('click', () => {
+        pinBuffer = [];
+        updatePinDots();
+      });
+      document.getElementById('pinBackBtn')?.addEventListener('click', () => {
+        pinBuffer.pop();
+        updatePinDots();
+      });
+      document.getElementById('closeAdminPinModalBtn')?.addEventListener('click', () => {
+        pinBuffer = [];
+        updatePinDots();
+        document.getElementById('adminPinModal')?.classList.add('hidden');
+      });
+
+      document.getElementById('openSimBtn')?.addEventListener('click', () => {
+        const state = getAppState();
+        const sameToggle = document.getElementById('allowSameGenderToggle');
+        const simToggle = document.getElementById('useSimCrowdToggle');
+        const fbInput = document.getElementById('firebaseUrlInput');
+        if (sameToggle) sameToggle.checked = state.allowSameGender;
+        if (simToggle) simToggle.checked = state.useSimCrowd;
+        if (fbInput) fbInput.value = getFirebaseBaseUrl();
+        renderSimCrowdModalList();
+        document.getElementById('simModal')?.classList.remove('hidden');
+      });
+      document.getElementById('closeSimModalBtn')?.addEventListener('click', () => {
+        document.getElementById('simModal')?.classList.add('hidden');
+      });
+
+      document.getElementById('allowSameGenderToggle')?.addEventListener('change', (e) => {
+        const allowSameGender = e.target.checked;
+        saveAppState({ allowSameGender });
+        syncConfigToFirebase({ allowSameGender });
+        syncProfilePreviews();
+      });
+      document.getElementById('useSimCrowdToggle')?.addEventListener('change', (e) => {
+        saveAppState({ useSimCrowd: e.target.checked, useSimCrowdExplicit: true });
+        renderNearbyBadges();
+        renderAttributeQuests();
+        if (currentTab === 'Leaderboard') renderLeaderboard();
+      });
+      document.getElementById('saveFirebaseBtn')?.addEventListener('click', () => {
+        const val = (document.getElementById('firebaseUrlInput')?.value || '').trim();
+        if (val) {
+          localStorage.setItem('az_conf_firebase_url', val.replace(/\/$/, ''));
+          pollFirebaseLightweight();
+          const status = document.getElementById('testAdminStatus');
+          if (status) {
+            status.textContent = 'Connected to Firebase URL!';
+            status.classList.remove('hidden');
+          }
+        }
+      });
+      document.getElementById('simPingMeBtn')?.addEventListener('click', () => {
+        const sample = SAMPLE_CROWD[Math.floor(Math.random() * SAMPLE_CROWD.length)];
+        const state = getAppState();
+        const queue = [{ ...sample, ts: Date.now() }, ...state.incomingQueue.filter((q) => q.badge !== sample.badge)];
+        saveAppState({ incomingQueue: queue });
+        upsertContact(sample, { markMetBack: true });
+        confirmQuestIfMutual(sample.badge);
+        updateNavCounts();
+        renderIncomingQueue();
+        showIncomingBanner(`#${sample.badge} ${sample.name} just entered your badge #!`);
+      });
+      document.getElementById('newSessionBtn')?.addEventListener('click', () => {
+        const nextSession = `session_${Date.now()}`;
+        saveAppState({ sessionId: nextSession, incomingQueue: [] });
+        activeSpotlightBadge = null;
+        activeQuestId = null;
+        syncConfigToFirebase({ sessionId: nextSession });
+        updateNavCounts();
+        renderSpotlight();
+        renderIncomingQueue();
+        renderAttributeQuests();
+        renderNearbyBadges();
+        const status = document.getElementById('testAdminStatus');
+        if (status) {
+          status.textContent = `Started new session (${nextSession})!`;
+          status.classList.remove('hidden');
+        }
+      });
+      document.getElementById('fullResetBtn')?.addEventListener('click', () => {
+        localStorage.removeItem(STATE_STORAGE_KEY);
+        localStorage.removeItem(CACHED_PROFILE_KEY);
+        localStorage.removeItem(CACHED_PHOTO_KEY);
+        localStorage.removeItem(CONTACTS_STORAGE_KEY);
+        localStorage.removeItem(OFFLINE_QUEUE_KEY);
+        localStorage.removeItem(QUEST_COMPLETIONS_KEY);
+        localStorage.removeItem('az_conf_mutual_interest_bonus_v1');
+        window.location.reload();
+      });
+
+      syncProfilePreviews();
+      updateNavCounts();
+      switchTab((savedProf.name || '').trim() ? 'Meet' : 'Profile');
+      pollFirebaseLightweight();
+      pollTimer = setInterval(pollFirebaseLightweight, 4000);
     });
   </script>
 </body>
