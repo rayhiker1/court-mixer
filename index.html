@@ -41,6 +41,14 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
   <!-- Top Header (Long-press to toggle Test button) -->
+    <!-- Subtle Incoming Toast -->
+  <div id="incomingToast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[92vw] pointer-events-none">
+    <div id="incomingToastInner" class="bg-slate-900/95 border border-amber-400/50 text-amber-100 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-2 text-xs font-extrabold">
+      <span id="incomingToastText" class="truncate"></span>
+      <span class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-black shrink-0">Wants to meet</span>
+    </div>
+  </div>
+
   <header id="topTitleBar" class="sticky top-0 z-30 bg-slate-950/90 backdrop-blur border-b border-slate-800/80 px-3 py-2.5 select-none">
     <div class="max-w-lg mx-auto flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -82,131 +90,105 @@
 
     <!-- ==================== TAB 1: PROFILE ==================== -->
     <section id="tab-Profile" class="tab-panel space-y-2.5">
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-2.5 shadow-lg">
-        <div class="flex items-center justify-between">
-          <h2 class="text-base font-black text-white">Share this code to make new friends</h2>
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3.5 space-y-3 shadow-lg">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="text-base font-black text-white">Tap your badge card to edit</h2>
+          <span class="text-[11px] font-bold text-indigo-300">Tap photo, name, M/F, or tagline</span>
         </div>
 
-        <!-- Live Badge QR Preview Card (Unified Look) -->
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-2.5 flex items-center gap-2.5">
-          <div id="profileTabQrBox" class="w-16 h-16 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden"></div>
-          <div id="profileQrPhotoThumb" class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-base font-black text-slate-300 shrink-0 overflow-hidden">?</div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span id="profileQrPreviewBadge" class="font-mono text-base font-black text-sky-400">#000</span>
-              <span id="profileQrPreviewGender" class="px-1.5 py-0.5 rounded-md text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-500/30">M</span>
-              <span id="profileQrPreviewName" class="text-base font-black text-white truncate">Your Name</span>
+        <!-- Highlighted Interactive Badge Card -->
+        <div class="pb-3 border-b-2 border-indigo-500/50">
+          <div id="profilePreviewCard"
+            class="bg-slate-950 border-2 border-indigo-400/75 rounded-2xl p-2.5 flex items-center gap-2.5 shadow-md shadow-indigo-500/10">
+            <div id="profileTabQrBox" role="button" tabindex="0" title="Tap for Big QR"
+              class="w-16 h-16 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden cursor-pointer"></div>
+
+            <button id="profileQrPhotoThumb" type="button" data-edit-field="photo" title="Tap to add or change photo"
+              class="w-12 h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-dashed border-indigo-400/60 flex flex-col items-center justify-center text-[10px] font-black text-indigo-200 leading-tight shrink-0 overflow-hidden transition">
+              <span>+</span><span>Photo</span>
+            </button>
+
+            <div class="flex-1 min-w-0 space-y-0.5">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="profileQrPreviewBadge" class="font-mono text-base font-black text-slate-300">#000</span>
+                <button id="profileQrPreviewGender" type="button" data-edit-field="gender" title="Required: Tap to pick Male or Female"
+                  class="px-2 py-0.5 rounded-md text-xs font-black bg-amber-500/25 hover:bg-amber-500/35 text-amber-200 border-2 border-amber-400 ring-2 ring-amber-400/30 transition">M / F *</button>
+                <button id="profileQrPreviewName" type="button" data-edit-field="name" title="Required: Tap to enter your name"
+                  class="px-2 py-0.5 rounded-lg text-left text-base font-black bg-amber-500/20 text-amber-200 border border-amber-400/80 ring-2 ring-amber-400/25 hover:text-white truncate max-w-full transition">Add Name Here *</button>
+                <span id="profileQrPreviewAgePill" class="hidden px-2 py-0.5 rounded-md text-xs font-black bg-slate-800 text-slate-200 border border-slate-700"></span>
+              </div>
+              <button id="profileQrPreviewBio" type="button" data-edit-field="bio" title="Tap to enter your tagline / interests"
+                class="block text-left text-sm text-slate-400 hover:text-slate-200 leading-snug line-clamp-2 w-full transition">Tap to add tagline / interests</button>
+              <p id="profileQrPreviewAttrs" class="text-[11px] text-indigo-300 font-semibold truncate"></p>
             </div>
-            <p id="profileQrPreviewBio" class="text-sm text-slate-300 leading-snug line-clamp-2 mt-0.5">Your interests appear here</p>
-            <p id="profileQrPreviewAttrs" class="text-[11px] text-indigo-300 font-semibold truncate mt-0.5"></p>
+
+            <button id="openProfileQrModalBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-200 shrink-0 transition">
+              Big QR
+            </button>
           </div>
-          <button id="openProfileQrModalBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-200 shrink-0 transition">
-            Big QR
-          </button>
         </div>
 
         <form id="profileForm" class="space-y-2.5">
-          <!-- Photo Upload -->
-          <div class="flex items-center gap-2.5">
-            <div id="profilePhotoPreview" class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-base font-black text-slate-400 overflow-hidden shrink-0">
-              ?
-            </div>
-            <div class="flex-1 flex items-center justify-between gap-2">
-              <label class="inline-block px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-slate-200 cursor-pointer transition">
-                Upload Selfie / Photo
-                <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" />
-              </label>
-              <span class="text-[11px] text-slate-400">Optional</span>
-            </div>
-          </div>
+          <!-- Hidden backing inputs synced by the field editor modal -->
+          <input id="profilePhotoInput" type="file" accept="image/*" class="hidden" />
+          <input id="profileName" type="hidden" />
+          <input id="profileBio" type="hidden" />
+          <input type="radio" name="profileGender" value="M" class="hidden" />
+          <input type="radio" name="profileGender" value="F" class="hidden" />
 
-          <!-- Assigned Badge # and Display Name on Same Row -->
-          <div class="grid grid-cols-[auto_1fr] gap-2 items-end">
-            <div class="px-3 py-2 rounded-xl bg-slate-950 border border-slate-800 text-center">
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Badge #</div>
-              <span id="profileAssignedBadgeDisplay" class="font-mono text-lg font-black text-sky-400 leading-tight">#---</span>
-            </div>
-
-            <div>
-              <label for="profileName" class="block text-xs font-bold text-slate-300 mb-1">Display Name</label>
-              <input id="profileName" type="text" required maxlength="36" placeholder="e.g. Jordan"
-                class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
-            </div>
-          </div>
-
-          <!-- Gender / Badge Color -->
-          <div>
-            <label class="block text-xs font-bold text-slate-300 mb-1">Badge Color</label>
-            <div class="grid grid-cols-2 gap-2">
-              <label class="cursor-pointer">
-                <input type="radio" name="profileGender" value="M" class="peer sr-only" checked />
-                <div class="py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 peer-checked:border-sky-400 peer-checked:bg-sky-500/15 text-center text-sm font-black text-sky-300 transition">
-                  Male (Blue)
+          <!-- Hobbies (Minimized by Default; Shows All When Expanded) -->
+          <div id="hobbiesSectionBox" class="bg-slate-950/70 border border-slate-800 rounded-2xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-black text-indigo-300">Hobbies</span>
+                  <span id="hobbiesSummaryBadge" class="text-[11px] text-slate-400">Add your hobbies to find others with similar hobbies.</span>
                 </div>
-              </label>
-              <label class="cursor-pointer">
-                <input type="radio" name="profileGender" value="F" class="peer sr-only" />
-                <div class="py-2 px-3 rounded-xl bg-slate-950 border border-slate-700 peer-checked:border-rose-400 peer-checked:bg-rose-500/15 text-center text-sm font-black text-rose-300 transition">
-                  Female (Pink)
-                </div>
-              </label>
+              </div>
+              <button id="toggleHobbiesBtn" type="button" aria-expanded="false"
+                class="px-2.5 py-1 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-xs font-extrabold text-indigo-200 shrink-0 transition">
+                + Add Hobbies
+              </button>
             </div>
-          </div>
 
-          <!-- Registration Attributes for Attribute Quests -->
-          <div class="bg-slate-950/70 border border-slate-800 rounded-2xl p-2.5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-black text-indigo-300">Hobbies</span>
-              <span class="text-[11px] text-slate-400">Powers Hobby Quests</span>
-            </div>
-            <div class="hidden grid-cols-2 gap-2">
+            <div id="hobbiesExpandBody" class="hidden space-y-2 pt-1 border-t border-slate-800/80">
+
               <div>
-                <label for="profileAge" class="block text-[11px] font-bold text-slate-300 mb-1">Age</label>
-                <input id="profileAge" type="number" min="14" max="110" placeholder="e.g. 28"
+                <label for="profileHobbies" class="block text-[11px] font-bold text-slate-300 mb-1">Hobbies <span class="text-slate-400 font-normal">(tap to select or unselect)</span></label>
+                <div id="presetHobbiesPicker" class="flex flex-wrap gap-1.5 mb-2"></div>
+                <input id="profileHobbies" type="text" maxlength="140" placeholder="Or type custom hobbies (comma-separated)..."
                   class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
               </div>
-              <div>
-                <label for="profileBirthMonth" class="block text-[11px] font-bold text-slate-300 mb-1">Birth Month</label>
-                <select id="profileBirthMonth"
-                  class="w-full px-2.5 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-indigo-500">
-                  <option value="">Select month</option>
-                  <option value="1">January</option>
-                  <option value="2">February</option>
-                  <option value="3">March</option>
-                  <option value="4">April</option>
-                  <option value="5">May</option>
-                  <option value="6">June</option>
-                  <option value="7">July</option>
-                  <option value="8">August</option>
-                  <option value="9">September</option>
-                  <option value="10">October</option>
-                  <option value="11">November</option>
-                  <option value="12">December</option>
-                </select>
-              </div>
-            </div>
-            <div>
-              <label for="profileHobbies" class="block text-[11px] font-bold text-slate-300 mb-1">Hobbies <span class="text-slate-400 font-normal">(tap chips or comma-separated)</span></label>
-              <div id="presetHobbiesPicker" class="flex flex-wrap gap-1.5 mb-2"></div>
-              <input id="profileHobbies" type="text" maxlength="100" placeholder="e.g. hiking, board games, pickleball"
-                class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
             </div>
           </div>
 
+          <!-- Optional Age Field (Easy to Add & Remove) -->
           <div>
-            <label for="profileBio" class="block text-xs font-bold text-slate-300 mb-1">Tagline / Interests <span class="text-slate-400 text-[11px] font-normal">(Optional)</span></label>
-            <input id="profileBio" type="text" maxlength="80" placeholder="e.g. AI builder, trail runner, board game fan"
-              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+            <div class="flex items-center justify-between mb-1">
+              <label for="profileAge" class="block text-xs font-bold text-slate-300">Age <span class="text-slate-400 text-[11px] font-normal">(Optional · shown on your profile if entered)</span></label>
+              <button id="clearProfileAgeBtn" type="button" class="hidden px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-extrabold text-slate-300 hover:text-white transition">
+                Remove Age
+              </button>
+            </div>
+            <div class="relative">
+              <input id="profileAge" type="number" min="14" max="110" placeholder="Optional · e.g. 32"
+                class="w-full px-3 py-2 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+              <button id="clearProfileAgeIconBtn" type="button" aria-label="Remove age" title="Remove age"
+                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-black flex items-center justify-center transition">
+                ×
+              </button>
+            </div>
           </div>
 
+          <!-- Contact Info (Kept as is) -->
           <div>
-            <label for="profileContact" class="block text-xs font-bold text-slate-300 mb-1">Contact Info <span class="text-slate-400 text-[11px] font-normal">(Optional · only shared with mutual matches)</span></label>
+            <label for="profileContact" class="block text-xs font-bold text-slate-300 mb-1">Contact Info <span class="text-slate-400 text-[11px] font-normal">(Optional · only shared when Mutually Saved)</span></label>
             <input id="profileContact" type="text" maxlength="80" placeholder="e.g. @jordanlee or 480-555-0192"
               class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
           </div>
 
-          <p id="profileGateHint" class="hidden text-xs font-bold text-amber-300 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-500/35">
-            Enter your Display Name first to unlock Meet, Contacts, and Leaders.
+          <p id="profileGateHint" class="text-xs font-bold text-amber-200 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/50">
+            Required: Tap <span class="underline">M / F *</span> and <span class="underline">Add Name Here *</span> on your badge card above to unlock Meet, Contacts, and Leaders.
           </p>
 
           <div class="sticky bottom-2 pt-1 z-20">
@@ -220,23 +202,26 @@
 
     <!-- ==================== TAB 2: MEET ==================== -->
     <section id="tab-Meet" class="tab-panel hidden space-y-2.5">
-      <!-- Compact My Badge Card (Unified Look) -->
-      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2 shadow">
+      <!-- Compact My Badge Card (Highlighted & Unified Look) -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2 shadow-lg">
         <h2 class="text-base font-black text-white">Share this code to make new friends</h2>
-        <div class="bg-slate-950 border border-slate-800 rounded-2xl p-2.5 flex items-center gap-2.5">
-          <div id="myBadgeQrBox" class="w-16 h-16 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden"></div>
-          <div id="myCardPhotoThumb" class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-base font-black text-slate-300 shrink-0 overflow-hidden">?</div>
-          <div class="flex-1 min-w-0">
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <span id="myCardBadgeNum" class="font-mono text-base font-black text-sky-400">#000</span>
-              <span id="myCardGenderFlag" class="px-1.5 py-0.5 rounded-md text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-500/30">M</span>
-              <span id="myCardName" class="text-base font-black text-white truncate">Your Name</span>
+        <div class="pb-1 border-b-2 border-indigo-500/40">
+          <div id="meetMyProfileCard" role="button" tabindex="0" title="Tap to preview your full large-print profile" class="cursor-pointer bg-slate-950 hover:border-indigo-300 border-2 border-indigo-400/75 rounded-2xl p-2.5 flex items-center gap-2.5 shadow-md shadow-indigo-500/15 transition">
+            <div id="myBadgeQrBox" role="button" tabindex="0" title="Tap for Big QR" class="w-16 h-16 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden cursor-pointer"></div>
+            <div id="myCardPhotoThumb" class="w-12 h-12 rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-base font-black text-slate-300 shrink-0 overflow-hidden">?</div>
+            <div class="flex-1 min-w-0">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span id="myCardBadgeNum" class="font-mono text-base font-black text-sky-400">#000</span>
+                <span id="myCardGenderFlag" class="px-1.5 py-0.5 rounded-md text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-500/30">M</span>
+                <span id="myCardName" class="text-base font-black text-white underline decoration-dotted underline-offset-4 truncate">Your Name</span>
+                <span id="myCardAgePill" class="hidden px-2 py-0.5 rounded-md text-xs font-black bg-slate-800 text-slate-200 border border-slate-700"></span>
+              </div>
+              <p id="myCardBio" class="text-sm text-slate-300 leading-snug line-clamp-2 mt-0.5">Your interests appear here</p>
             </div>
-            <p id="myCardBio" class="text-sm text-slate-300 leading-snug line-clamp-2 mt-0.5">Your interests appear here</p>
+            <button id="openQrModalBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-200 shrink-0 transition">
+              Big QR
+            </button>
           </div>
-          <button id="openQrModalBtn" type="button" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-extrabold text-slate-200 shrink-0 transition">
-            Big QR
-          </button>
         </div>
       </div>
 
@@ -282,13 +267,10 @@
         </div>
       </div>
 
-      <!-- Active Met Person Spotlight -->
-      <div id="activePersonSpotlight" class="hidden active-contact-card bg-gradient-to-br from-slate-900 via-indigo-950/70 to-rose-950/40 border-2 border-amber-400 rounded-2xl p-3.5 space-y-2.5 shadow-2xl"></div>
-
       <!-- Incoming Meet Notification Banner -->
       <div id="incomingNotifyBanner" class="hidden bg-amber-500/15 border border-amber-400/40 rounded-2xl px-3 py-2 flex items-center justify-between gap-2">
         <div class="text-xs font-extrabold text-amber-200">
-          <span id="incomingNotifyText">Someone just entered your badge #!</span>
+          <span id="incomingNotifyText">Someone wants to meet!</span>
         </div>
         <button id="dismissIncomingBannerBtn" type="button" class="text-xs font-black text-amber-300 hover:text-white px-2 py-0.5 rounded-lg bg-amber-500/20">
           Got it
@@ -313,8 +295,8 @@
       <div id="floorRosterPanel" class="bg-slate-900 border border-slate-800 rounded-2xl p-3 space-y-2.5">
         <div class="flex items-center justify-between gap-2">
           <div>
-            <h3 id="unifiedRosterTitle" class="text-sm font-black text-slate-200">Nearby Badges: <span class="text-slate-400 font-bold">Tap to Meet</span></h3>
-            <p class="text-[11px] text-slate-400">Select a hobby chip to filter matching people · +2 pts per shared interest on meet-back</p>
+            <h3 id="unifiedRosterTitle" class="text-sm font-black text-slate-200">Nearby Badges: <span class="text-slate-400 font-bold">Tap to Preview · Request to Meet</span></h3>
+            <p id="unifiedRosterSubtitle" class="text-[11px] text-slate-400">Select a hobby chip to filter matching people · +2 pts per shared interest on meet-back</p>
           </div>
           <div class="flex items-center gap-1.5 shrink-0">
             <span id="questProgressPill" class="hidden px-2 py-0.5 rounded-lg bg-indigo-500/15 border border-indigo-400/35 text-[11px] font-black text-indigo-300">0 done</span>
@@ -322,7 +304,33 @@
           </div>
         </div>
 
-        <!-- Selectable Hobby Filter Chips -->
+        <!-- Selectable Age & Hobby Filter Chips -->
+        <div id="ageFilterRow" class="hidden bg-slate-950/90 border border-sky-500/30 rounded-xl px-2.5 py-2 space-y-2">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <button id="toggleAgeFilterBtn" type="button" aria-pressed="false"
+              class="px-2.5 py-1 rounded-full text-xs font-extrabold border transition bg-slate-900 text-sky-200 border-sky-500/40 hover:border-sky-400">
+              Age Range
+            </button>
+            <div id="ageRangeControls" class="hidden flex items-center gap-2 flex-wrap">
+              <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-0.5">
+                <span class="text-[10px] font-bold text-slate-400 mr-0.5">Min</span>
+                <button id="minAgeMinusBtn" type="button" aria-label="Decrease min age" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-black text-white flex items-center justify-center">−</button>
+                <span id="minAgeValue" class="font-mono text-xs font-black text-sky-300 w-6 text-center">52</span>
+                <button id="minAgePlusBtn" type="button" aria-label="Increase min age" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-black text-white flex items-center justify-center">+</button>
+              </div>
+              <div class="flex items-center gap-1 bg-slate-900 border border-slate-700 rounded-lg px-1.5 py-0.5">
+                <span class="text-[10px] font-bold text-slate-400 mr-0.5">Max</span>
+                <button id="maxAgeMinusBtn" type="button" aria-label="Decrease max age" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-black text-white flex items-center justify-center">−</button>
+                <span id="maxAgeValue" class="font-mono text-xs font-black text-sky-300 w-6 text-center">62</span>
+                <button id="maxAgePlusBtn" type="button" aria-label="Increase max age" class="w-5 h-5 rounded bg-slate-800 hover:bg-slate-700 text-xs font-black text-white flex items-center justify-center">+</button>
+              </div>
+            </div>
+          </div>
+          <label id="includeUnlistedAgeLabel" class="hidden flex items-center gap-2 text-[11px] font-bold text-slate-300 cursor-pointer select-none">
+            <input id="includeUnlistedAgeCheckbox" type="checkbox" checked class="w-3.5 h-3.5 rounded accent-sky-500 cursor-pointer" />
+            <span>Include unlisted ages (at bottom)</span>
+          </label>
+        </div>
         <div id="hobbyFilterChipsRow" class="flex flex-wrap gap-1.5"></div>
 
         <!-- Unified Attendee List (starts with all nearby; filters to purple matching hobbies when selected) -->
@@ -343,21 +351,24 @@
       </div>
 
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-1.5">
-          <button type="button" data-people-filter="all" class="people-filter-btn px-3.5 py-2 rounded-xl text-sm font-extrabold transition bg-indigo-600 text-white">
+        <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5">
+          <button type="button" data-people-filter="all" class="people-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-indigo-600 text-white">
             All
           </button>
-          <button type="button" data-people-filter="liked" class="people-filter-btn px-3.5 py-2 rounded-xl text-sm font-extrabold transition bg-slate-900 text-slate-400 border border-slate-800">
-            Liked
+          <button type="button" data-people-filter="unconfirmed" class="people-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-slate-900 text-slate-400 border border-slate-800">
+            Unconfirmed Met in Person
           </button>
-          <button type="button" data-people-filter="match" class="people-filter-btn px-3.5 py-2 rounded-xl text-sm font-extrabold transition bg-slate-900 text-slate-400 border border-slate-800">
-            Match
+          <button type="button" data-people-filter="liked" class="people-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-slate-900 text-slate-400 border border-slate-800">
+            Saved
+          </button>
+          <button type="button" data-people-filter="match" class="people-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-slate-900 text-slate-400 border border-slate-800">
+            Mutually Saved
           </button>
         </div>
 
-        <select id="scopeSelect" class="px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 focus:outline-none">
-          <option value="current">This Session</option>
-          <option value="all">All Sessions</option>
+        <select id="scopeSelect" class="px-2.5 py-2 rounded-xl bg-slate-900 border border-slate-800 text-xs font-bold text-slate-300 shrink-0 focus:outline-none">
+          <option value="current">Today</option>
+          <option value="all">All Days</option>
         </select>
       </div>
 
@@ -369,7 +380,7 @@
       <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-center justify-between">
         <div>
           <h2 class="text-base font-black text-white">Mixer Leaderboard</h2>
-          <p class="text-xs text-slate-400">+1 pt meet (15s cooldown) · +2 pts/shared interest on meet-back</p>
+          <p class="text-xs text-slate-400">+1 pt confirmed meet (15s cooldown) · +2 pts/shared interest on meet-back</p>
         </div>
         <span class="px-2.5 py-1 rounded-xl bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-black">
           Live
@@ -390,6 +401,111 @@
       <div id="modalQrContainer" class="w-56 h-56 mx-auto bg-white rounded-2xl p-3 flex items-center justify-center"></div>
       <p id="modalQrName" class="text-base font-black text-white"></p>
       <p class="text-xs text-slate-400">Have someone scan this or enter your badge #</p>
+    </div>
+  </div>
+
+  <!-- Profile Field Editor Popup Modal -->
+  <div id="profileFieldModal" class="hidden fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-indigo-500/50 rounded-3xl p-5 max-w-xs w-full space-y-3.5 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 id="profileFieldModalTitle" class="text-base font-black text-white">Edit Badge</h3>
+        <button id="closeProfileFieldModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800 text-slate-300 font-black">×</button>
+      </div>
+
+      <!-- Name Editor -->
+      <div id="modalFieldNameBox" class="hidden space-y-2">
+        <label for="modalNameInput" class="block text-xs font-bold text-slate-300">Enter your Display Name</label>
+        <input id="modalNameInput" type="text" maxlength="36" placeholder="e.g. Jordan"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+      </div>
+
+      <!-- Gender / Badge Color Editor -->
+      <div id="modalFieldGenderBox" class="hidden space-y-2">
+        <label class="block text-xs font-bold text-slate-300">Choose your Badge Color</label>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" data-modal-gender="M" class="modal-gender-choice py-3 px-3 rounded-xl bg-slate-950 border border-slate-700 text-center text-sm font-black text-sky-300 transition">
+            Male (Blue)
+          </button>
+          <button type="button" data-modal-gender="F" class="modal-gender-choice py-3 px-3 rounded-xl bg-slate-950 border border-slate-700 text-center text-sm font-black text-rose-300 transition">
+            Female (Pink)
+          </button>
+        </div>
+      </div>
+
+      <!-- Tagline / Interests Editor -->
+      <div id="modalFieldBioBox" class="hidden space-y-2">
+        <label for="modalBioInput" class="block text-xs font-bold text-slate-300">Tagline / Interests</label>
+        <input id="modalBioInput" type="text" maxlength="80" placeholder="e.g. AI builder, trail runner, board game fan"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+      </div>
+
+      <!-- Photo Editor -->
+      <div id="modalFieldPhotoBox" class="hidden space-y-3 text-center">
+        <div id="modalPhotoPreview" class="w-24 h-24 mx-auto rounded-2xl bg-slate-800 border border-slate-700 flex items-center justify-center text-2xl font-black text-slate-400 overflow-hidden">
+          ?
+        </div>
+        <div class="flex items-center justify-center gap-2">
+          <button id="modalPickPhotoBtn" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-black text-white transition">
+            Choose Selfie / Photo
+          </button>
+          <button id="modalRemovePhotoBtn" type="button" class="hidden px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-300 transition">
+            Remove
+          </button>
+        </div>
+      </div>
+
+      <button id="saveProfileFieldModalBtn" type="button" class="w-full py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-500 text-white font-black text-sm shadow transition">
+        Done
+      </button>
+    </div>
+  </div>
+
+  <!-- Large-Print Person Profile Detail Modal -->
+  <div id="personDetailModal" class="hidden fixed inset-0 z-50 bg-slate-950/92 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+    <div class="bg-slate-900 border-2 border-indigo-400/60 rounded-3xl p-5 max-w-md w-full space-y-4 shadow-2xl my-auto">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span id="detailModalBadge" class="font-mono text-2xl font-black text-sky-400">#000</span>
+          <span id="detailModalGender" class="px-2.5 py-0.5 rounded-lg text-sm font-black bg-sky-500/20 text-sky-300 border border-sky-500/40">M</span>
+          <span id="detailModalMatchBadge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-black">They Saved You Too!</span>
+        </div>
+        <button id="closePersonDetailModalBtn" type="button" aria-label="Close profile"
+          class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xl font-black flex items-center justify-center transition">
+          ×
+        </button>
+      </div>
+
+      <div class="flex flex-col items-center text-center space-y-3">
+        <div id="detailModalPhoto" class="w-36 h-36 rounded-3xl bg-slate-800 border-2 border-slate-700 flex items-center justify-center text-5xl font-black text-slate-300 overflow-hidden shadow-lg">
+          ?
+        </div>
+        <div class="space-y-1 w-full">
+          <h3 id="detailModalName" class="text-2xl sm:text-3xl font-black text-white leading-tight break-words">Attendee</h3>
+          <p id="detailModalBio" class="text-base sm:text-lg text-slate-200 leading-relaxed break-words">No tagline added yet</p>
+        </div>
+      </div>
+
+      <div id="detailModalInfoBox" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2.5 text-left">
+        <!-- Populated dynamically with all known info (hobbies, contact, status, session, etc.) -->
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2 pt-1">
+        <button id="detailModalMeetBtn" type="button" class="hidden flex-1 py-3 px-3 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-black shadow-lg shadow-indigo-500/25 transition">
+          Request to Meet
+        </button>
+        <button id="detailModalConfirmBtn" type="button" class="hidden flex-1 py-3 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black shadow-lg shadow-emerald-500/25 transition">
+          Confirm Met in Person
+        </button>
+        <button id="detailModalPassBtn" type="button" class="hidden py-3 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-sm font-black transition">
+          Pass
+        </button>
+        <button id="detailModalLikeBtn" type="button" class="flex-1 py-3 px-3 rounded-2xl border text-sm font-black transition bg-slate-800 text-slate-200 border-slate-700">
+          Save
+        </button>
+        <button id="detailModalDoneBtn" type="button" class="px-4 py-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-sm font-black transition">
+          Close
+        </button>
+      </div>
     </div>
   </div>
 
@@ -444,7 +560,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h3 class="text-base font-black text-white">Test &amp; Admin Tools</h3>
-            <span id="appVersionBadge" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 font-mono text-[11px] font-bold text-slate-300">2026-12-21 11:51 PM MST</span>
+            <span id="appVersionBadge" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 font-mono text-[11px] font-bold text-slate-300">2026-12-23 11:45 PM MST</span>
           </div>
           <p class="text-xs text-slate-400">Crowd simulator, live sync, session &amp; full reset</p>
         </div>
@@ -453,15 +569,24 @@
 
       <!-- Session & Full Reset Controls -->
       <div class="bg-slate-950 border border-slate-800 rounded-2xl p-3 space-y-2">
-        <div class="text-xs font-black uppercase tracking-wider text-slate-400">Session &amp; Reset</div>
-        <div class="grid grid-cols-3 gap-2">
-          <button id="simPingMeBtn" type="button" class="py-2.5 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-black text-emerald-300 transition">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-black uppercase tracking-wider text-slate-400">Day, Profile &amp; Reset</div>
+          <span id="adminStatusBadge" class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-[11px] font-black text-emerald-300">Admin: Locked</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <button id="simPingMeBtn" type="button" class="py-2 px-2.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/40 text-xs font-black text-emerald-300 transition">
             Ping My #
           </button>
-          <button id="newSessionBtn" type="button" class="py-2.5 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-black text-amber-300 transition">
-            Next Session
+          <button id="newSessionBtn" type="button" class="py-2 px-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-xs font-black text-amber-300 transition">
+            Next Day
           </button>
-          <button id="fullResetBtn" type="button" class="py-2.5 px-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-black text-rose-300 transition">
+          <button id="newSameDaySessionBtn" type="button" class="col-span-2 py-2 px-2.5 rounded-xl bg-sky-500/20 hover:bg-sky-500/30 border border-sky-500/40 text-xs font-black text-sky-200 transition">
+            New Session (Same Day)
+          </button>
+          <button id="resetProfileOnlyBtn" type="button" class="py-2 px-2.5 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-xs font-black text-indigo-200 transition">
+            Reset My Profile
+          </button>
+          <button id="fullResetBtn" type="button" class="py-2 px-2.5 rounded-xl bg-rose-500/20 hover:bg-rose-500/30 border border-rose-500/40 text-xs font-black text-rose-300 transition">
             Reset App
           </button>
         </div>
@@ -513,37 +638,60 @@
     const OFFLINE_QUEUE_KEY = 'az_conf_offline_queue_v1';
     const CONTACTS_STORAGE_KEY = 'az_conf_contacts_v1';
     const QUEST_COMPLETIONS_KEY = 'az_conf_quest_completions_v1';
-    const APP_BUILD_TIME = '2026-12-21 11:51 PM MST';
+    const APP_BUILD_TIME = '2026-12-23 11:45 PM MST';
 
-    const MONTH_NAMES = [
-      '', 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'
-    ];
+
 
     const PRESET_HOBBIES = [
-      'hiking', 'board games', 'pickleball', 'trail running', 'reading',
-      'climbing', 'mountain biking', 'salsa dancing', 'travel', 'desert botanical',
-      'photography', 'cooking'
+      'backpacking', 'hiking', 'walking', 'pickleball', 'golf', 'gardening',
+      'reading', 'book club', 'travel', 'road trips', 'cruising',
+      'cooking', 'baking', 'board games', 'card games', 'bridge / mahjong',
+      'photography', 'birdwatching', 'fishing', 'camping', 'national parks',
+      'cycling', 'swimming', 'yoga / tai chi', 'fitness', 'dancing',
+      'live music', 'theater / concerts', 'movies', 'museums / art', 'woodworking',
+      'quilting / sewing', 'knitting / crochet', 'painting / drawing', 'genealogy', 'volunteering',
+      'faith / service', 'grandkids / family', 'pets / dogs', 'astronomy'
     ];
     const ATTRIBUTE_QUESTS = [
       { id: 'same_hobby', label: 'Shared Hobby', short: 'Hobbies' },
     ];
 
+    function makePortraitSvg(initials, bgHex, fgHex) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="96" height="96" viewBox="0 0 96 96"><rect width="96" height="96" rx="22" fill="${bgHex}"/><circle cx="48" cy="37" r="16" fill="${fgHex}" fill-opacity="0.9"/><path d="M18 86c3-18 16-28 30-28s27 10 30 28" fill="${fgHex}" fill-opacity="0.9"/><text x="48" y="91" text-anchor="middle" font-family="Inter,sans-serif" font-size="11" font-weight="800" fill="#ffffff" fill-opacity="0.75">${initials}</text></svg>`;
+      return 'data:image/svg+xml;utf8,' + encodeURIComponent(svg);
+    }
+
+    function renderAvatarThumb(person, sizeClass = 'w-9 h-9', textClass = 'text-xs') {
+      const photo = person && person.photo ? String(person.photo) : '';
+      const name = (person && person.name ? String(person.name) : '?').trim();
+      const initial = name.charAt(0).toUpperCase() || '?';
+      const isF = person && person.gender === 'F';
+      if (photo) {
+        return `<div class="${sizeClass} rounded-xl overflow-hidden border border-slate-700 bg-slate-800 shrink-0"><img src="${escapeHtml(photo)}" alt="${escapeHtml(name)}" class="w-full h-full object-cover" /></div>`;
+      }
+      return `<div class="${sizeClass} rounded-xl ${isF ? 'bg-rose-500/20 text-rose-300 border-rose-500/40' : 'bg-sky-500/20 text-sky-300 border-sky-500/40'} border flex items-center justify-center font-black ${textClass} shrink-0">${escapeHtml(initial)}</div>`;
+    }
+
     const SAMPLE_CROWD = [
-      { badge: '104', name: 'Maya', gender: 'F', age: 28, birthMonth: 7, hobbies: ['hiking', 'board games'], bio: 'Product designer, hiking & matcha', contact: '@mayadesigns', score: 4 },
-      { badge: '218', name: 'Liam', gender: 'M', age: 31, birthMonth: 10, hobbies: ['pickleball', 'hiking'], bio: 'Fintech founder, pickleball', contact: '480-555-0142', score: 3 },
-      { badge: '309', name: 'Chloe', gender: 'F', age: 26, birthMonth: 3, hobbies: ['desert botanical', 'reading'], bio: 'UX researcher, Desert Botanical fan', contact: '@chloeinaz', score: 5 },
-      { badge: '415', name: 'Noah', gender: 'M', age: 28, birthMonth: 7, hobbies: ['board games', 'trail running'], bio: 'Cloud architect & runner', contact: '@noahbuilds', score: 2 },
-      { badge: '527', name: 'Elena', gender: 'F', age: 34, birthMonth: 12, hobbies: ['salsa dancing', 'travel'], bio: 'Healthcare AI, salsa dancing', contact: '602-555-0188', score: 6 },
-      { badge: '631', name: 'Ethan', gender: 'M', age: 29, birthMonth: 5, hobbies: ['mountain biking', 'hiking'], bio: 'iOS developer, mountain biking', contact: '@ethancodes', score: 4 },
-      { badge: '742', name: 'Sofia', gender: 'F', age: 27, birthMonth: 7, hobbies: ['reading', 'pickleball'], bio: 'Startup operator & bookworm', contact: '@sofia_phx', score: 3 },
-      { badge: '856', name: 'Lucas', gender: 'M', age: 31, birthMonth: 9, hobbies: ['climbing', 'board games'], bio: 'Robotics engineer, climbing', contact: '480-555-0199', score: 5 },
+      { badge: '104', name: 'Maya', gender: 'F', age: 54, photo: makePortraitSvg('MY', '#881337', '#fda4af'), hobbies: ['hiking', 'board games'], bio: 'Product designer, hiking & camping', contact: '@mayadesigns', score: 4 },
+      { badge: '218', name: 'Liam', gender: 'M', age: 57, photo: makePortraitSvg('LM', '#0c4a6e', '#7dd3fc'), hobbies: ['pickleball', 'hiking'], bio: 'Fintech founder, pickleball', contact: '480-555-0142', score: 3 },
+      { badge: '309', name: 'Chloe', gender: 'F', age: 58, photo: makePortraitSvg('CH', '#581c87', '#e9d5ff'), hobbies: ['national parks', 'reading'], bio: 'UX researcher, national parks fan', contact: '@chloeinaz', score: 5 },
+      { badge: '415', name: 'Noah', gender: 'M', age: '', hobbies: ['board games', 'camping'], bio: 'Cloud architect & camper', contact: '@noahbuilds', score: 2 },
+      { badge: '527', name: 'Elena', gender: 'F', age: '', photo: makePortraitSvg('EL', '#9d174d', '#fbcfe8'), hobbies: ['dancing', 'travel'], bio: 'Healthcare AI, dance & travel', contact: '602-555-0188', score: 6 },
+      { badge: '631', name: 'Ethan', gender: 'M', age: 29, hobbies: ['cycling', 'hiking'], bio: 'iOS developer, cycling', contact: '@ethancodes', score: 4 },
+      { badge: '742', name: 'Sofia', gender: 'F', age: 52, hobbies: ['reading', 'pickleball'], bio: 'Startup operator & bookworm', contact: '@sofia_phx', score: 3 },
+      { badge: '856', name: 'Lucas', gender: 'M', age: 31, photo: makePortraitSvg('LC', '#1e3a8a', '#93c5fd'), hobbies: ['photography', 'board games'], bio: 'Robotics engineer, photography', contact: '480-555-0199', score: 5 },
     ];
 
     let currentTab = 'Profile';
     let keypadDigits = [];
     let activeSpotlightBadge = null;
     let activeHobbyFilters = new Set(); // empty = all nearby attendees; matching ALL selected hobbies
+    let ageFilterEnabled = false;
+    let ageMinFilter = null;
+    let ageMaxFilter = null;
+    let ageFilterLastMyAge = 0;
+    let includeUnlistedAge = true;
     let peopleFilter = 'all';
     let lastMeetAwardAt = 0;
     let html5QrScanner = null;
@@ -564,27 +712,65 @@
       return badge;
     }
 
+    function getTodayDayKey(dateObj = new Date()) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatDayLabel(dayKey, fallbackTs = 0) {
+      if (!dayKey || /^session_/i.test(String(dayKey))) {
+        if (fallbackTs) {
+          const tsKey = getTodayDayKey(new Date(fallbackTs));
+          if (tsKey === getTodayDayKey()) return 'Today';
+          return new Date(fallbackTs).toLocaleDateString('en-US', { weekday: 'long' });
+        }
+        return 'Today';
+      }
+      const match = /^(\d{4})-(\d{2})-(\d{2})(?:-s(\d+))?$/.exec(dayKey);
+      if (!match) return 'Today';
+      const dt = new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]));
+      const weekday = dt.toLocaleDateString('en-US', { weekday: 'long' });
+      const sessNum = match[4] ? Number(match[4]) : 1;
+      const sessSuffix = sessNum > 1 ? ` · Session ${sessNum}` : '';
+      const todayKey = getTodayDayKey();
+      const baseDayKey = `${match[1]}-${match[2]}-${match[3]}`;
+      if (baseDayKey === todayKey) return `Today${sessSuffix}`;
+      return `${weekday}${sessSuffix}`;
+    }
+
     function getAppState() {
+      const defaultDay = getTodayDayKey();
       try {
         const raw = localStorage.getItem(STATE_STORAGE_KEY);
         const parsed = raw ? JSON.parse(raw) : {};
+        const storedSession = parsed.sessionId && /^\d{4}-\d{2}-\d{2}(?:-s\d+)?$/.test(parsed.sessionId) ? parsed.sessionId : defaultDay;
+        const daysList = Array.isArray(parsed.conferenceDays) && parsed.conferenceDays.length
+          ? parsed.conferenceDays
+          : [storedSession];
+        if (!daysList.includes(storedSession)) daysList.push(storedSession);
         return {
-          sessionId: parsed.sessionId || 'session_1',
+          sessionId: storedSession,
+          conferenceDays: daysList,
           allowSameGender: Boolean(parsed.allowSameGender),
           useSimCrowd: parsed.useSimCrowd === false && parsed.useSimCrowdExplicit ? false : true,
           useSimCrowdExplicit: Boolean(parsed.useSimCrowdExplicit),
           myScore: Number(parsed.myScore || 0),
           incomingQueue: Array.isArray(parsed.incomingQueue) ? parsed.incomingQueue : [],
+          dismissedIncoming: parsed.dismissedIncoming && typeof parsed.dismissedIncoming === 'object' ? parsed.dismissedIncoming : {},
           liveRoster: parsed.liveRoster && typeof parsed.liveRoster === 'object' ? parsed.liveRoster : {},
           lastSeenIncomingTs: Number(parsed.lastSeenIncomingTs || 0),
         };
       } catch (e) {
         return {
-          sessionId: 'session_1',
+          sessionId: defaultDay,
+          conferenceDays: [defaultDay],
           allowSameGender: false,
           useSimCrowd: true,
           myScore: 0,
           incomingQueue: [],
+          dismissedIncoming: {},
           liveRoster: {},
           lastSeenIncomingTs: 0,
         };
@@ -597,14 +783,13 @@
       return next;
     }
 
+    const BLOCKED_HOBBY_TERMS = ['coffee', 'tea', 'wine', 'beer', 'alcohol', 'drinking', 'bar', 'bars', 'pub', 'clubbing', 'gambling', 'casino', 'poker', 'smoking', 'vaping', 'cigar'];
+
     function normalizeHobbies(input) {
-      if (Array.isArray(input)) {
-        return input.map((h) => String(h || '').trim().toLowerCase()).filter(Boolean);
-      }
-      return String(input || '')
-        .split(',')
-        .map((h) => h.trim().toLowerCase())
-        .filter(Boolean);
+      const list = Array.isArray(input)
+        ? input.map((h) => String(h || '').trim().toLowerCase())
+        : String(input || '').split(',').map((h) => h.trim().toLowerCase());
+      return list.filter((h) => h && !BLOCKED_HOBBY_TERMS.some((bad) => h.includes(bad)));
     }
 
     function getProfile() {
@@ -613,7 +798,6 @@
         return {
           ...prof,
           age: prof.age ? Number(prof.age) : '',
-          birthMonth: prof.birthMonth ? Number(prof.birthMonth) : '',
           hobbies: normalizeHobbies(prof.hobbies),
         };
       } catch (e) {
@@ -633,7 +817,16 @@
 
     function getContacts() {
       try {
-        return JSON.parse(localStorage.getItem(CONTACTS_STORAGE_KEY) || '[]');
+        const raw = JSON.parse(localStorage.getItem(CONTACTS_STORAGE_KEY) || '[]');
+        if (!Array.isArray(raw)) return [];
+        const todayKey = getTodayDayKey();
+        return raw.map((c) => {
+          if (c && (!c.sessionId || /^session_/i.test(String(c.sessionId)))) {
+            const derived = c.requestedAt || c.metAt ? getTodayDayKey(new Date(c.requestedAt || c.metAt)) : todayKey;
+            return { ...c, sessionId: derived };
+          }
+          return c;
+        });
       } catch (e) {
         return [];
       }
@@ -728,11 +921,11 @@
 
       box.innerHTML = PRESET_HOBBIES.map((h) => {
         const active = selected.has(h);
-        return `<button type="button" data-preset-hobby="${escapeHtml(h)}" class="preset-hobby-btn px-2.5 py-1 rounded-full text-xs font-extrabold border transition ${
+        return `<button type="button" data-preset-hobby="${escapeHtml(h)}" aria-pressed="${active}" class="preset-hobby-btn px-2.5 py-1 rounded-full text-xs font-extrabold border transition ${
           active
-            ? 'bg-purple-600 text-white border-purple-400'
+            ? 'bg-purple-600 text-white border-purple-300 ring-1 ring-purple-300/60 shadow-sm'
             : 'bg-slate-900 text-slate-300 border-slate-700 hover:border-purple-400/60'
-        }">${escapeHtml(h)}</button>`;
+        }">${active ? '✓ ' : ''}${escapeHtml(h)}</button>`;
       }).join('');
 
       box.querySelectorAll('.preset-hobby-btn').forEach((btn) => {
@@ -783,6 +976,7 @@
     function renderUnifiedRoster() {
       const panel = document.getElementById('floorRosterPanel');
       const titleEl = document.getElementById('unifiedRosterTitle');
+      const subtitleEl = document.getElementById('unifiedRosterSubtitle');
       const countEl = document.getElementById('floorRosterCount');
       const chipsRow = document.getElementById('hobbyFilterChipsRow');
       const listEl = document.getElementById('unifiedRosterList');
@@ -808,8 +1002,42 @@
       for (const h of Array.from(activeHobbyFilters)) {
         if (!hobbySet.has(h)) activeHobbyFilters.delete(h);
       }
+      const myAge = Number(me.age || 0);
+      const ageRow = document.getElementById('ageFilterRow');
+      const ageToggleBtn = document.getElementById('toggleAgeFilterBtn');
+      const ageRangeControls = document.getElementById('ageRangeControls');
+      const unlistedLabel = document.getElementById('includeUnlistedAgeLabel');
+      const unlistedCheckbox = document.getElementById('includeUnlistedAgeCheckbox');
+      if (myAge > 0 && ageRow && ageToggleBtn && ageRangeControls) {
+        if (ageMinFilter === null || ageMaxFilter === null || ageFilterLastMyAge !== myAge) {
+          ageMinFilter = Math.max(14, myAge - 5);
+          ageMaxFilter = Math.min(110, myAge + 5);
+          ageFilterLastMyAge = myAge;
+        }
+        ageRow.classList.remove('hidden');
+        ageToggleBtn.setAttribute('aria-pressed', String(ageFilterEnabled));
+        ageToggleBtn.textContent = ageFilterEnabled
+          ? `✓ Ages ${ageMinFilter}–${ageMaxFilter}`
+          : `Age Filter (You: ${myAge})`;
+        ageToggleBtn.className = ageFilterEnabled
+          ? 'px-2.5 py-1 rounded-full text-xs font-extrabold border transition bg-sky-600 text-white border-sky-300 shadow-sm'
+          : 'px-2.5 py-1 rounded-full text-xs font-extrabold border transition bg-slate-900 text-sky-200 border-sky-500/40 hover:border-sky-400';
+        ageRangeControls.classList.toggle('hidden', !ageFilterEnabled);
+        unlistedLabel?.classList.toggle('hidden', !ageFilterEnabled);
+        if (unlistedCheckbox) unlistedCheckbox.checked = includeUnlistedAge;
+        const minValEl = document.getElementById('minAgeValue');
+        const maxValEl = document.getElementById('maxAgeValue');
+        if (minValEl) minValEl.textContent = String(ageMinFilter);
+        if (maxValEl) maxValEl.textContent = String(ageMaxFilter);
+      } else {
+        ageFilterEnabled = false;
+        ageRow?.classList.add('hidden');
+      }
+
       const selectedHobbies = Array.from(activeHobbyFilters);
-      const hasFilters = selectedHobbies.length > 0;
+      const hasHobbyFilters = selectedHobbies.length > 0;
+      const hasAgeFilter = Boolean(myAge > 0 && ageFilterEnabled && ageMinFilter !== null && ageMaxFilter !== null);
+      const hasFilters = hasHobbyFilters || hasAgeFilter;
 
       if (roster.length > NEARBY_BADGES_MAX_ROSTER && !hasFilters) {
         panel.classList.add('hidden');
@@ -817,7 +1045,27 @@
       }
       panel.classList.remove('hidden');
 
-      const nearby = roster.filter((p) => state.allowSameGender || p.gender !== myGender);
+      const contactsByBadge = new Map(getContacts().map((c) => [c.badge, c]));
+      const nearby = roster
+        .filter((p) => {
+          if (!state.allowSameGender && p.gender === myGender) return false;
+          const existingContact = contactsByBadge.get(p.badge);
+          if (existingContact && existingContact.sessionId === state.sessionId) {
+            return false;
+          }
+          if (hasAgeFilter) {
+            const pAge = Number(p.age || 0);
+            if (!pAge) return includeUnlistedAge;
+            if (pAge < ageMinFilter || pAge > ageMaxFilter) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          if (!hasAgeFilter || !includeUnlistedAge) return 0;
+          const aUnlisted = !Number(a.age || 0) ? 1 : 0;
+          const bUnlisted = !Number(b.age || 0) ? 1 : 0;
+          return aUnlisted - bUnlisted;
+        });
 
       chipsRow.innerHTML = [
         `<button type="button" data-hobby-filter="" class="hobby-filter-chip px-2.5 py-1 rounded-full text-xs font-extrabold border transition ${
@@ -849,7 +1097,7 @@
         });
       });
 
-      const filtered = hasFilters
+      const filtered = hasHobbyFilters
         ? nearby.filter((p) => {
             const pHobbies = normalizeHobbies(p.hobbies);
             return selectedHobbies.every((h) => pHobbies.includes(h));
@@ -857,16 +1105,26 @@
         : nearby;
 
       countEl.textContent = String(filtered.length);
-      titleEl.innerHTML = hasFilters
-        ? `Hobby Quest: <span class="text-purple-300 font-black">${escapeHtml(selectedHobbies.join(' + '))}</span>`
-        : `Nearby Badges: <span class="text-slate-400 font-bold">Tap to Meet</span>`;
+      if (subtitleEl) {
+        subtitleEl.textContent = myHobbies.length
+          ? 'Select a hobby chip to filter matching people · +2 pts per shared interest on meet-back'
+          : 'Add your hobbies to find others with similar hobbies. +2 pts per shared interest on meet-back';
+      }
+      if (hasHobbyFilters) {
+        titleEl.innerHTML = `Hobby Quest: <span class="text-purple-300 font-black">${escapeHtml(selectedHobbies.join(' + '))}</span>`;
+      } else if (hasAgeFilter) {
+        titleEl.innerHTML = `Nearby Badges: <span class="text-sky-300 font-black">Ages ${ageMinFilter}–${ageMaxFilter}</span>`;
+      } else {
+        titleEl.innerHTML = `Nearby Badges: <span class="text-slate-400 font-bold">Tap to Preview · Meet = In Person</span>`;
+      }
 
       if (!filtered.length) {
         listEl.innerHTML = hasFilters
-          ? `<div class="text-xs text-slate-400">No nearby attendees matching all selected hobbies (${escapeHtml(selectedHobbies.join(', '))}). Tap <button type="button" id="resetHobbyFilterBtn" class="underline text-purple-300 font-bold">All Nearby</button></div>`
+          ? `<div class="text-xs text-slate-400">No nearby attendees matching your current filter. Tap <button type="button" id="resetHobbyFilterBtn" class="underline text-purple-300 font-bold">Reset Filters</button></div>`
           : `<div class="text-xs text-slate-500">No nearby badges checked in yet. Share your QR or enter a 3-digit # above.</div>`;
         document.getElementById('resetHobbyFilterBtn')?.addEventListener('click', () => {
           activeHobbyFilters.clear();
+          ageFilterEnabled = false;
           renderUnifiedRoster();
         });
         return;
@@ -876,37 +1134,51 @@
         .map((p) => {
           const pHobbies = normalizeHobbies(p.hobbies);
           const shared = pHobbies.filter((h) => myHobbies.includes(h));
-          const isPurpleMatch = Boolean(hasFilters && selectedHobbies.every((h) => pHobbies.includes(h)));
+          const isPurpleMatch = Boolean(hasHobbyFilters && selectedHobbies.every((h) => pHobbies.includes(h)));
           const isF = p.gender === 'F';
           const primaryHobby = selectedHobbies[0] || '';
-          const questKey = hasFilters ? `${prefix}${selectedHobbies.join('+')}:${p.badge}` : null;
+          const questKey = hasHobbyFilters ? `${prefix}${selectedHobbies.join('+')}:${p.badge}` : null;
           const qEntry = questKey ? completions[questKey] : null;
 
-          let actionHtml = `<button type="button" data-meet-badge="${escapeHtml(p.badge)}" class="unified-meet-btn px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-black text-white shrink-0">Meet</button>`;
-          if (hasFilters) {
+          let actionHtml = `<button type="button" data-meet-badge="${escapeHtml(p.badge)}" class="unified-meet-btn px-2.5 py-1.5 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 border border-indigo-400/40 text-[11px] font-black text-white shrink-0">Request to Meet</button>`;
+          if (hasHobbyFilters) {
             if (qEntry?.status === 'confirmed') {
-              actionHtml = `<button type="button" data-quest-badge="${escapeHtml(p.badge)}" data-quest-hobby="${escapeHtml(primaryHobby)}" class="unified-quest-btn px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-black text-emerald-300 shrink-0">Confirmed - Meet Again</button>`;
+              actionHtml = `<button type="button" data-quest-badge="${escapeHtml(p.badge)}" data-quest-hobby="${escapeHtml(primaryHobby)}" data-quest-reopen="1" class="unified-quest-btn px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-black text-emerald-300 shrink-0">Confirmed - Meet Again</button>`;
             } else if (qEntry?.status === 'pending') {
-              actionHtml = `<button type="button" data-quest-badge="${escapeHtml(p.badge)}" data-quest-hobby="${escapeHtml(primaryHobby)}" class="unified-quest-btn px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-[11px] font-black text-amber-200 shrink-0">Meet Again</button>`;
+              actionHtml = `<button type="button" data-quest-badge="${escapeHtml(p.badge)}" data-quest-hobby="${escapeHtml(primaryHobby)}" data-quest-reopen="1" class="unified-quest-btn px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 border border-amber-400/50 text-[11px] font-black text-amber-200 shrink-0">Requested</button>`;
             } else {
-              actionHtml = `<button type="button" data-quest-badge="${escapeHtml(p.badge)}" data-quest-hobby="${escapeHtml(primaryHobby)}" class="unified-quest-btn px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-[11px] font-black text-white shrink-0">Meet</button>`;
+              actionHtml = `<button type="button" data-quest-badge="${escapeHtml(p.badge)}" data-quest-hobby="${escapeHtml(primaryHobby)}" class="unified-quest-btn px-2.5 py-1.5 rounded-lg bg-purple-600 hover:bg-purple-500 text-[11px] font-black text-white shrink-0">Request to Meet</button>`;
             }
           }
 
+          const existingContact = contactsByBadge.get(p.badge);
+          const isMutualSaved = Boolean(existingContact && existingContact.likedByMe && existingContact.likedMe);
+          const isSaved = Boolean(existingContact && existingContact.likedByMe && !isMutualSaved);
+          const statusBadgeHtml = isMutualSaved
+            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black">Mutually Saved</span>`
+            : isSaved
+            ? `<span class="px-1.5 py-0.5 rounded bg-rose-500/20 border border-rose-400/40 text-rose-300 text-[10px] font-black">Saved</span>`
+            : '';
+          const mergedForAvatar = existingContact && existingContact.photo ? { ...p, photo: existingContact.photo } : p;
           return `
-            <div class="flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 border ${
+            <div data-open-person-badge="${escapeHtml(p.badge)}" class="roster-person-row cursor-pointer flex items-center justify-between gap-2 rounded-xl px-2.5 py-2 border ${
               isPurpleMatch
                 ? 'bg-purple-950/55 border-purple-400/60 shadow-sm'
-                : 'bg-slate-950 border-slate-800'
+                : 'bg-slate-950 hover:border-slate-700 border-slate-800'
             }">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="font-mono text-xs font-black ${isF ? 'text-rose-400' : 'text-sky-400'}">#${escapeHtml(p.badge)}</span>
-                  <span class="text-xs font-black text-white truncate">${escapeHtml(p.name)}</span>
-                  ${shared.length ? `<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200 text-[10px] font-bold">${escapeHtml(shared[0])}</span>` : ''}
-                </div>
-                <div class="text-[11px] ${isPurpleMatch ? 'text-purple-200' : 'text-slate-400'} truncate">
-                  ${pHobbies.length ? escapeHtml(pHobbies.join(', ')) : escapeHtml(p.bio || 'No hobbies listed')}
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                ${renderAvatarThumb(mergedForAvatar, 'w-10 h-10', 'text-xs')}
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="font-mono text-xs font-black ${isF ? 'text-rose-400' : 'text-sky-400'}">#${escapeHtml(p.badge)}</span>
+                    <span class="text-xs font-black text-white underline decoration-dotted underline-offset-2 truncate">${escapeHtml(p.name)}</span>
+                    ${p.age ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-[10px] font-bold">${escapeHtml(p.age)}y</span>` : ''}
+                    ${statusBadgeHtml}
+                    ${shared.length ? `<span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-200 text-[10px] font-bold">${escapeHtml(shared[0])}</span>` : ''}
+                  </div>
+                  <div class="text-[11px] ${isPurpleMatch ? 'text-purple-200' : 'text-slate-400'} truncate">
+                    ${pHobbies.length ? escapeHtml(pHobbies.join(', ')) : escapeHtml(p.bio || 'No hobbies listed')}
+                  </div>
                 </div>
               </div>
               ${actionHtml}
@@ -914,15 +1186,24 @@
         })
         .join('');
 
+      listEl.querySelectorAll('.roster-person-row').forEach((row) => {
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          const badge = row.dataset.openPersonBadge;
+          const person = filtered.find((m) => m.badge === badge) || badge;
+          openPersonDetailModal(person);
+        });
+      });
       listEl.querySelectorAll('.unified-meet-btn').forEach((btn) => {
-        btn.addEventListener('click', () => handleMeetByBadge(btn.dataset.meetBadge));
+        btn.addEventListener('click', (e) => { e.stopPropagation(); handleMeetByBadge(btn.dataset.meetBadge); });
       });
       listEl.querySelectorAll('.unified-quest-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const badge = btn.dataset.questBadge;
           const hobby = btn.dataset.questHobby;
+          const reopenOnly = btn.dataset.questReopen === '1';
           const person = filtered.find((m) => m.badge === badge) || null;
-          handleMeetByBadge(badge, person, { questId: `hobby:${hobby}` });
+          handleMeetByBadge(badge, person, { questId: `hobby:${hobby}`, reopenOnly });
         });
       });
       listEl.querySelectorAll('.unified-confirm-btn').forEach((btn) => {
@@ -939,29 +1220,38 @@
     }
 
     // ==================== PHOTO COMPRESSION ====================
-    function compressProfilePhoto(file) {
-      return new Promise((resolve, reject) => {
+    async function compressProfilePhoto(file, maxBytes = 14000) {
+      const dataUrl = await new Promise((resolve, reject) => {
         const reader = new FileReader();
         reader.onerror = () => reject(new Error('Read failed'));
-        reader.onload = () => {
-          const img = new Image();
-          img.onerror = () => reject(new Error('Image decode failed'));
-          img.onload = () => {
-            const size = 96;
-            const canvas = document.createElement('canvas');
-            canvas.width = size;
-            canvas.height = size;
-            const ctx = canvas.getContext('2d');
-            const minSide = Math.min(img.width, img.height);
-            const sx = (img.width - minSide) / 2;
-            const sy = (img.height - minSide) / 2;
-            ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
-            resolve(canvas.toDataURL('image/jpeg', 0.72));
-          };
-          img.src = reader.result;
-        };
+        reader.onload = () => resolve(reader.result);
         reader.readAsDataURL(file);
       });
+      const img = await new Promise((resolve, reject) => {
+        const el = new Image();
+        el.onerror = () => reject(new Error('Image decode failed'));
+        el.onload = () => resolve(el);
+        el.src = dataUrl;
+      });
+      const sizes = [96, 80, 64];
+      const qualities = [0.68, 0.52, 0.38];
+      let best = '';
+      for (const size of sizes) {
+        const canvas = document.createElement('canvas');
+        canvas.width = size;
+        canvas.height = size;
+        const ctx = canvas.getContext('2d');
+        const minSide = Math.min(img.width, img.height);
+        const sx = (img.width - minSide) / 2;
+        const sy = (img.height - minSide) / 2;
+        ctx.drawImage(img, sx, sy, minSide, minSide, 0, 0, size, size);
+        for (const q of qualities) {
+          const out = canvas.toDataURL('image/jpeg', q);
+          best = out;
+          if (out.length <= maxBytes) return out;
+        }
+      }
+      return best;
     }
 
     // ==================== QR & OFFLINE HELPERS ====================
@@ -975,38 +1265,338 @@
       if (prof.bio) url.searchParams.set('t', prof.bio.trim());
       if (prof.contact) url.searchParams.set('c', prof.contact.trim());
       if (prof.age) url.searchParams.set('a', String(prof.age));
-      if (prof.birthMonth) url.searchParams.set('m', String(prof.birthMonth));
-      if (prof.hobbies && prof.hobbies.length) url.searchParams.set('h', prof.hobbies.join(','));
+            if (prof.hobbies && prof.hobbies.length) url.searchParams.set('h', prof.hobbies.join(','));
       return url.toString();
     }
+
+    // Self-contained zero-dependency QR Code SVG generator (Byte mode, ECC Level L, Versions 1-14)
+    const OfflineQR = (() => {
+      const EXP = new Uint8Array(512);
+      const LOG = new Uint8Array(256);
+      let x = 1;
+      for (let i = 0; i < 255; i++) {
+        EXP[i] = x;
+        LOG[x] = i;
+        x <<= 1;
+        if (x & 0x100) x ^= 0x11d;
+      }
+      for (let i = 255; i < 512; i++) EXP[i] = EXP[i - 255];
+
+      function gfMul(a, b) {
+        return a === 0 || b === 0 ? 0 : EXP[LOG[a] + LOG[b]];
+      }
+
+      function rsPoly(deg) {
+        let p = [1];
+        for (let i = 0; i < deg; i++) {
+          const next = new Array(p.length + 1).fill(0);
+          for (let j = 0; j < p.length; j++) {
+            next[j] ^= p[j];
+            next[j + 1] ^= gfMul(p[j], EXP[i]);
+          }
+          p = next;
+        }
+        return p;
+      }
+
+      function rsCompute(data, ecLen) {
+        const gen = rsPoly(ecLen);
+        const res = new Uint8Array(data.length + ecLen);
+        res.set(data);
+        for (let i = 0; i < data.length; i++) {
+          const coef = res[i];
+          if (coef !== 0) {
+            for (let j = 0; j < gen.length; j++) {
+              res[i + j] ^= gfMul(gen[j], coef);
+            }
+          }
+        }
+        return res.slice(data.length);
+      }
+
+      // Version table (ECC L): [totalCodewords, ecCodewordsPerBlock, numBlocks, alignCenters]
+      const VERSIONS = [
+        null,
+        [26, 7, 1, []],
+        [44, 10, 1, [6, 18]],
+        [70, 15, 1, [6, 22]],
+        [100, 20, 1, [6, 26]],
+        [134, 26, 1, [6, 30]],
+        [172, 18, 2, [6, 34]],
+        [196, 20, 2, [6, 22, 38]],
+        [242, 24, 2, [6, 24, 42]],
+        [292, 30, 2, [6, 26, 46]],
+        [346, 18, 4, [6, 28, 50]],
+        [404, 20, 4, [6, 30, 54]],
+        [466, 24, 4, [6, 32, 58]],
+        [532, 26, 4, [6, 34, 62]],
+        [581, 30, 4, [6, 26, 46, 66]],
+      ];
+
+      function generateMatrix(text) {
+        const bytes = new TextEncoder().encode(text);
+        let ver = 1;
+        while (ver < VERSIONS.length) {
+          const [tot, ec, blocks] = VERSIONS[ver];
+          const dataCap = tot - ec * blocks;
+          const headerBytes = ver <= 9 ? 2 : 3;
+          if (bytes.length + headerBytes <= dataCap) break;
+          ver++;
+        }
+        if (ver >= VERSIONS.length) return null;
+
+        const [totCw, ecPerBlock, numBlocks, align] = VERSIONS[ver];
+        const dataCw = totCw - ecPerBlock * numBlocks;
+        const size = ver * 4 + 17;
+
+        // Build bit buffer
+        const bits = [];
+        const pushBits = (val, len) => {
+          for (let i = len - 1; i >= 0; i--) bits.push((val >>> i) & 1);
+        };
+        pushBits(0b0100, 4); // Byte mode
+        pushBits(bytes.length, ver <= 9 ? 8 : 16);
+        bytes.forEach((b) => pushBits(b, 8));
+        pushBits(0, Math.min(4, dataCw * 8 - bits.length));
+        while (bits.length % 8 !== 0) bits.push(0);
+
+        const cw = new Uint8Array(dataCw);
+        for (let i = 0; i < bits.length / 8; i++) {
+          let v = 0;
+          for (let b = 0; b < 8; b++) v = (v << 1) | bits[i * 8 + b];
+          cw[i] = v;
+        }
+        const pads = [0xec, 0x11];
+        for (let i = bits.length / 8, p = 0; i < dataCw; i++, p ^= 1) cw[i] = pads[p];
+
+        // Split blocks & compute RS ECC
+        const shortBlocks = numBlocks - (dataCw % numBlocks);
+        const shortLen = Math.floor(dataCw / numBlocks);
+        const dataBlocks = [];
+        const ecBlocks = [];
+        let offset = 0;
+        for (let b = 0; b < numBlocks; b++) {
+          const len = shortLen + (b >= shortBlocks ? 1 : 0);
+          const slice = cw.slice(offset, offset + len);
+          offset += len;
+          dataBlocks.push(slice);
+          ecBlocks.push(rsCompute(slice, ecPerBlock));
+        }
+
+        const interleaved = [];
+        const maxDataLen = shortLen + (shortBlocks < numBlocks ? 1 : 0);
+        for (let i = 0; i < maxDataLen; i++) {
+          for (let b = 0; b < numBlocks; b++) {
+            if (i < dataBlocks[b].length) interleaved.push(dataBlocks[b][i]);
+          }
+        }
+        for (let i = 0; i < ecPerBlock; i++) {
+          for (let b = 0; b < numBlocks; b++) interleaved.push(ecBlocks[b][i]);
+        }
+
+        // Matrix setup (-1 = free, 0 = white, 1 = black)
+        const mod = Array.from({ length: size }, () => new Int8Array(size).fill(-1));
+        const isFunc = Array.from({ length: size }, () => new Uint8Array(size));
+
+        const setFunc = (r, c, val) => {
+          if (r >= 0 && r < size && c >= 0 && c < size) {
+            mod[r][c] = val ? 1 : 0;
+            isFunc[r][c] = 1;
+          }
+        };
+
+        // Finder patterns + separators
+        const placeFinder = (r0, c0) => {
+          for (let dr = -1; dr <= 7; dr++) {
+            for (let dc = -1; dc <= 7; dc++) {
+              const in7 = dr >= 0 && dr <= 6 && dc >= 0 && dc <= 6;
+              const onBorder = dr === 0 || dr === 6 || dc === 0 || dc === 6;
+              const inCore = dr >= 2 && dr <= 4 && dc >= 2 && dc <= 4;
+              setFunc(r0 + dr, c0 + dc, in7 && (onBorder || inCore));
+            }
+          }
+        };
+        placeFinder(0, 0);
+        placeFinder(0, size - 7);
+        placeFinder(size - 7, 0);
+
+        // Alignment patterns
+        for (let i = 0; i < align.length; i++) {
+          for (let j = 0; j < align.length; j++) {
+            const r = align[i];
+            const c = align[j];
+            if (isFunc[r][c]) continue;
+            for (let dr = -2; dr <= 2; dr++) {
+              for (let dc = -2; dc <= 2; dc++) {
+                setFunc(r + dr, c + dc, Math.abs(dr) === 2 || Math.abs(dc) === 2 || (dr === 0 && dc === 0));
+              }
+            }
+          }
+        }
+
+        // Timing patterns
+        for (let i = 8; i < size - 8; i++) {
+          if (!isFunc[6][i]) setFunc(6, i, i % 2 === 0);
+          if (!isFunc[i][6]) setFunc(i, 6, i % 2 === 0);
+        }
+
+        // Reserve format info & dark module
+        setFunc(size - 8, 8, 1);
+        for (let i = 0; i < 9; i++) {
+          if (!isFunc[8][i]) setFunc(8, i, 0);
+          if (!isFunc[i][8]) setFunc(i, 8, 0);
+        }
+        for (let i = 0; i < 8; i++) {
+          if (!isFunc[8][size - 1 - i]) setFunc(8, size - 1 - i, 0);
+          if (!isFunc[size - 1 - i][8]) setFunc(size - 1 - i, 8, 0);
+        }
+        if (ver >= 7) {
+          for (let i = 0; i < 6; i++) {
+            for (let j = 0; j < 3; j++) {
+              setFunc(i, size - 11 + j, 0);
+              setFunc(size - 11 + j, i, 0);
+            }
+          }
+        }
+
+        // Zigzag data placement with Mask 0 ((r + c) % 2 === 0)
+        let bitIdx = 0;
+        const totalBits = interleaved.length * 8;
+        let dir = -1;
+        for (let right = size - 1; right >= 1; right -= 2) {
+          if (right === 6) right = 5;
+          for (let step = 0; step < size; step++) {
+            const r = dir === -1 ? size - 1 - step : step;
+            for (let dx = 0; dx < 2; dx++) {
+              const c = right - dx;
+              if (!isFunc[r][c]) {
+                let bit = 0;
+                if (bitIdx < totalBits) {
+                  bit = (interleaved[bitIdx >>> 3] >>> (7 - (bitIdx & 7))) & 1;
+                  bitIdx++;
+                }
+                if ((r + c) % 2 === 0) bit ^= 1;
+                mod[r][c] = bit;
+              }
+            }
+          }
+          dir = -dir;
+        }
+
+        // Format info for ECC L (01) + Mask 0 (000) -> 0x77C4
+        const fmt = 0x77c4;
+        for (let i = 0; i <= 5; i++) setFunc(8, i, (fmt >>> (14 - i)) & 1);
+        setFunc(8, 7, (fmt >>> 8) & 1);
+        setFunc(8, 8, (fmt >>> 7) & 1);
+        setFunc(7, 8, (fmt >>> 6) & 1);
+        for (let i = 0; i <= 5; i++) setFunc(5 - i, 8, (fmt >>> i) & 1);
+
+        for (let i = 0; i <= 7; i++) setFunc(size - 1 - i, 8, (fmt >>> (14 - i)) & 1);
+        for (let i = 0; i <= 6; i++) setFunc(8, size - 7 + i, (fmt >>> (6 - i)) & 1);
+
+        // Version info (ver >= 7)
+        if (ver >= 7) {
+          let rem = ver;
+          for (let i = 0; i < 12; i++) rem = (rem << 1) ^ ((rem >>> 11) * 0x1f25);
+          const vBits = (ver << 12) | rem;
+          for (let i = 0; i < 18; i++) {
+            const bit = (vBits >>> i) & 1;
+            const a = Math.floor(i / 3);
+            const b = size - 11 + (i % 3);
+            setFunc(a, b, bit);
+            setFunc(b, a, bit);
+          }
+        }
+
+        return mod;
+      }
+
+      function toSvgString(text) {
+        const mat = generateMatrix(text);
+        if (!mat) return null;
+        const n = mat.length;
+        const pad = 2;
+        const total = n + pad * 2;
+        let path = '';
+        for (let r = 0; r < n; r++) {
+          for (let c = 0; c < n; c++) {
+            if (mat[r][c] === 1) path += `M${c + pad},${r + pad}h1v1h-1z`;
+          }
+        }
+        return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${total} ${total}" shape-rendering="crispEdges" class="w-full h-full"><rect width="${total}" height="${total}" fill="#ffffff"/><path d="${path}" fill="#0f172a"/></svg>`;
+      }
+
+      return { toSvgString };
+    })();
 
     function renderQrIntoBox(containerId, text, size = 128) {
       const box = document.getElementById(containerId);
       if (!box || !text) return;
-      const badge = ensureDeviceBadge();
-      const fallbackSvg = encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 120 120">` +
-        `<rect width="120" height="120" rx="14" fill="#ffffff"/>` +
-        `<rect x="8" y="8" width="104" height="104" rx="10" fill="none" stroke="#0f172a" stroke-width="3" stroke-dasharray="6 4"/>` +
-        `<text x="60" y="54" text-anchor="middle" font-family="monospace" font-size="28" font-weight="900" fill="#0f172a">#${badge}</text>` +
-        `<text x="60" y="78" text-anchor="middle" font-family="sans-serif" font-size="11" font-weight="700" fill="#64748b">OFFLINE BADGE</text>` +
-        `<text x="60" y="95" text-anchor="middle" font-family="sans-serif" font-size="9" font-weight="600" fill="#94a3b8">Use 3-digit #</text>` +
-        `</svg>`
-      );
-      const fallbackSrc = `data:image/svg+xml;charset=utf-8,${fallbackSvg}`;
-      if (!navigator.onLine) {
-        box.innerHTML = `<img src="${fallbackSrc}" alt="Offline Badge #${badge}" class="w-full h-full object-contain" />`;
+      const svg = OfflineQR.toSvgString(text);
+      if (svg) {
+        box.innerHTML = svg;
         return;
       }
+      const badge = ensureDeviceBadge();
       const encoded = encodeURIComponent(text);
       const url = `https://api.qrserver.com/v1/create-qr-code/?size=${size}x${size}&margin=0&data=${encoded}`;
-      box.innerHTML = `<img src="${url}" alt="QR Code" onerror="this.onerror=null;this.src='${fallbackSrc}'" class="w-full h-full object-contain" />`;
+      box.innerHTML = `<img src="${url}" alt="QR Code #${badge}" class="w-full h-full object-contain" />`;
     }
 
     function refreshAllQrPreviews() {
       const shareUrl = buildBadgeShareUrl();
       renderQrIntoBox('profileTabQrBox', shareUrl, 128);
       renderQrIntoBox('myBadgeQrBox', shareUrl, 128);
+    }
+
+    function getContactMeetState(contact) {
+      if (!contact) {
+        return { isRequested: false, isMutualHandshake: false, iConfirmedInPerson: false, isConfirmedMet: false, isUnconfirmed: false };
+      }
+      const isMutualHandshake = Boolean(contact.metBack);
+      const iConfirmedInPerson = Boolean(contact.confirmedInPersonAt);
+      const isConfirmedMet = isMutualHandshake || iConfirmedInPerson;
+      const isUnconfirmed = !isConfirmedMet;
+      return {
+        isRequested: true,
+        isMutualHandshake,
+        iConfirmedInPerson,
+        isConfirmedMet,
+        isUnconfirmed,
+      };
+    }
+
+    function confirmMetInPerson(badge, personOverride = null) {
+      const existing = getContacts().find((c) => c.badge === badge) || personOverride;
+      if (!existing) return;
+      const now = Date.now();
+      const alreadyAwarded = Boolean(existing.metPointAwarded);
+      let awarded = 0;
+      if (!alreadyAwarded && now - lastMeetAwardAt >= 15000) {
+        lastMeetAwardAt = now;
+        awarded = 1;
+      }
+      const saved = upsertContact(existing, {
+        confirmedInPersonAt: existing.confirmedInPersonAt || now,
+        metPointAwarded: alreadyAwarded || awarded > 0,
+      });
+      // Hide banner/toast and remove from incoming queue once confirmed in person
+      dismissIncomingRequest(badge, { silent: true });
+
+      if (awarded > 0) {
+        saveAppState({ myScore: getAppState().myScore + awarded });
+        showKeypadFeedback(`Confirmed met #${saved.badge} ${saved.name} in person! (+1 pt)`);
+      } else {
+        showKeypadFeedback(`Confirmed met #${saved.badge} ${saved.name} in person!`);
+      }
+      pushInteractionToFirebase(badge, {
+        liked: Boolean(saved.likedByMe),
+        confirmedInPerson: true,
+      });
+      if (currentTab === 'People') renderPeopleList();
+      if (currentTab === 'Leaderboard') renderLeaderboard();
+      renderUnifiedRoster();
+      openPersonDetailModal(badge);
     }
 
     function upsertContact(entry, options = {}) {
@@ -1020,20 +1610,24 @@
         record = {
           ...list[idx],
           ...entry,
+          badge: String(entry.badge).trim().padStart(3, '0'),
           age: entry.age !== undefined ? entry.age : list[idx].age || '',
-          birthMonth: entry.birthMonth !== undefined ? entry.birthMonth : list[idx].birthMonth || '',
           hobbies: normalizedHobbies !== undefined ? normalizedHobbies : normalizeHobbies(list[idx].hobbies),
-          sessionId: list[idx].sessionId || state.sessionId,
+          sessionId: list[idx].sessionId || entry.sessionId || state.sessionId,
+          requestedAt: list[idx].requestedAt || entry.requestedAt || list[idx].metAt || Date.now(),
+          confirmedInPersonAt: list[idx].confirmedInPersonAt || entry.confirmedInPersonAt || 0,
+          theyConfirmedInPerson: Boolean(list[idx].theyConfirmedInPerson || entry.theyConfirmedInPerson),
+          metPointAwarded: Boolean(list[idx].metPointAwarded || entry.metPointAwarded),
           updatedAt: Date.now(),
         };
         list[idx] = record;
       } else {
+        const nowTs = Date.now();
         record = {
           badge: entry.badge,
           name: entry.name || `Badge #${entry.badge}`,
           gender: entry.gender || 'M',
           age: entry.age || '',
-          birthMonth: entry.birthMonth || '',
           hobbies: normalizedHobbies || [],
           bio: entry.bio || '',
           contact: entry.contact || '',
@@ -1041,15 +1635,22 @@
           likedByMe: Boolean(entry.likedByMe),
           likedMe: Boolean(entry.likedMe),
           metBack: Boolean(entry.metBack),
+          theyConfirmedInPerson: Boolean(entry.theyConfirmedInPerson),
           sessionId: state.sessionId,
-          metAt: Date.now(),
-          updatedAt: Date.now(),
+          requestedAt: entry.requestedAt || nowTs,
+          confirmedInPersonAt: entry.confirmedInPersonAt || 0,
+          metPointAwarded: Boolean(entry.metPointAwarded),
+          metAt: nowTs,
+          updatedAt: nowTs,
         };
         list.unshift(record);
       }
       if (options.markLikedByMe !== undefined) record.likedByMe = options.markLikedByMe;
       if (options.markLikedMe !== undefined) record.likedMe = options.markLikedMe;
       if (options.markMetBack !== undefined) record.metBack = options.markMetBack;
+      if (options.markTheyConfirmedInPerson !== undefined) record.theyConfirmedInPerson = options.markTheyConfirmedInPerson;
+      if (options.confirmedInPersonAt !== undefined) record.confirmedInPersonAt = options.confirmedInPersonAt;
+      if (options.metPointAwarded !== undefined) record.metPointAwarded = options.metPointAwarded;
       saveContacts(list);
       updateNavCounts();
       return record;
@@ -1111,15 +1712,15 @@
       const myBadge = ensureDeviceBadge();
       const prof = getProfile();
       const state = getAppState();
+      const mutualContact = extra && extra.liked ? (prof.contact || '') : '';
       const payload = {
         fromBadge: myBadge,
         name: prof.name || `Badge #${myBadge}`,
         gender: prof.gender || 'M',
         age: prof.age || '',
-        birthMonth: prof.birthMonth || '',
         hobbies: prof.hobbies || [],
         bio: prof.bio || '',
-        contact: prof.contact || '',
+        contact: mutualContact,
         sessionId: state.sessionId,
         met: true,
         updatedAt: Date.now(),
@@ -1171,7 +1772,7 @@
           const cfg = await cfgRes.json();
           if (cfg && typeof cfg === 'object') {
             const updates = {};
-            if (cfg.currentSession && cfg.currentSession !== state.sessionId) {
+            if (cfg.currentSession && /^\d{4}-\d{2}-\d{2}(?:-s\d+)?$/.test(cfg.currentSession) && cfg.currentSession !== state.sessionId) {
               updates.sessionId = cfg.currentSession;
             }
             if (typeof cfg.allowSameGender === 'boolean' && cfg.allowSameGender !== state.allowSameGender) {
@@ -1206,12 +1807,15 @@
                     name: item.name,
                     gender: item.gender,
                     age: item.age,
-                    birthMonth: item.birthMonth,
                     hobbies: item.hobbies,
                     bio: item.bio,
                     contact: item.contact,
                   },
-                  { markLikedMe: Boolean(item.liked), markMetBack: Boolean(item.met) }
+                  {
+                    markLikedMe: Boolean(item.liked),
+                    markMetBack: Boolean(item.met),
+                    markTheyConfirmedInPerson: Boolean(item.confirmedInPerson),
+                  }
                 );
               }
               if (item.met) {
@@ -1222,7 +1826,8 @@
                   showKeypadFeedback(`Meet-back mutual interest bonus! +${bonus} pts (${sharedCount} shared)`);
                 }
               }
-              if (item.met && Number(item.updatedAt || 0) > curState.lastSeenIncomingTs) {
+              const itemUpdatedAt = Number(item.updatedAt || 0);
+              if (item.met && itemUpdatedAt > curState.lastSeenIncomingTs && !shouldSuppressIncomingRequest(item.fromBadge, itemUpdatedAt)) {
                 if (!queue.some((q) => q.badge === item.fromBadge)) {
                   queue.unshift({
                     badge: item.fromBadge,
@@ -1233,11 +1838,11 @@
                     hobbies: normalizeHobbies(item.hobbies),
                     bio: item.bio || '',
                     contact: item.contact || '',
-                    ts: Number(item.updatedAt || Date.now()),
+                    ts: itemUpdatedAt || Date.now(),
                   });
                 }
-                if (Number(item.updatedAt || 0) > latestTs) {
-                  latestTs = Number(item.updatedAt || 0);
+                if (itemUpdatedAt > latestTs) {
+                  latestTs = itemUpdatedAt;
                   newestPerson = item;
                 }
               }
@@ -1245,8 +1850,11 @@
 
             if (newestPerson) {
               saveAppState({ incomingQueue: queue, lastSeenIncomingTs: latestTs });
-              showIncomingBanner(`#${newestPerson.fromBadge} ${newestPerson.name || 'Someone'} just entered your badge #!`);
+              showIncomingBanner(`#${newestPerson.fromBadge} ${newestPerson.name || 'Someone'} wants to meet!`, newestPerson.fromBadge);
               renderIncomingQueue();
+            }
+            if (activeDetailModalBadge && !document.getElementById('personDetailModal')?.classList.contains('hidden')) {
+              openPersonDetailModal(activeDetailModalBadge);
             }
             if (currentTab === 'Meet' && activeSpotlightBadge) renderSpotlight();
             if (currentTab === 'People') renderPeopleList();
@@ -1281,56 +1889,131 @@
       const badge = ensureDeviceBadge();
       const prof = getProfile();
       const photo = localStorage.getItem(CACHED_PHOTO_KEY) || '';
-      const name = (prof.name || '').trim() || 'Your Name';
-      const gender = prof.gender || 'M';
-      const bio = (prof.bio || '').trim() || 'Your interests appear here';
+      const rawName = (prof.name || '').trim();
+      const rawBio = (prof.bio || '').trim();
+      const rawGender = prof.gender === 'M' || prof.gender === 'F' ? prof.gender : '';
+      const name = rawName || 'Your Name';
+      const gender = rawGender || 'M';
+      const bio = rawBio || 'Your interests appear here';
       const state = getAppState();
 
-      const badgeColorClass = gender === 'F' ? 'text-rose-400' : 'text-sky-400';
+      const badgeColorClass =
+        rawGender === 'F' ? 'text-rose-400' : rawGender === 'M' ? 'text-sky-400' : 'text-slate-300';
       const genderPillClass =
-        gender === 'F'
-          ? 'px-1.5 py-0.5 rounded-md text-xs font-black bg-rose-500/20 text-rose-300 border border-rose-500/30'
-          : 'px-1.5 py-0.5 rounded-md text-xs font-black bg-sky-500/20 text-sky-300 border border-sky-500/30';
+        rawGender === 'F'
+          ? 'px-2 py-0.5 rounded-md text-xs font-black bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 transition'
+          : rawGender === 'M'
+          ? 'px-2 py-0.5 rounded-md text-xs font-black bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 transition'
+          : 'px-2 py-0.5 rounded-md text-xs font-black bg-amber-500/25 hover:bg-amber-500/35 text-amber-200 border-2 border-amber-400 ring-2 ring-amber-400/30 transition';
 
       const headerPill = document.getElementById('headerBadgePill');
       if (headerPill) {
         headerPill.textContent = `#${badge}`;
         headerPill.className = `px-2.5 py-1 rounded-xl bg-slate-900 border border-slate-700 font-mono text-base font-black ${badgeColorClass}`;
       }
-      const assignedDisplay = document.getElementById('profileAssignedBadgeDisplay');
-      if (assignedDisplay) {
-        assignedDisplay.textContent = `#${badge}`;
-        assignedDisplay.className = `font-mono text-lg font-black leading-tight ${badgeColorClass}`;
-      }
 
       document.getElementById('profileQrPreviewBadge').textContent = `#${badge}`;
       document.getElementById('profileQrPreviewBadge').className = `font-mono text-base font-black ${badgeColorClass}`;
-      document.getElementById('profileQrPreviewGender').textContent = gender;
+      document.getElementById('profileQrPreviewGender').textContent = rawGender || 'M / F *';
       document.getElementById('profileQrPreviewGender').className = genderPillClass;
-      document.getElementById('profileQrPreviewName').textContent = name;
-      document.getElementById('profileQrPreviewBio').textContent = bio;
+
+      const previewNameBtn = document.getElementById('profileQrPreviewName');
+      if (previewNameBtn) {
+        previewNameBtn.textContent = rawName || 'Add Name Here *';
+        previewNameBtn.className = rawName
+          ? 'text-left text-base font-black text-white hover:text-indigo-200 truncate max-w-full transition'
+          : 'px-2 py-0.5 rounded-lg text-left text-base font-black bg-amber-500/20 text-amber-200 border border-amber-400/80 ring-2 ring-amber-400/25 hover:text-white truncate max-w-full transition';
+      }
+
+      const gateHint = document.getElementById('profileGateHint');
+      if (gateHint) {
+        const missingBoth = !rawName && !rawGender;
+        const missingName = !rawName && rawGender;
+        const missingGender = rawName && !rawGender;
+        if (missingBoth || missingName || missingGender) {
+          gateHint.classList.remove('hidden');
+          if (missingBoth) {
+            gateHint.innerHTML = 'Required: Tap <span class="underline">M / F *</span> and <span class="underline">Add Name Here *</span> on your badge card above to unlock Meet, Contacts, and Leaders.';
+          } else if (missingGender) {
+            gateHint.innerHTML = 'Required: Tap <span class="underline">M / F *</span> on your badge card above to pick Male or Female.';
+          } else {
+            gateHint.innerHTML = 'Required: Tap <span class="underline">Add Name Here *</span> on your badge card above to enter your name.';
+          }
+        } else {
+          gateHint.classList.add('hidden');
+        }
+      }
+
+      const previewBioBtn = document.getElementById('profileQrPreviewBio');
+      if (previewBioBtn) {
+        previewBioBtn.textContent = rawBio || 'Tap to add tagline / interests';
+        previewBioBtn.className = rawBio
+          ? 'block text-left text-sm text-slate-300 hover:text-white leading-snug line-clamp-2 w-full transition'
+          : 'block text-left text-sm text-slate-400 italic hover:text-slate-200 leading-snug line-clamp-2 w-full transition';
+      }
+
+      const agePill = document.getElementById('profileQrPreviewAgePill');
+      const clearAgeBtn = document.getElementById('clearProfileAgeBtn');
+      const clearAgeIconBtn = document.getElementById('clearProfileAgeIconBtn');
+      if (agePill) {
+        if (prof.age) {
+          agePill.textContent = `Age ${prof.age}`;
+          agePill.classList.remove('hidden');
+        } else {
+          agePill.textContent = '';
+          agePill.classList.add('hidden');
+        }
+      }
+      clearAgeBtn?.classList.toggle('hidden', !prof.age);
+      clearAgeIconBtn?.classList.toggle('hidden', !prof.age);
 
       const attrParts = [];
-      if (prof.age) attrParts.push(`Age ${prof.age}`);
-      if (prof.birthMonth) attrParts.push(MONTH_NAMES[prof.birthMonth]);
-      if (prof.hobbies && prof.hobbies.length) attrParts.push(prof.hobbies.join(', '));
+            if (prof.hobbies && prof.hobbies.length) attrParts.push(prof.hobbies.join(', '));
       const attrEl = document.getElementById('profileQrPreviewAttrs');
       if (attrEl) attrEl.textContent = attrParts.join(' · ');
+
+      const hobbiesSummary = document.getElementById('hobbiesSummaryBadge');
+      const toggleHobbiesBtn = document.getElementById('toggleHobbiesBtn');
+      const hobbiesBody = document.getElementById('hobbiesExpandBody');
+      if (hobbiesSummary && toggleHobbiesBtn && hobbiesBody) {
+        const isExpanded = !hobbiesBody.classList.contains('hidden');
+        if (prof.hobbies && prof.hobbies.length) {
+          hobbiesSummary.textContent = `(${prof.hobbies.length} selected: ${prof.hobbies.slice(0, 2).join(', ')}${prof.hobbies.length > 2 ? '…' : ''})`;
+          hobbiesSummary.className = 'text-[11px] font-bold text-purple-300 truncate';
+          toggleHobbiesBtn.textContent = isExpanded ? 'Hide' : 'Edit Hobbies';
+        } else {
+          hobbiesSummary.textContent = 'Add your hobbies to find others with similar hobbies.';
+          hobbiesSummary.className = 'text-[11px] text-slate-400';
+          toggleHobbiesBtn.textContent = isExpanded ? 'Hide' : '+ Add Hobbies';
+        }
+      }
 
       document.getElementById('myCardBadgeNum').textContent = `#${badge}`;
       document.getElementById('myCardBadgeNum').className = `font-mono text-base font-black ${badgeColorClass}`;
       document.getElementById('myCardGenderFlag').textContent = gender;
       document.getElementById('myCardGenderFlag').className = genderPillClass;
       document.getElementById('myCardName').textContent = name;
+      const myCardAgePill = document.getElementById('myCardAgePill');
+      if (myCardAgePill) {
+        if (prof.age) {
+          myCardAgePill.textContent = `Age ${prof.age}`;
+          myCardAgePill.classList.remove('hidden');
+        } else {
+          myCardAgePill.textContent = '';
+          myCardAgePill.classList.add('hidden');
+        }
+      }
       document.getElementById('myCardBio').textContent = bio;
 
-      ['profilePhotoPreview', 'profileQrPhotoThumb', 'myCardPhotoThumb'].forEach((id) => {
+      ['profileQrPhotoThumb', 'myCardPhotoThumb', 'modalPhotoPreview'].forEach((id) => {
         const el = document.getElementById(id);
         if (!el) return;
         if (photo) {
           el.innerHTML = `<img src="${photo}" alt="Avatar" class="w-full h-full object-cover" />`;
+        } else if (id === 'profileQrPhotoThumb') {
+          el.innerHTML = '<span>+</span><span>Photo</span>';
         } else {
-          el.textContent = name !== 'Your Name' ? name.charAt(0).toUpperCase() : '?';
+          el.textContent = rawName ? rawName.charAt(0).toUpperCase() : '?';
         }
       });
 
@@ -1368,7 +2051,8 @@
     function switchTab(tabName) {
       const prof = getProfile();
       const hasName = Boolean((prof.name || '').trim());
-      if (tabName !== 'Profile' && !hasName) {
+      const hasGender = prof.gender === 'M' || prof.gender === 'F';
+      if (tabName !== 'Profile' && (!hasName || !hasGender)) {
         document.getElementById('profileGateHint')?.classList.remove('hidden');
         tabName = 'Profile';
       } else {
@@ -1465,20 +2149,33 @@
       }
 
       const prevContact = getContacts().find((c) => c.badge === badge);
-      const alreadyMet = Boolean(prevContact && prevContact.sessionId === state.sessionId);
-      const wasMutualBefore = hasMutualMeetSignal(badge);
-      const saved = upsertContact(person);
+      const isSecondPersonMeetingBack = Boolean(
+        state.incomingQueue.some((q) => q.badge === badge) ||
+        (prevContact && (prevContact.metBack || prevContact.theyConfirmedInPerson))
+      );
+      const alreadyPointAwarded = Boolean(prevContact && prevContact.metPointAwarded);
+      const saved = upsertContact(person, {
+        markMetBack: isSecondPersonMeetingBack ? true : Boolean(prevContact && prevContact.metBack),
+      });
       activeSpotlightBadge = saved.badge;
+
+      if (opts.reopenOnly) {
+        showKeypadFeedback(`Viewing #${saved.badge} ${saved.name} — sent a reminder to their queue`);
+        openPersonDetailModal(saved.badge);
+        pushInteractionToFirebase(badge, { liked: Boolean(saved.likedByMe), confirmedInPerson: Boolean(saved.confirmedInPersonAt) });
+        return;
+      }
 
       let awardedPoints = 0;
       const now = Date.now();
-      if (!alreadyMet && now - lastMeetAwardAt >= 15000) {
+      if (isSecondPersonMeetingBack && !alreadyPointAwarded && now - lastMeetAwardAt >= 15000) {
         lastMeetAwardAt = now;
         awardedPoints += 1;
+        upsertContact(saved, { metPointAwarded: true });
       }
 
       let bonusPoints = 0;
-      if (wasMutualBefore) {
+      if (isSecondPersonMeetingBack) {
         bonusPoints = applyMutualInterestBonus(badge, saved);
       }
 
@@ -1486,9 +2183,8 @@
         const completions = getQuestCompletions();
         const key = `${state.sessionId}:${opts.questId}:${badge}`;
         const existing = completions[key];
-        const mutual = wasMutualBefore;
 
-        if (mutual) {
+        if (isSecondPersonMeetingBack) {
           const alreadyAwarded = Boolean(existing && existing.awarded);
           completions[key] = { status: 'confirmed', awarded: true };
           saveQuestCompletions(completions);
@@ -1496,79 +2192,311 @@
         } else if (!existing) {
           completions[key] = { status: 'pending', awarded: false };
           saveQuestCompletions(completions);
-          showKeypadFeedback(`Logged #${saved.badge} ${saved.name} — have them enter/scan your # to confirm`);
         }
       }
 
       const totalPoints = awardedPoints + bonusPoints;
-      if (totalPoints > 0) {
-        saveAppState({ myScore: getAppState().myScore + totalPoints });
-        const sharedCount = getSharedHobbiesCount(saved);
-        const bonusNote = bonusPoints > 0 ? ` · +${bonusPoints} interest bonus (${sharedCount} shared)` : '';
-        showKeypadFeedback(`Met #${saved.badge} ${saved.name}! (+${totalPoints} pt${totalPoints > 1 ? 's' : ''}${bonusNote})`);
-      } else if (!opts.questId) {
-        showKeypadFeedback(`Connected with #${saved.badge} ${saved.name}!`);
+      if (isSecondPersonMeetingBack) {
+        if (totalPoints > 0) {
+          saveAppState({ myScore: getAppState().myScore + totalPoints });
+          const sharedCount = getSharedHobbiesCount(saved);
+          const bonusNote = bonusPoints > 0 ? ` · +${bonusPoints} interest bonus (${sharedCount} shared)` : '';
+          showKeypadFeedback(`Met back #${saved.badge} ${saved.name}! (+${totalPoints} pt${totalPoints > 1 ? 's' : ''}${bonusNote})`);
+        } else {
+          showKeypadFeedback(`Met back #${saved.badge} ${saved.name}!`);
+        }
+      } else {
+        showKeypadFeedback(`Requested to meet #${saved.badge} ${saved.name} — waiting for Meet Back (or Confirm Met in Person)`);
       }
 
-      const nextQueue = getAppState().incomingQueue.filter((q) => q.badge !== badge);
-      saveAppState({ incomingQueue: nextQueue });
-      updateNavCounts();
-      renderIncomingQueue();
-      confirmQuestIfMutual(badge);
+      dismissIncomingRequest(badge, { silent: true });
+      if (isSecondPersonMeetingBack) confirmQuestIfMutual(badge);
       renderAttributeQuests();
       if (currentTab === 'Leaderboard') renderLeaderboard();
 
-      pushInteractionToFirebase(badge, { liked: Boolean(saved.likedByMe) });
-      renderSpotlight();
+      pushInteractionToFirebase(badge, {
+        liked: Boolean(saved.likedByMe),
+        confirmedInPerson: Boolean(saved.confirmedInPersonAt),
+      });
+      openPersonDetailModal(saved.badge);
+    }
+
+    function updateNextContactHighlight(shouldHighlight) {
+      const btn = document.getElementById('resetSpotlightBtn');
+      if (!btn) return;
+      if (shouldHighlight) {
+        btn.className = 'pulse-new-btn px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 border-2 border-emerald-300 text-slate-950 text-xs font-black shadow-lg shadow-emerald-500/30 transition';
+      } else {
+        btn.className = 'px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-black transition';
+      }
+    }
+
+    let activeDetailModalBadge = null;
+
+    function openPersonDetailModal(badgeOrPerson) {
+      const modal = document.getElementById('personDetailModal');
+      if (!modal) return;
+      const myBadge = ensureDeviceBadge();
+      const badge = typeof badgeOrPerson === 'string' ? badgeOrPerson : badgeOrPerson?.badge;
+      activeDetailModalBadge = badge || null;
+      const isSelf = badge === myBadge;
+      let person = null;
+      if (isSelf) {
+        const myProf = getProfile();
+        person = {
+          badge: myBadge,
+          name: (myProf.name || 'Your Name').trim(),
+          gender: myProf.gender || 'M',
+          bio: (myProf.bio || '').trim(),
+          hobbies: normalizeHobbies(myProf.hobbies),
+          contact: (myProf.contact || '').trim(),
+          age: myProf.age || '',
+          birthMonth: myProf.birthMonth || '',
+          photo: localStorage.getItem(CACHED_PHOTO_KEY) || '',
+        };
+      } else {
+        person =
+          getContacts().find((c) => c.badge === badge) ||
+          getCombinedRoster().find((p) => p.badge === badge) ||
+          (typeof badgeOrPerson === 'object' ? badgeOrPerson : null);
+      }
+      if (!person) return;
+
+      const isF = person.gender === 'F';
+      const isMatch = Boolean(person.likedByMe && person.likedMe);
+
+      const badgeEl = document.getElementById('detailModalBadge');
+      const genderEl = document.getElementById('detailModalGender');
+      const matchEl = document.getElementById('detailModalMatchBadge');
+      const photoEl = document.getElementById('detailModalPhoto');
+      const nameEl = document.getElementById('detailModalName');
+      const bioEl = document.getElementById('detailModalBio');
+      const infoBox = document.getElementById('detailModalInfoBox');
+      const likeBtn = document.getElementById('detailModalLikeBtn');
+
+      if (badgeEl) {
+        badgeEl.textContent = `#${person.badge}`;
+        badgeEl.className = `font-mono text-2xl font-black ${isF ? 'text-rose-400' : 'text-sky-400'}`;
+      }
+      if (genderEl) {
+        genderEl.textContent = isF ? 'Female' : 'Male';
+        genderEl.className = isF
+          ? 'px-2.5 py-0.5 rounded-lg text-sm font-black bg-rose-500/20 text-rose-300 border border-rose-500/40'
+          : 'px-2.5 py-0.5 rounded-lg text-sm font-black bg-sky-500/20 text-sky-300 border border-sky-500/40';
+      }
+      if (matchEl) matchEl.classList.toggle('hidden', !isMatch);
+      if (photoEl) {
+        if (person.photo) {
+          photoEl.innerHTML = `<img src="${escapeHtml(person.photo)}" alt="${escapeHtml(person.name)}" class="w-full h-full object-cover" />`;
+        } else {
+          photoEl.textContent = (person.name || '?').trim().charAt(0).toUpperCase() || '?';
+        }
+      }
+      if (nameEl) nameEl.textContent = person.name || `Badge #${person.badge}`;
+      if (bioEl) bioEl.textContent = person.bio || 'No tagline added yet';
+
+      const hobbies = normalizeHobbies(person.hobbies);
+      const myHobbies = new Set(normalizeHobbies(getProfile().hobbies));
+      const sharedHobbies = hobbies.filter((h) => myHobbies.has(h));
+      const rows = [];
+
+      if (hobbies.length) {
+        rows.push(`
+          <div>
+            <div class="text-xs font-black uppercase tracking-wider text-indigo-300">Hobbies</div>
+            <div class="text-base font-bold text-white mt-0.5">${escapeHtml(hobbies.join(', '))}</div>
+            ${sharedHobbies.length ? `<div class="text-sm font-extrabold text-purple-300 mt-0.5">Shared with you: ${escapeHtml(sharedHobbies.join(', '))}</div>` : ''}
+          </div>`);
+      }
+
+      if (isSelf) {
+        rows.push(`
+          <div class="p-3 rounded-xl bg-indigo-500/15 border border-indigo-400/40">
+            <div class="text-xs font-black uppercase tracking-wider text-indigo-300">Your Badge Preview</div>
+            <div class="text-sm font-bold text-slate-200 mt-0.5">This is how others see your profile when they tap your badge.</div>
+          </div>`);
+        if (person.contact) {
+          rows.push(`
+            <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40">
+              <div class="text-xs font-black uppercase tracking-wider text-emerald-300">Your Contact Info (Shared when Mutually Saved)</div>
+              <div class="text-lg font-black text-emerald-100 mt-0.5 select-all">${escapeHtml(person.contact)}</div>
+            </div>`);
+        }
+      } else if (isMatch && person.contact) {
+        rows.push(`
+          <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40">
+            <div class="text-xs font-black uppercase tracking-wider text-emerald-300">Contact Info (Unlocked)</div>
+            <div class="text-lg font-black text-emerald-100 mt-0.5 select-all">${escapeHtml(person.contact)}</div>
+          </div>`);
+      } else {
+        const contactRec = getContacts().find((c) => c.badge === person.badge);
+        const inIncomingQueue = getAppState().incomingQueue.some((q) => q.badge === person.badge);
+        const meetState = getContactMeetState(contactRec);
+        const reqTs = (contactRec && (contactRec.requestedAt || contactRec.metAt)) || person.ts || 0;
+        const reqDay = formatDayLabel((contactRec && contactRec.sessionId) || getAppState().sessionId, reqTs);
+        const reqTime = reqTs ? new Date(reqTs).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+        const reqWhenLabel = reqDay === 'Today' ? `Today at ${reqTime}` : `${reqDay} at ${reqTime}`;
+
+        if (meetState.isConfirmedMet) {
+          const statusTitle = meetState.isMutualHandshake
+            ? 'Status: Met in Person (Mutual) ✓'
+            : 'Status: Confirmed Met in Person ✓';
+          rows.push(`
+            <div class="p-3 rounded-xl bg-emerald-500/15 border border-emerald-400/40">
+              <div class="text-xs font-black uppercase tracking-wider text-emerald-300">${statusTitle}</div>
+              <div class="text-xs font-bold text-slate-200 mt-0.5">${
+                person.likedByMe
+                  ? 'Saved · Contact unlocks automatically if they Save you too.'
+                  : 'Tap Save if you would like to exchange contact info.'
+              }</div>
+            </div>`);
+        } else if (inIncomingQueue || (contactRec && contactRec.theyConfirmedInPerson && !contactRec.metBack && !contactRec.confirmedInPersonAt)) {
+          const theySaidMet = Boolean(contactRec && contactRec.theyConfirmedInPerson);
+          rows.push(`
+            <div class="p-3 rounded-xl bg-amber-500/15 border-2 border-amber-400/60">
+              <div class="text-xs font-black uppercase tracking-wider text-amber-300">${
+                theySaidMet ? 'Status: They Marked "Met in Person" · Unconfirmed' : 'Status: Requested to Meet You'
+              }</div>
+              <div class="text-xs font-bold text-amber-100 mt-0.5">${
+                theySaidMet
+                  ? 'Tap <span class="underline">Meet Back</span> or <span class="underline">Confirm Met in Person</span> if you actually met, or leave unconfirmed.'
+                  : 'Tap <span class="underline">Meet Back</span> once you meet in person, or <span class="underline">Confirm Met in Person</span> if their phone is away.'
+              }</div>
+            </div>`);
+        } else if (contactRec) {
+          rows.push(`
+            <div class="p-3 rounded-xl bg-indigo-500/15 border-2 border-indigo-400/60">
+              <div class="text-xs font-black uppercase tracking-wider text-indigo-300">Status: Requested to meet ${escapeHtml(reqWhenLabel)}</div>
+              <div class="text-xs font-bold text-slate-200 mt-0.5">Waiting for them to tap <span class="underline">Meet Back</span> — or tap <span class="underline">Confirm Met in Person</span> if they don't have a phone out.</div>
+            </div>`);
+        } else {
+          rows.push(`
+            <div class="p-3 rounded-xl bg-amber-500/15 border-2 border-amber-400/60">
+              <div class="text-xs font-black uppercase tracking-wider text-amber-300">Status: Not Met in Person Yet</div>
+              <div class="text-xs font-bold text-amber-100 mt-0.5">Previewing profile only — tap <span class="underline">Request to Meet</span> below to connect!</div>
+            </div>`);
+        }
+      }
+
+      if (person.age) {
+        rows.push(`<div class="text-sm text-slate-300"><span class="font-bold text-slate-400">Age:</span> ${escapeHtml(person.age)}</div>`);
+      }
+
+      if (!isSelf) {
+        const contactRec = getContacts().find((c) => c.badge === person.badge);
+        if (contactRec) {
+          const meetState = getContactMeetState(contactRec);
+          const tsToShow = meetState.isConfirmedMet
+            ? (contactRec.confirmedInPersonAt || contactRec.metAt || contactRec.requestedAt)
+            : (contactRec.requestedAt || contactRec.metAt);
+          if (tsToShow) {
+            const dLabel = formatDayLabel(contactRec.sessionId, tsToShow);
+            const tLabel = new Date(tsToShow).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+            const verb = meetState.isConfirmedMet ? 'Met' : 'Requested to meet';
+            const whenStr = dLabel === 'Today' ? `${verb} Today at ${tLabel}` : `${verb} on ${dLabel} at ${tLabel}`;
+            rows.push(`<div class="text-sm text-slate-400">${escapeHtml(whenStr)}</div>`);
+          }
+        }
+      }
+
+      if (infoBox) infoBox.innerHTML = rows.join('');
+
+      const meetBtn = document.getElementById('detailModalMeetBtn');
+      const confirmBtn = document.getElementById('detailModalConfirmBtn');
+      const contactRec = !isSelf ? getContacts().find((c) => c.badge === person.badge) : null;
+      const inIncomingQueue = !isSelf && getAppState().incomingQueue.some((q) => q.badge === person.badge);
+      const meetState = getContactMeetState(contactRec);
+
+      if (meetBtn) {
+        if (isSelf || meetState.isConfirmedMet) {
+          meetBtn.classList.add('hidden');
+          meetBtn.onclick = null;
+        } else if (inIncomingQueue || (contactRec && contactRec.theyConfirmedInPerson && !contactRec.metBack)) {
+          meetBtn.classList.remove('hidden');
+          meetBtn.textContent = 'Meet Back (+1)';
+          meetBtn.className = 'flex-1 py-3 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black shadow-lg shadow-emerald-500/25 transition';
+          meetBtn.onclick = () => {
+            handleMeetByBadge(person.badge, person);
+          };
+        } else if (!contactRec) {
+          meetBtn.classList.remove('hidden');
+          meetBtn.textContent = 'Request to Meet';
+          meetBtn.className = 'flex-1 py-3 px-3 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-black shadow-lg shadow-indigo-500/25 transition';
+          meetBtn.onclick = () => {
+            handleMeetByBadge(person.badge, person);
+          };
+        } else {
+          meetBtn.classList.add('hidden');
+          meetBtn.onclick = null;
+        }
+      }
+
+      const detailPassBtn = document.getElementById('detailModalPassBtn');
+      if (detailPassBtn) {
+        if (!isSelf && inIncomingQueue) {
+          detailPassBtn.classList.remove('hidden');
+          detailPassBtn.onclick = () => {
+            dismissIncomingRequest(person.badge);
+            activeDetailModalBadge = null;
+            modal.classList.add('hidden');
+          };
+        } else {
+          detailPassBtn.classList.add('hidden');
+          detailPassBtn.onclick = null;
+        }
+      }
+
+      if (confirmBtn) {
+        const showConfirm = !isSelf && !meetState.isConfirmedMet && (Boolean(contactRec) || inIncomingQueue);
+        if (showConfirm) {
+          confirmBtn.classList.remove('hidden');
+          confirmBtn.textContent = 'Confirm Met in Person';
+          confirmBtn.className = inIncomingQueue
+            ? 'flex-1 py-3 px-3 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-emerald-400/50 text-emerald-300 text-sm font-black transition'
+            : 'flex-1 py-3 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black shadow-lg shadow-emerald-500/25 transition';
+          confirmBtn.onclick = () => {
+            confirmMetInPerson(person.badge, person);
+          };
+        } else {
+          confirmBtn.classList.add('hidden');
+          confirmBtn.onclick = null;
+        }
+      }
+
+      if (likeBtn) {
+        if (isSelf) {
+          likeBtn.classList.remove('hidden');
+          likeBtn.textContent = 'Edit Profile';
+          likeBtn.className = 'flex-1 py-3 px-3 rounded-2xl border text-sm font-black transition bg-slate-800 hover:bg-slate-700 text-indigo-200 border-indigo-400/50';
+          likeBtn.onclick = () => {
+            activeDetailModalBadge = null;
+            modal.classList.add('hidden');
+            switchTab('Profile');
+          };
+        } else if (!contactRec && !inIncomingQueue) {
+          likeBtn.classList.add('hidden');
+          likeBtn.onclick = null;
+        } else {
+          likeBtn.classList.remove('hidden');
+          likeBtn.textContent = person.likedByMe ? 'Saved ✓' : 'Save';
+          likeBtn.className = person.likedByMe
+            ? 'flex-1 py-3 px-3 rounded-2xl border text-sm font-black transition bg-rose-600 text-white border-rose-400'
+            : 'flex-1 py-3 px-3 rounded-2xl border text-sm font-black transition bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700';
+          likeBtn.onclick = () => {
+            if (!getContacts().some((c) => c.badge === person.badge)) {
+              upsertContact({ ...person, sessionId: getAppState().sessionId });
+            }
+            toggleLikeForBadge(person.badge);
+            openPersonDetailModal(person.badge);
+          };
+        }
+      }
+
+      modal.classList.remove('hidden');
     }
 
     function renderSpotlight() {
-      const box = document.getElementById('activePersonSpotlight');
-      if (!box) return;
-      if (!activeSpotlightBadge) {
-        box.classList.add('hidden');
-        return;
-      }
-      const person = getContacts().find((c) => c.badge === activeSpotlightBadge);
-      if (!person) {
-        box.classList.add('hidden');
-        return;
-      }
-      const isF = person.gender === 'F';
-      const isMatch = Boolean(person.likedByMe && person.likedMe);
-      const likeBtnClass = person.likedByMe
-        ? 'bg-rose-600 text-white border-rose-400'
-        : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-700';
-
-      box.classList.remove('hidden');
-      box.innerHTML = `
-        <div class="flex items-start justify-between gap-2">
-          <div>
-            <div class="flex items-center gap-2 flex-wrap">
-              <span class="px-2 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-[11px] font-black uppercase">Active Contact</span>
-              <span class="font-mono text-base font-black ${isF ? 'text-rose-400' : 'text-sky-400'}">#${escapeHtml(person.badge)}</span>
-              <span class="text-lg font-black text-white">${escapeHtml(person.name)}</span>
-              ${isMatch ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-xs font-black">Mutual Match!</span>' : ''}
-            </div>
-            <p class="text-sm text-slate-300 mt-1">${escapeHtml(person.bio || 'No tagline added yet')}</p>
-            ${normalizeHobbies(person.hobbies).length ? `<p class="text-xs text-indigo-300 mt-1">Hobbies: ${escapeHtml(normalizeHobbies(person.hobbies).join(', '))}</p>` : ''}
-            ${
-              isMatch && person.contact
-                ? `<div class="mt-2 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-400/40 text-xs font-black text-emerald-200">Contact: ${escapeHtml(person.contact)}</div>`
-                : person.likedByMe
-                ? `<div class="mt-2 text-xs text-slate-400">Liked! Contact info unlocks automatically if they Like you back.</div>`
-                : ''
-            }
-          </div>
-          <button type="button" id="spotlightLikeBtn" class="px-3.5 py-2 rounded-xl border text-sm font-black shrink-0 transition ${likeBtnClass}">
-            ${person.likedByMe ? 'Liked ♥' : 'Like ♡'}
-          </button>
-        </div>
-      `;
-
-      document.getElementById('spotlightLikeBtn')?.addEventListener('click', () => {
-        toggleLikeForBadge(person.badge);
-      });
+      updateNextContactHighlight(false);
     }
 
     function toggleLikeForBadge(badge) {
@@ -1584,12 +2512,73 @@
       if (currentTab === 'People') renderPeopleList();
     }
 
-    function showIncomingBanner(text) {
+    function shouldSuppressIncomingRequest(badge, reqTs = 0) {
+      if (!badge) return true;
+      const state = getAppState();
+      const dismissedAt = Number((state.dismissedIncoming || {})[badge] || 0);
+      if (dismissedAt && (!reqTs || reqTs <= dismissedAt)) return true;
+      const contact = getContacts().find((c) => c.badge === badge);
+      if (contact) {
+        const meetState = getContactMeetState(contact);
+        if (meetState.isConfirmedMet) return true;
+        const alreadyInteractedAt = Math.max(
+          Number(contact.confirmedInPersonAt || 0),
+          Number(contact.requestedAt || 0),
+          Number(contact.metAt || 0)
+        );
+        if (alreadyInteractedAt && (!reqTs || reqTs <= alreadyInteractedAt)) return true;
+      }
+      return false;
+    }
+
+    function dismissIncomingRequest(badge, opts = {}) {
+      if (!badge) return;
+      const state = getAppState();
+      const nextDismissed = { ...(state.dismissedIncoming || {}), [badge]: Date.now() };
+      const nextQueue = state.incomingQueue.filter((q) => q.badge !== badge);
+      saveAppState({ incomingQueue: nextQueue, dismissedIncoming: nextDismissed });
+      const banner = document.getElementById('incomingNotifyBanner');
+      if (banner && banner.dataset.activeBadge === badge) {
+        banner.classList.add('hidden');
+        banner.dataset.activeBadge = '';
+      }
+      const toast = document.getElementById('incomingToast');
+      if (toast && toast.dataset.activeBadge === badge) {
+        toast.classList.add('hidden');
+        toast.dataset.activeBadge = '';
+      }
+      updateNavCounts();
+      renderIncomingQueue();
+      if (!opts.silent) {
+        showKeypadFeedback(`Dismissed request from #${badge}`);
+      }
+    }
+
+    let incomingToastTimer = null;
+    function showIncomingToast(text, badge = '') {
+      if (badge && shouldSuppressIncomingRequest(badge)) return;
+      const wrap = document.getElementById('incomingToast');
+      const label = document.getElementById('incomingToastText');
+      if (!wrap || !label) return;
+      wrap.dataset.activeBadge = badge || '';
+      label.textContent = text;
+      wrap.classList.remove('hidden');
+      clearTimeout(incomingToastTimer);
+      incomingToastTimer = setTimeout(() => {
+        wrap.classList.add('hidden');
+        wrap.dataset.activeBadge = '';
+      }, 3600);
+    }
+
+    function showIncomingBanner(text, badge = '') {
+      if (badge && shouldSuppressIncomingRequest(badge)) return;
       const banner = document.getElementById('incomingNotifyBanner');
       const label = document.getElementById('incomingNotifyText');
       if (!banner || !label) return;
+      banner.dataset.activeBadge = badge || '';
       label.textContent = text;
       banner.classList.remove('hidden');
+      showIncomingToast(text, badge);
     }
 
     function renderIncomingQueue() {
@@ -1598,48 +2587,142 @@
       const countEl = document.getElementById('incomingQueueCount');
       if (!panel || !listEl || !countEl) return;
 
-      const queue = getAppState().incomingQueue;
+      const rawQueue = getAppState().incomingQueue;
+      const queue = rawQueue.filter((q) => !shouldSuppressIncomingRequest(q.badge, q.ts));
+      if (queue.length !== rawQueue.length) {
+        saveAppState({ incomingQueue: queue });
+        updateNavCounts();
+      }
       countEl.textContent = String(queue.length);
       if (!queue.length) {
         panel.classList.add('hidden');
         return;
       }
+      const state = getAppState();
+      const contacts = getContacts();
       panel.classList.remove('hidden');
       listEl.innerHTML = queue
-        .map(
-          (q) => `
-          <div class="flex items-center justify-between gap-2 bg-slate-950 border border-slate-800 rounded-xl px-2.5 py-1.5">
-            <div class="min-w-0 truncate text-xs font-extrabold text-white">
-              <span class="font-mono text-amber-300">#${escapeHtml(q.badge)}</span> ${escapeHtml(q.name)}
+        .map((q) => {
+          const contactMatch = contacts.find((c) => c.badge === q.badge);
+          const rosterMatch = getCombinedRoster().find((r) => r.badge === q.badge);
+          const qPhoto = q.photo || (contactMatch && contactMatch.photo) || (rosterMatch && rosterMatch.photo) || '';
+          const qAvatarHtml = qPhoto
+            ? `<div class="w-8 h-8 rounded-lg overflow-hidden border border-slate-700 bg-slate-800 shrink-0"><img src="${escapeHtml(qPhoto)}" alt="${escapeHtml(q.name)}" class="w-full h-full object-cover" /></div>`
+            : '';
+          const theyConfirmed = Boolean(contactMatch && contactMatch.theyConfirmedInPerson);
+          return `
+          <div data-queue-open-badge="${escapeHtml(q.badge)}" class="queue-person-row cursor-pointer flex items-center justify-between gap-2 bg-slate-950 hover:border-amber-400/50 border border-slate-800 rounded-xl px-2.5 py-1.5">
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+              ${qAvatarHtml}
+              <div class="min-w-0 flex-1">
+                <div class="truncate text-xs font-extrabold text-white">
+                  <span class="font-mono text-amber-300">#${escapeHtml(q.badge)}</span> ${escapeHtml(q.name)}
+                </div>
+                <div class="text-[10px] font-bold ${theyConfirmed ? 'text-emerald-300' : 'text-amber-200/80'} truncate">
+                  ${theyConfirmed ? 'Marked "Met in Person" · Confirm or Meet Back?' : 'Requested to meet you'}
+                </div>
+              </div>
             </div>
-            <button type="button" data-meetback-badge="${escapeHtml(q.badge)}" class="meetback-btn pulse-new-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black shrink-0">
-              Meet Back (+1)
-            </button>
-          </div>`
-        )
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" data-meetback-badge="${escapeHtml(q.badge)}" class="meetback-btn pulse-new-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black">
+                Meet Back (+1)
+              </button>
+              <button type="button" data-dismiss-queue-badge="${escapeHtml(q.badge)}" title="Pass / Not now" aria-label="Dismiss request from ${escapeHtml(q.name)}" class="dismiss-queue-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-xs font-black transition">
+                Pass
+              </button>
+            </div>
+          </div>`;
+        })
         .join('');
+
+      listEl.querySelectorAll('.queue-person-row').forEach((row) => {
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          const b = row.dataset.queueOpenBadge;
+          const qObj = queue.find((item) => item.badge === b);
+          openPersonDetailModal(qObj || b);
+        });
+      });
+
+      listEl.querySelectorAll('.dismiss-queue-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          dismissIncomingRequest(btn.dataset.dismissQueueBadge);
+        });
+      });
 
       listEl.querySelectorAll('.meetback-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
           const target = queue.find((item) => item.badge === btn.dataset.meetbackBadge);
+          const isAgain = btn.dataset.meetbackAgain === '1';
+          if (isAgain) {
+            const person = target || contacts.find((c) => c.badge === btn.dataset.meetbackBadge);
+            if (person) {
+              const saved = upsertContact(person);
+              showKeypadFeedback(`Viewing #${saved.badge} ${saved.name}`);
+              openPersonDetailModal(saved.badge);
+            }
+            const nextQueue = getAppState().incomingQueue.filter((q) => q.badge !== btn.dataset.meetbackBadge);
+            saveAppState({ incomingQueue: nextQueue });
+            updateNavCounts();
+            renderIncomingQueue();
+            return;
+          }
           handleMeetByBadge(btn.dataset.meetbackBadge, target || null);
         });
       });
     }
 
     // ==================== PEOPLE / CONTACTS TAB ====================
+    function populateDayScopeOptions() {
+      const sel = document.getElementById('scopeSelect');
+      if (!sel) return;
+      const state = getAppState();
+      const allContacts = getContacts();
+      const daySet = new Set([getTodayDayKey(), state.sessionId]);
+      allContacts.forEach((c) => {
+        if (c.sessionId && /^\d{4}-\d{2}-\d{2}$/.test(c.sessionId)) {
+          daySet.add(c.sessionId);
+        }
+      });
+      const sortedDays = Array.from(daySet).filter(Boolean).sort().reverse();
+      const prevVal = sel.value;
+
+      const optionsHtml = [
+        ...sortedDays.map((dayKey) => `<option value="${escapeHtml(dayKey)}">${escapeHtml(formatDayLabel(dayKey))}</option>`),
+        `<option value="all">All Days</option>`,
+      ].join('');
+
+      sel.innerHTML = optionsHtml;
+      const hasPrevInScope = prevVal === 'all' || allContacts.some((c) => (c.sessionId || state.sessionId) === prevVal);
+      if (prevVal === 'all' || (sortedDays.includes(prevVal) && hasPrevInScope)) {
+        sel.value = prevVal;
+      } else if (sortedDays.includes(state.sessionId) && allContacts.some((c) => (c.sessionId || state.sessionId) === state.sessionId)) {
+        sel.value = state.sessionId;
+      } else if (allContacts.length > 0) {
+        sel.value = 'all';
+      } else {
+        sel.value = sortedDays[0];
+      }
+    }
+
     function renderPeopleList() {
       const listEl = document.getElementById('peopleList');
       if (!listEl) return;
+      populateDayScopeOptions();
       const state = getAppState();
-      const scope = document.getElementById('scopeSelect')?.value || 'current';
+      const scope = document.getElementById('scopeSelect')?.value || 'all';
       const query = (document.getElementById('peopleSearchInput')?.value || '').trim().toLowerCase();
 
-      let contacts = getContacts();
-      if (scope === 'current') {
-        contacts = contacts.filter((c) => c.sessionId === state.sessionId);
+      const allContacts = getContacts();
+      let contacts = allContacts;
+      if (scope !== 'all') {
+        const scoped = contacts.filter((c) => (c.sessionId || state.sessionId) === scope);
+        contacts = scoped.length ? scoped : contacts;
       }
-      if (peopleFilter === 'liked') {
+      if (peopleFilter === 'unconfirmed') {
+        contacts = contacts.filter((c) => getContactMeetState(c).isUnconfirmed);
+      } else if (peopleFilter === 'liked') {
         contacts = contacts.filter((c) => c.likedByMe);
       } else if (peopleFilter === 'match') {
         contacts = contacts.filter((c) => c.likedByMe && c.likedMe);
@@ -1667,15 +2750,30 @@
             ? 'bg-rose-600 text-white border-rose-400'
             : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border-slate-700';
           const hobbies = normalizeHobbies(c.hobbies);
+          const meetState = getContactMeetState(c);
+          const reqTs = c.requestedAt || c.metAt;
+          const reqDay = formatDayLabel(c.sessionId, reqTs);
+          const reqTime = reqTs ? new Date(reqTs).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+          const reqStr = reqDay === 'Today' ? `Requested to meet Today at ${reqTime}` : `Requested to meet on ${reqDay} at ${reqTime}`;
           return `
-            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-3 flex items-start justify-between gap-2.5">
+            <div data-contact-badge="${escapeHtml(c.badge)}" class="contact-person-card cursor-pointer bg-slate-900 hover:border-indigo-400/60 border ${meetState.isUnconfirmed ? 'border-amber-500/40' : 'border-slate-800'} rounded-2xl p-3 flex items-start justify-between gap-2.5 transition">
               <div class="min-w-0 flex-1">
                 <div class="flex items-center gap-1.5 flex-wrap">
                   <span class="font-mono text-sm font-black ${isF ? 'text-rose-400' : 'text-sky-400'}">#${escapeHtml(c.badge)}</span>
-                  <span class="text-base font-black text-white">${escapeHtml(c.name)}</span>
-                  ${isMatch ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black">Match!</span>' : ''}
+                  <span class="text-base font-black text-white underline decoration-dotted underline-offset-4">${escapeHtml(c.name)}</span>
+                  ${
+                    meetState.isUnconfirmed
+                      ? '<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-black">Unconfirmed Met in Person</span>'
+                      : ''
+                  }
+                  ${isMatch ? '<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black">Mutually Saved</span>' : ''}
                 </div>
                 <p class="text-xs text-slate-300 mt-0.5">${escapeHtml(c.bio || 'No tagline')}</p>
+                ${
+                  meetState.isUnconfirmed && reqTime
+                    ? `<p class="text-[11px] font-bold text-amber-200 mt-0.5">${escapeHtml(reqStr)}</p>`
+                    : ''
+                }
                 ${hobbies.length ? `<p class="text-[11px] text-indigo-300 mt-0.5">Hobbies: ${escapeHtml(hobbies.join(', '))}</p>` : ''}
                 ${
                   isMatch && c.contact
@@ -1683,15 +2781,39 @@
                     : ''
                 }
               </div>
-              <button type="button" data-like-badge="${escapeHtml(c.badge)}" class="person-like-btn px-3 py-1.5 rounded-xl border text-xs font-black shrink-0 transition ${likeClass}">
-                ${c.likedByMe ? 'Liked ♥' : 'Like ♡'}
-              </button>
+              <div class="flex flex-col items-end gap-1.5 shrink-0">
+                ${
+                  meetState.isUnconfirmed
+                    ? `<button type="button" data-confirm-contact-badge="${escapeHtml(c.badge)}" class="person-confirm-btn px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black transition">Confirm Met</button>`
+                    : ''
+                }
+                <button type="button" data-like-badge="${escapeHtml(c.badge)}" class="person-like-btn px-3 py-1.5 rounded-xl border text-xs font-black transition ${likeClass}">
+                  ${c.likedByMe ? 'Saved ✓' : 'Save'}
+                </button>
+              </div>
             </div>`;
         })
         .join('');
 
+      listEl.querySelectorAll('.contact-person-card').forEach((card) => {
+        card.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          openPersonDetailModal(card.dataset.contactBadge);
+        });
+      });
+
+      listEl.querySelectorAll('.person-confirm-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          confirmMetInPerson(btn.dataset.confirmContactBadge);
+        });
+      });
+
       listEl.querySelectorAll('.person-like-btn').forEach((btn) => {
-        btn.addEventListener('click', () => toggleLikeForBadge(btn.dataset.likeBadge));
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          toggleLikeForBadge(btn.dataset.likeBadge);
+        });
       });
     }
 
@@ -1782,8 +2904,7 @@
                   name: url.searchParams.get('n') || `Badge #${b}`,
                   gender: url.searchParams.get('g') || 'M',
                   age: url.searchParams.get('a') || '',
-                  birthMonth: url.searchParams.get('m') || '',
-                  hobbies: normalizeHobbies(url.searchParams.get('h') || ''),
+                          hobbies: normalizeHobbies(url.searchParams.get('h') || ''),
                   bio: url.searchParams.get('t') || '',
                   contact: url.searchParams.get('c') || '',
                 });
@@ -1829,7 +2950,7 @@
               Ping Me
             </button>
             <button type="button" data-sim-like="${p.badge}" class="sim-like-btn px-2.5 py-1 rounded-lg bg-rose-500/20 border border-rose-500/40 text-[11px] font-black text-rose-300">
-              Like Me
+              Save Me
             </button>
           </div>
         </div>`
@@ -1842,15 +2963,9 @@
           const state = getAppState();
           const queue = [{ ...person, ts: Date.now() }, ...state.incomingQueue.filter((q) => q.badge !== person.badge)];
           saveAppState({ incomingQueue: queue });
-          upsertContact(person, { markMetBack: true });
-          confirmQuestIfMutual(person.badge);
-          const bonus = applyMutualInterestBonus(person.badge, person);
-          if (bonus > 0) {
-            showKeypadFeedback(`Meet-back mutual interest bonus! +${bonus} pts with #${person.badge}`);
-          }
           updateNavCounts();
           renderIncomingQueue();
-          showIncomingBanner(`#${person.badge} ${person.name} just entered your badge #!`);
+          showIncomingBanner(`#${person.badge} ${person.name} wants to meet!`, person.badge);
         });
       });
 
@@ -1859,15 +2974,43 @@
           const person = SAMPLE_CROWD.find((c) => c.badge === btn.dataset.simLike);
           if (!person) return;
           upsertContact(person, { markLikedMe: true });
+          if (activeDetailModalBadge && !document.getElementById('personDetailModal')?.classList.contains('hidden')) openPersonDetailModal(activeDetailModalBadge);
           if (currentTab === 'Meet') renderSpotlight();
           if (currentTab === 'People') renderPeopleList();
           const status = document.getElementById('testAdminStatus');
           if (status) {
-            status.textContent = `${person.name} (#${person.badge}) liked you back!`;
+            status.textContent = `${person.name} (#${person.badge}) saved you too!`;
             status.classList.remove('hidden');
           }
         });
       });
+    }
+
+    function seedSampleIncomingRequestsIfNeeded() {
+      const state = getAppState();
+      if (!state.useSimCrowd) return;
+      if (localStorage.getItem('az_conf_seeded_incoming_v1') === '1') return;
+      const myBadge = ensureDeviceBadge();
+      const myGender = getProfile().gender || 'M';
+      const candidates = SAMPLE_CROWD.filter(
+        (p) =>
+          p.badge !== myBadge &&
+          (state.allowSameGender || p.gender !== myGender) &&
+          !shouldSuppressIncomingRequest(p.badge)
+      );
+      const picks = (candidates.length >= 2 ? candidates : SAMPLE_CROWD.filter((p) => p.badge !== myBadge)).slice(0, 2);
+      if (!picks.length) return;
+      const now = Date.now();
+      const seededQueue = picks.map((p, i) => ({
+        ...p,
+        ts: now - (i + 1) * 90000,
+      }));
+      const mergedQueue = [
+        ...seededQueue,
+        ...state.incomingQueue.filter((q) => !seededQueue.some((s) => s.badge === q.badge)),
+      ];
+      saveAppState({ incomingQueue: mergedQueue, lastSeenIncomingTs: now });
+      localStorage.setItem('az_conf_seeded_incoming_v1', '1');
     }
 
     // ==================== INITIALIZATION ====================
@@ -1891,7 +3034,6 @@
           name: params.get('n'),
           gender: params.get('g') || 'M',
           age: params.get('a') || '',
-          birthMonth: params.get('m') || '',
           hobbies: normalizeHobbies(params.get('h') || ''),
           bio: params.get('t') || '',
           contact: params.get('c') || '',
@@ -1913,11 +3055,10 @@
       flushOfflineQueue();
 
       const savedProf = getProfile();
-      renderPresetHobbiesPicker();
       if (savedProf.name) document.getElementById('profileName').value = savedProf.name;
       if (savedProf.age) document.getElementById('profileAge').value = savedProf.age;
-      if (savedProf.birthMonth) document.getElementById('profileBirthMonth').value = savedProf.birthMonth;
       if (savedProf.hobbies && savedProf.hobbies.length) document.getElementById('profileHobbies').value = savedProf.hobbies.join(', ');
+      renderPresetHobbiesPicker();
       if (savedProf.bio) document.getElementById('profileBio').value = savedProf.bio;
       if (savedProf.contact) document.getElementById('profileContact').value = savedProf.contact;
       if (savedProf.gender) {
@@ -1931,39 +3072,44 @@
 
       function readProfileFormValues() {
         const name = (document.getElementById('profileName')?.value || '').trim();
-        const gender = document.querySelector('input[name="profileGender"]:checked')?.value || 'M';
+        const gender = document.querySelector('input[name="profileGender"]:checked')?.value || '';
         const age = document.getElementById('profileAge')?.value || '';
-        const birthMonth = document.getElementById('profileBirthMonth')?.value || '';
         const hobbies = normalizeHobbies(document.getElementById('profileHobbies')?.value || '');
         const bio = (document.getElementById('profileBio')?.value || '').trim();
         const contact = (document.getElementById('profileContact')?.value || '').trim();
-        return { name, gender, age, birthMonth, hobbies, bio, contact };
+        return { name, gender, age, hobbies, bio, contact };
       }
 
       document.getElementById('profileForm')?.addEventListener('submit', (e) => {
         e.preventDefault();
         const values = readProfileFormValues();
-        const fallbackName = (values.name || '').trim() || `Attendee ${ensureDeviceBadge()}`;
-        const nextValues = { ...values, name: fallbackName };
-        const nameInput = document.getElementById('profileName');
-        if (nameInput && !nameInput.value.trim()) nameInput.value = fallbackName;
+        saveProfile(values);
+        syncProfilePreviews();
 
-        saveProfile(nextValues);
+        if (!values.gender) {
+          openProfileFieldEditor('gender');
+          return;
+        }
+        if (!values.name) {
+          openProfileFieldEditor('name');
+          return;
+        }
+
         const myBadge = ensureDeviceBadge();
         queueOfflineAction({
           type: 'profile',
           badge: myBadge,
-          payload: { badge: myBadge, ...nextValues, updatedAt: Date.now() },
+          payload: { badge: myBadge, ...values, updatedAt: Date.now() },
         });
         try { flushOfflineQueue(); } catch (err) {}
-        try { syncProfilePreviews(); } catch (err) {}
         switchTab('Meet');
       });
 
       ['profileName', 'profileAge', 'profileBirthMonth', 'profileHobbies', 'profileBio', 'profileContact'].forEach((id) => {
-        const evt = id === 'profileBirthMonth' ? 'change' : 'input';
+        const evt = 'input';
         document.getElementById(id)?.addEventListener(evt, () => {
           saveProfile(readProfileFormValues());
+          if (id === 'profileHobbies') renderPresetHobbiesPicker();
           syncProfilePreviews();
         });
       });
@@ -1974,14 +3120,201 @@
         });
       });
 
+      let activeProfileEditField = null;
+      let modalSelectedGender = 'M';
+
+      function updateModalGenderButtons() {
+        document.querySelectorAll('.modal-gender-choice').forEach((btn) => {
+          const g = btn.dataset.modalGender;
+          const active = g === modalSelectedGender;
+          if (g === 'M') {
+            btn.className = active
+              ? 'modal-gender-choice py-3 px-3 rounded-xl bg-sky-500/20 border-2 border-sky-400 text-center text-sm font-black text-sky-300 transition'
+              : 'modal-gender-choice py-3 px-3 rounded-xl bg-slate-950 border border-slate-700 text-center text-sm font-black text-sky-300/70 transition';
+          } else {
+            btn.className = active
+              ? 'modal-gender-choice py-3 px-3 rounded-xl bg-rose-500/20 border-2 border-rose-400 text-center text-sm font-black text-rose-300 transition'
+              : 'modal-gender-choice py-3 px-3 rounded-xl bg-slate-950 border border-slate-700 text-center text-sm font-black text-rose-300/70 transition';
+          }
+        });
+      }
+
+      function openProfileFieldEditor(field) {
+        activeProfileEditField = field;
+        const modal = document.getElementById('profileFieldModal');
+        const titleEl = document.getElementById('profileFieldModalTitle');
+        if (!modal || !titleEl) return;
+
+        ['modalFieldNameBox', 'modalFieldGenderBox', 'modalFieldBioBox', 'modalFieldPhotoBox'].forEach((id) => {
+          document.getElementById(id)?.classList.add('hidden');
+        });
+
+        const prof = getProfile();
+        if (field === 'name') {
+          titleEl.textContent = 'Display Name';
+          document.getElementById('modalFieldNameBox')?.classList.remove('hidden');
+          const inp = document.getElementById('modalNameInput');
+          if (inp) {
+            inp.value = prof.name || '';
+            setTimeout(() => { inp.focus(); inp.select(); }, 40);
+          }
+        } else if (field === 'gender') {
+          titleEl.textContent = 'Badge Color';
+          document.getElementById('modalFieldGenderBox')?.classList.remove('hidden');
+          modalSelectedGender = prof.gender === 'M' || prof.gender === 'F' ? prof.gender : '';
+          updateModalGenderButtons();
+        } else if (field === 'bio') {
+          titleEl.textContent = 'Tagline / Interests';
+          document.getElementById('modalFieldBioBox')?.classList.remove('hidden');
+          const inp = document.getElementById('modalBioInput');
+          if (inp) {
+            inp.value = prof.bio || '';
+            setTimeout(() => { inp.focus(); inp.select(); }, 40);
+          }
+        } else if (field === 'photo') {
+          titleEl.textContent = 'Profile Photo';
+          document.getElementById('modalFieldPhotoBox')?.classList.remove('hidden');
+          const hasPhoto = Boolean(localStorage.getItem(CACHED_PHOTO_KEY));
+          document.getElementById('modalRemovePhotoBtn')?.classList.toggle('hidden', !hasPhoto);
+          syncProfilePreviews();
+        }
+
+        modal.classList.remove('hidden');
+      }
+
+      function commitProfileFieldEditor() {
+        const modal = document.getElementById('profileFieldModal');
+        if (activeProfileEditField === 'name') {
+          const val = (document.getElementById('modalNameInput')?.value || '').trim();
+          const hiddenName = document.getElementById('profileName');
+          if (hiddenName) hiddenName.value = val;
+        } else if (activeProfileEditField === 'gender') {
+          if (modalSelectedGender === 'M' || modalSelectedGender === 'F') {
+            const radio = document.querySelector(`input[name="profileGender"][value="${modalSelectedGender}"]`);
+            if (radio) radio.checked = true;
+          }
+        } else if (activeProfileEditField === 'bio') {
+          const val = (document.getElementById('modalBioInput')?.value || '').trim();
+          const hiddenBio = document.getElementById('profileBio');
+          if (hiddenBio) hiddenBio.value = val;
+        }
+
+        saveProfile(readProfileFormValues());
+        syncProfilePreviews();
+        activeProfileEditField = null;
+        modal?.classList.add('hidden');
+      }
+
+      document.querySelectorAll('[data-edit-field]').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openProfileFieldEditor(btn.dataset.editField);
+        });
+      });
+
+      document.getElementById('profileTabQrBox')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openBigQrModal();
+      });
+
+      document.querySelectorAll('.modal-gender-choice').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          modalSelectedGender = btn.dataset.modalGender || 'M';
+          updateModalGenderButtons();
+          commitProfileFieldEditor();
+        });
+      });
+
+      document.getElementById('modalNameInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitProfileFieldEditor();
+        }
+      });
+
+      document.getElementById('modalBioInput')?.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          commitProfileFieldEditor();
+        }
+      });
+
+      document.getElementById('saveProfileFieldModalBtn')?.addEventListener('click', commitProfileFieldEditor);
+      document.getElementById('closeProfileFieldModalBtn')?.addEventListener('click', () => {
+        activeProfileEditField = null;
+        document.getElementById('profileFieldModal')?.classList.add('hidden');
+      });
+
+      document.getElementById('modalPickPhotoBtn')?.addEventListener('click', () => {
+        document.getElementById('profilePhotoInput')?.click();
+      });
+
+      document.getElementById('modalRemovePhotoBtn')?.addEventListener('click', () => {
+        localStorage.removeItem(CACHED_PHOTO_KEY);
+        document.getElementById('modalRemovePhotoBtn')?.classList.add('hidden');
+        syncProfilePreviews();
+      });
+
       document.getElementById('profilePhotoInput')?.addEventListener('change', async (e) => {
         const file = e.target.files?.[0];
         if (!file) return;
         try {
           const compressed = await compressProfilePhoto(file);
           localStorage.setItem(CACHED_PHOTO_KEY, compressed);
+          document.getElementById('modalRemovePhotoBtn')?.classList.remove('hidden');
           syncProfilePreviews();
         } catch (err) {}
+      });
+
+      document.getElementById('toggleHobbiesBtn')?.addEventListener('click', () => {
+        const body = document.getElementById('hobbiesExpandBody');
+        const btn = document.getElementById('toggleHobbiesBtn');
+        if (!body || !btn) return;
+        const willExpand = body.classList.contains('hidden');
+        body.classList.toggle('hidden', !willExpand);
+        btn.setAttribute('aria-expanded', String(willExpand));
+        syncProfilePreviews();
+      });
+
+      document.getElementById('toggleAgeFilterBtn')?.addEventListener('click', () => {
+        ageFilterEnabled = !ageFilterEnabled;
+        renderUnifiedRoster();
+      });
+      function clampAgeBounds() {
+        const myAge = Number(getProfile().age || 30);
+        if (ageMinFilter === null) ageMinFilter = Math.max(14, myAge - 5);
+        if (ageMaxFilter === null) ageMaxFilter = Math.min(110, myAge + 5);
+        ageMinFilter = Math.max(14, Math.min(110, ageMinFilter));
+        ageMaxFilter = Math.max(14, Math.min(110, ageMaxFilter));
+        if (ageMinFilter > ageMaxFilter) ageMaxFilter = ageMinFilter;
+      }
+      document.getElementById('minAgeMinusBtn')?.addEventListener('click', () => {
+        clampAgeBounds();
+        ageMinFilter = Math.max(14, ageMinFilter - 1);
+        ageFilterEnabled = true;
+        renderUnifiedRoster();
+      });
+      document.getElementById('minAgePlusBtn')?.addEventListener('click', () => {
+        clampAgeBounds();
+        ageMinFilter = Math.min(ageMaxFilter, ageMinFilter + 1);
+        ageFilterEnabled = true;
+        renderUnifiedRoster();
+      });
+      document.getElementById('maxAgeMinusBtn')?.addEventListener('click', () => {
+        clampAgeBounds();
+        ageMaxFilter = Math.max(ageMinFilter, ageMaxFilter - 1);
+        ageFilterEnabled = true;
+        renderUnifiedRoster();
+      });
+      document.getElementById('maxAgePlusBtn')?.addEventListener('click', () => {
+        clampAgeBounds();
+        ageMaxFilter = Math.min(110, ageMaxFilter + 1);
+        ageFilterEnabled = true;
+        renderUnifiedRoster();
+      });
+      document.getElementById('includeUnlistedAgeCheckbox')?.addEventListener('change', (e) => {
+        includeUnlistedAge = Boolean(e.target.checked);
+        renderUnifiedRoster();
       });
 
       document.getElementById('clearQuestFilterBtn')?.addEventListener('click', () => {
@@ -2034,8 +3367,15 @@
       });
 
       document.getElementById('clearIncomingQueueBtn')?.addEventListener('click', () => {
-        saveAppState({ incomingQueue: [] });
+        const state = getAppState();
+        const now = Date.now();
+        const nextDismissed = { ...(state.dismissedIncoming || {}) };
+        state.incomingQueue.forEach((q) => {
+          if (q && q.badge) nextDismissed[q.badge] = now;
+        });
+        saveAppState({ incomingQueue: [], dismissedIncoming: nextDismissed });
         document.getElementById('incomingNotifyBanner')?.classList.add('hidden');
+        document.getElementById('incomingToast')?.classList.add('hidden');
         updateNavCounts();
         renderIncomingQueue();
       });
@@ -2046,8 +3386,8 @@
           document.querySelectorAll('.people-filter-btn').forEach((b) => {
             const active = b === btn;
             b.className = active
-              ? 'people-filter-btn px-3.5 py-2 rounded-xl text-sm font-extrabold transition bg-indigo-600 text-white'
-              : 'people-filter-btn px-3.5 py-2 rounded-xl text-sm font-extrabold transition bg-slate-900 text-slate-400 border border-slate-800';
+              ? 'people-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-indigo-600 text-white'
+              : 'people-filter-btn px-3 py-2 rounded-xl text-xs font-extrabold whitespace-nowrap transition bg-slate-900 text-slate-400 border border-slate-800';
           });
           renderPeopleList();
         });
@@ -2113,6 +3453,7 @@
               localStorage.setItem(ADMIN_DEVICE_KEY, '1');
               document.getElementById('adminPinModal')?.classList.add('hidden');
               document.getElementById('openSimBtn')?.classList.remove('hidden');
+              const badgeEl = document.getElementById('adminStatusBadge'); if (badgeEl) badgeEl.textContent = 'Admin: Unlocked';
               document.getElementById('adminPinError')?.classList.add('hidden');
             } else {
               document.getElementById('adminPinError')?.classList.remove('hidden');
@@ -2145,6 +3486,7 @@
         if (simToggle) simToggle.checked = state.useSimCrowd;
         if (fbInput) fbInput.value = getFirebaseBaseUrl();
         renderSimCrowdModalList();
+        const badgeEl = document.getElementById('adminStatusBadge'); if (badgeEl) badgeEl.textContent = localStorage.getItem(ADMIN_DEVICE_KEY) === '1' ? 'Admin: Unlocked' : 'Admin: Locked';
         document.getElementById('simModal')?.classList.remove('hidden');
       });
       document.getElementById('closeSimModalBtn')?.addEventListener('click', () => {
@@ -2180,18 +3522,23 @@
         const state = getAppState();
         const queue = [{ ...sample, ts: Date.now() }, ...state.incomingQueue.filter((q) => q.badge !== sample.badge)];
         saveAppState({ incomingQueue: queue });
-        upsertContact(sample, { markMetBack: true });
-        confirmQuestIfMutual(sample.badge);
         updateNavCounts();
         renderIncomingQueue();
-        showIncomingBanner(`#${sample.badge} ${sample.name} just entered your badge #!`);
+        showIncomingBanner(`#${sample.badge} ${sample.name} wants to meet!`, sample.badge);
       });
       document.getElementById('newSessionBtn')?.addEventListener('click', () => {
-        const nextSession = `session_${Date.now()}`;
-        saveAppState({ sessionId: nextSession, incomingQueue: [] });
+        const curState = getAppState();
+        const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(curState.sessionId);
+        const baseDate = match
+          ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]) + 1)
+          : new Date(Date.now() + 86400000);
+        const nextDayKey = getTodayDayKey(baseDate);
+        const nextDays = Array.from(new Set([...(curState.conferenceDays || []), nextDayKey]));
+        saveAppState({ sessionId: nextDayKey, conferenceDays: nextDays, incomingQueue: [], lastSeenIncomingTs: Date.now() });
+        document.getElementById('incomingNotifyBanner')?.classList.add('hidden');
         activeSpotlightBadge = null;
-        activeQuestId = null;
-        syncConfigToFirebase({ sessionId: nextSession });
+        syncConfigToFirebase({ sessionId: nextDayKey });
+        populateDayScopeOptions();
         updateNavCounts();
         renderSpotlight();
         renderIncomingQueue();
@@ -2199,10 +3546,71 @@
         renderNearbyBadges();
         const status = document.getElementById('testAdminStatus');
         if (status) {
-          status.textContent = `Started new session (${nextSession})!`;
+          status.textContent = `Advanced to ${formatDayLabel(nextDayKey)}!`;
           status.classList.remove('hidden');
         }
       });
+
+      document.getElementById('newSameDaySessionBtn')?.addEventListener('click', () => {
+        const curState = getAppState();
+        const match = /^(\d{4}-\d{2}-\d{2})(?:-s(\d+))?$/.exec(curState.sessionId || '');
+        const baseDayKey = match ? match[1] : getTodayDayKey();
+        const nextSessNum = (match && match[2] ? Number(match[2]) : 1) + 1;
+        const nextSessionId = `${baseDayKey}-s${nextSessNum}`;
+        const nextDays = Array.from(new Set([...(curState.conferenceDays || []), nextSessionId]));
+        saveAppState({
+          sessionId: nextSessionId,
+          conferenceDays: nextDays,
+          incomingQueue: [],
+          dismissedIncoming: {},
+          lastSeenIncomingTs: Date.now(),
+        });
+        document.getElementById('incomingNotifyBanner')?.classList.add('hidden');
+        document.getElementById('incomingToast')?.classList.add('hidden');
+        activeSpotlightBadge = null;
+        syncConfigToFirebase({ sessionId: nextSessionId });
+        populateDayScopeOptions();
+        updateNavCounts();
+        renderSpotlight();
+        renderIncomingQueue();
+        renderAttributeQuests();
+        renderNearbyBadges();
+        const status = document.getElementById('testAdminStatus');
+        if (status) {
+          status.textContent = `Started ${formatDayLabel(nextSessionId)}!`;
+          status.classList.remove('hidden');
+        }
+      });
+
+      function clearProfileAge() {
+        const ageInp = document.getElementById('profileAge');
+        if (ageInp) ageInp.value = '';
+        saveProfile(readProfileFormValues());
+        syncProfilePreviews();
+      }
+      document.getElementById('clearProfileAgeBtn')?.addEventListener('click', clearProfileAge);
+      document.getElementById('clearProfileAgeIconBtn')?.addEventListener('click', clearProfileAge);
+
+      document.getElementById('resetProfileOnlyBtn')?.addEventListener('click', () => {
+        localStorage.removeItem(CACHED_PROFILE_KEY);
+        localStorage.removeItem(CACHED_PHOTO_KEY);
+        const nameInp = document.getElementById('profileName');
+        const bioInp = document.getElementById('profileBio');
+        const hobbiesInp = document.getElementById('profileHobbies');
+        const contactInp = document.getElementById('profileContact');
+        const ageInp = document.getElementById('profileAge');
+        if (nameInp) nameInp.value = '';
+        if (bioInp) bioInp.value = '';
+        if (hobbiesInp) hobbiesInp.value = '';
+        if (contactInp) contactInp.value = '';
+        if (ageInp) ageInp.value = '';
+        document.querySelectorAll('input[name="profileGender"]').forEach((r) => { r.checked = false; });
+        renderPresetHobbiesPicker();
+        syncProfilePreviews();
+        document.getElementById('simModal')?.classList.add('hidden');
+        switchTab('Profile');
+      });
+
       document.getElementById('fullResetBtn')?.addEventListener('click', () => {
         localStorage.removeItem(STATE_STORAGE_KEY);
         localStorage.removeItem(CACHED_PROFILE_KEY);
@@ -2211,14 +3619,96 @@
         localStorage.removeItem(OFFLINE_QUEUE_KEY);
         localStorage.removeItem(QUEST_COMPLETIONS_KEY);
         localStorage.removeItem('az_conf_mutual_interest_bonus_v1');
+        localStorage.removeItem('az_conf_seeded_incoming_v1');
         window.location.reload();
       });
 
+      document.getElementById('closePersonDetailModalBtn')?.addEventListener('click', () => {
+        activeDetailModalBadge = null;
+        document.getElementById('personDetailModal')?.classList.add('hidden');
+      });
+      document.getElementById('detailModalDoneBtn')?.addEventListener('click', () => {
+        activeDetailModalBadge = null;
+        document.getElementById('personDetailModal')?.classList.add('hidden');
+      });
+      document.getElementById('myBadgeQrBox')?.addEventListener('click', (e) => {
+        e.stopPropagation();
+        openBigQrModal();
+      });
+      document.getElementById('meetMyProfileCard')?.addEventListener('click', (e) => {
+        if (e.target.closest('#openQrModalBtn') || e.target.closest('#myBadgeQrBox')) return;
+        openPersonDetailModal(ensureDeviceBadge());
+      });
+
+      seedSampleIncomingRequestsIfNeeded();
       syncProfilePreviews();
       updateNavCounts();
-      switchTab((savedProf.name || '').trim() ? 'Meet' : 'Profile');
+      const hasValidInitProf = Boolean((savedProf.name || '').trim()) && (savedProf.gender === 'M' || savedProf.gender === 'F');
+      switchTab(hasValidInitProf ? 'Meet' : 'Profile');
+      let lastActivityAt = Date.now();
+      const IDLE_PAUSE_MS = 90000; // Pause polling after 90s of no user interaction
+
+      function isAppActiveForPolling() {
+        if (document.visibilityState === 'hidden') return false;
+        if (Date.now() - lastActivityAt > IDLE_PAUSE_MS) return false;
+        return true;
+      }
+
+      function getPollingIntervalMs() {
+        if (!isAppActiveForPolling()) return null;
+        if (currentTab === 'Meet' || currentTab === 'People') return 15000;
+        return 45000; // Profile / Leaders
+      }
+
+      function scheduleNextPoll(delayOverrideMs = null) {
+        if (pollTimer) {
+          clearTimeout(pollTimer);
+          pollTimer = null;
+        }
+        const interval = delayOverrideMs !== null ? delayOverrideMs : getPollingIntervalMs();
+        if (!interval) return;
+        pollTimer = setTimeout(async () => {
+          if (isAppActiveForPolling()) {
+            await pollFirebaseLightweight();
+          }
+          scheduleNextPoll();
+        }, interval);
+      }
+
+      function markUserActivity(triggerSyncIfPaused = false) {
+        const wasIdle = Date.now() - lastActivityAt > IDLE_PAUSE_MS;
+        lastActivityAt = Date.now();
+        if (wasIdle && triggerSyncIfPaused && document.visibilityState === 'visible') {
+          pollFirebaseLightweight();
+        }
+        scheduleNextPoll();
+      }
+
+      ['pointerdown', 'keydown', 'touchstart', 'scroll'].forEach((evt) => {
+        window.addEventListener(evt, () => markUserActivity(true), { passive: true });
+      });
+
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          lastActivityAt = Date.now();
+          flushOfflineQueue();
+          pollFirebaseLightweight();
+          scheduleNextPoll();
+        } else if (pollTimer) {
+          clearTimeout(pollTimer);
+          pollTimer = null;
+        }
+      });
+
+      const origSwitchTab = switchTab;
+      switchTab = function(tabName) {
+        origSwitchTab(tabName);
+        lastActivityAt = Date.now();
+        scheduleNextPoll();
+      };
+
       pollFirebaseLightweight();
-      pollTimer = setInterval(pollFirebaseLightweight, 4000);
+      scheduleNextPoll();
     });
   </script>
 </body>
