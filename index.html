@@ -29,8 +29,8 @@
 <body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col selection:bg-indigo-500 selection:text-white">
 
   <!-- Subtle Incoming / Alert Toast -->
-  <div id="incomingToast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-50 max-w-sm w-[92vw] pointer-events-none">
-    <div id="incomingToastInner" class="bg-slate-900/95 border border-amber-400/50 text-amber-100 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-2 text-xs font-extrabold">
+  <div id="incomingToast" class="hidden fixed bottom-4 left-1/2 -translate-x-1/2 z-[60] max-w-sm w-[92vw] pointer-events-none">
+    <div id="incomingToastInner" class="pointer-events-auto cursor-pointer bg-slate-900/95 border border-amber-400/50 text-amber-100 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-2 text-xs font-extrabold active:scale-[0.99] transition">
       <span id="incomingToastText" class="truncate"></span>
       <span id="incomingToastBadge" class="px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300 text-[10px] font-black shrink-0">Wants to meet</span>
     </div>
@@ -91,10 +91,10 @@
         <div class="pb-3 border-b-2 border-indigo-500/50">
           <div id="profilePreviewCard" class="bg-slate-950 border-2 border-indigo-400/75 rounded-2xl p-2.5 flex items-center gap-2.5 shadow-md shadow-indigo-500/10">
             <div id="profileTabQrBox" role="button" tabindex="0" title="Tap to enlarge QR"
-                 class="w-16 h-16 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden cursor-pointer"></div>
+              class="w-16 h-16 rounded-xl bg-white p-1 flex items-center justify-center shrink-0 overflow-hidden cursor-pointer"></div>
 
             <button id="profileQrPhotoThumb" type="button" data-edit-field="photo" title="Tap to take a selfie or choose picture"
-                    class="w-12 h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-dashed border-indigo-400/60 flex flex-col items-center justify-center text-[10px] font-black text-indigo-200 leading-tight shrink-0 overflow-hidden transition">
+              class="w-12 h-12 rounded-2xl bg-slate-800 hover:bg-slate-700 border border-dashed border-indigo-400/60 flex flex-col items-center justify-center text-[10px] font-black text-indigo-200 leading-tight shrink-0 overflow-hidden transition">
               <span>+</span><span>Selfie</span>
             </button>
 
@@ -102,13 +102,13 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span id="profileQrPreviewBadge" class="font-mono text-base font-black text-slate-300">#000</span>
                 <button id="profileQrPreviewGender" type="button" data-edit-field="gender"
-                        class="px-2 py-0.5 rounded-md text-xs font-black bg-amber-500/25 hover:bg-amber-500/35 text-amber-200 border-2 border-amber-400 ring-2 ring-amber-400/30 transition">M / F *</button>
+                  class="px-2 py-0.5 rounded-md text-xs font-black bg-amber-500/25 hover:bg-amber-500/35 text-amber-200 border-2 border-amber-400 ring-2 ring-amber-400/30 transition">M / F *</button>
                 <button id="profileQrPreviewName" type="button" data-edit-field="name"
-                        class="px-2 py-0.5 rounded-lg text-left text-base font-black bg-amber-500/20 text-amber-200 border border-amber-400/80 ring-2 ring-amber-400/25 hover:text-white truncate max-w-full transition">Add Name Here *</button>
+                  class="px-2 py-0.5 rounded-lg text-left text-base font-black bg-amber-500/20 text-amber-200 border border-amber-400/80 ring-2 ring-amber-400/25 hover:text-white truncate max-w-full transition">Add Name Here *</button>
                 <span id="profileQrPreviewAgePill" class="hidden px-2 py-0.5 rounded-md text-xs font-black bg-slate-800 text-slate-200 border border-slate-700"></span>
               </div>
               <button id="profileQrPreviewBio" type="button" data-edit-field="bio"
-                      class="block text-left text-sm text-slate-400 hover:text-slate-200 leading-snug line-clamp-2 w-full transition">Tap to add tagline / interests</button>
+                class="block text-left text-sm text-slate-400 hover:text-slate-200 leading-snug line-clamp-2 w-full transition">Tap to add tagline / interests</button>
               <p id="profileQrPreviewAttrs" class="text-[11px] text-purple-300 font-semibold truncate"></p>
             </div>
           </div>
@@ -130,14 +130,14 @@
                 <span id="hobbiesSummaryBadge" class="text-[11px] text-slate-400">Add your hobbies to find others with similar hobbies.</span>
               </div>
               <button id="toggleHobbiesBtn" type="button" aria-expanded="false"
-                      class="px-2.5 py-1 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-xs font-extrabold text-indigo-200 shrink-0 transition">
+                class="px-2.5 py-1 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/40 text-xs font-extrabold text-indigo-200 shrink-0 transition">
                 + Add Hobbies
               </button>
             </div>
             <div id="hobbiesExpandBody" class="hidden space-y-2 pt-1 border-t border-slate-800/80">
               <div id="presetHobbiesPicker" class="flex flex-wrap gap-1.5 mb-2"></div>
               <input id="profileHobbies" type="text" maxlength="140" placeholder="Or type custom hobbies (comma-separated)..."
-                     class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+                class="w-full px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
             </div>
           </div>
 
@@ -152,9 +152,9 @@
               </div>
               <div class="relative">
                 <input id="profileAge" type="number" min="14" max="110" placeholder="Optional · e.g. 57"
-                       class="w-full px-3 py-2 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+                  class="w-full px-3 py-2 pr-10 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
                 <button id="clearProfileAgeIconBtn" type="button" aria-label="Remove age"
-                        class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-black flex items-center justify-center transition">
+                  class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-black flex items-center justify-center transition">
                   ×
                 </button>
               </div>
@@ -177,7 +177,7 @@
           <div>
             <label for="profileContact" id="profileContactLabel" class="block text-xs font-bold text-slate-300 mb-1">Contact Info <span class="text-slate-400 text-[11px] font-normal">(Optional · only shared when Mutually Saved)</span></label>
             <input id="profileContact" type="text" maxlength="80" placeholder="e.g. @jordanlee or 480-555-0192"
-                   class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+              class="w-full px-3 py-2 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
           </div>
 
           <p id="profileGateHint" class="text-xs font-bold text-amber-200 px-3 py-2 rounded-xl bg-amber-500/15 border border-amber-400/50">
@@ -221,7 +221,7 @@
         <div class="flex items-center gap-2 bg-slate-950/90 border border-slate-800 rounded-xl px-2.5 py-1.5">
           <label for="meetRoomStatusInput" id="meetRoomStatusLabel" class="text-[11px] font-black uppercase tracking-wider text-emerald-300 shrink-0">Where in room</label>
           <input id="meetRoomStatusInput" type="text" maxlength="70" placeholder="e.g. Near snacks, left wall, row 3..."
-                 class="flex-1 min-w-0 bg-transparent text-xs font-semibold text-white placeholder-slate-500 focus:outline-none" />
+            class="flex-1 min-w-0 bg-transparent text-xs font-semibold text-white placeholder-slate-500 focus:outline-none" />
           <button id="saveRoomStatusBtn" type="button" class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-400/40 text-[11px] font-black text-emerald-200 shrink-0 transition">
             Update
           </button>
@@ -275,12 +275,31 @@
       <div id="incomingQueuePanel" class="hidden bg-slate-900 border border-amber-500/35 rounded-2xl p-2.5 space-y-1.5">
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5">
-            <h3 id="incomingQueueHeading" class="text-xs font-black uppercase tracking-wider text-amber-300">Incoming Meet Queue</h3>
+            <h3 id="incomingQueueHeading" class="text-xs font-black uppercase tracking-wider text-amber-300">People Who Want to Meet You</h3>
             <span id="incomingQueueCount" class="px-1.5 py-0.5 rounded-md bg-amber-500/15 text-[11px] font-black text-amber-200">0</span>
           </div>
           <button id="clearIncomingQueueBtn" type="button" class="px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-black text-slate-300 hover:text-white transition">Clear</button>
         </div>
         <div id="incomingQueueList" class="space-y-1.5 max-h-32 overflow-y-auto pr-1"></div>
+      </div>
+
+      <!-- Outgoing / Waiting to Confirm Met Panel -->
+      <div id="outgoingConfirmPanel" class="hidden bg-slate-900 border border-indigo-500/35 rounded-2xl p-2.5 space-y-1.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5 min-w-0">
+            <h3 id="outgoingConfirmHeading" class="text-xs font-black uppercase tracking-wider text-indigo-300 truncate">Waiting to Confirm Met</h3>
+            <span id="outgoingConfirmCount" class="px-1.5 py-0.5 rounded-md bg-indigo-500/15 text-[11px] font-black text-indigo-200 shrink-0">0</span>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <input id="outgoingFilterInput" type="text" placeholder="Filter #..."
+              class="hidden w-24 px-2 py-0.5 rounded-lg bg-slate-950 border border-slate-700 text-[11px] text-white placeholder-slate-500 focus:outline-none focus:border-indigo-400" />
+            <button id="toggleOutgoingExpandBtn" type="button"
+              class="hidden px-2 py-0.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-black text-indigo-200 transition">
+              Show all
+            </button>
+          </div>
+        </div>
+        <div id="outgoingConfirmList" class="space-y-1.5 max-h-44 overflow-y-auto pr-1"></div>
       </div>
 
       <!-- Unified Nearby & Hobby/Age Matching Panel -->
@@ -333,9 +352,9 @@
     <section id="tab-People" class="tab-panel hidden space-y-2.5">
       <div class="relative">
         <input id="peopleSearchInput" type="text" placeholder="Search name, #, interests, hobbies..."
-               class="w-full pl-3.5 pr-9 py-2.5 rounded-2xl bg-slate-900 border border-slate-800 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          class="w-full pl-3.5 pr-9 py-2.5 rounded-2xl bg-slate-900 border border-slate-800 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
         <button id="clearPeopleSearchBtn" type="button" aria-label="Clear search"
-                class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-black flex items-center justify-center transition">
+          class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 text-sm font-black flex items-center justify-center transition">
           ×
         </button>
       </div>
@@ -403,7 +422,7 @@
       <div id="modalFieldNameBox" class="hidden space-y-2">
         <label for="modalNameInput" id="modalNameLabel" class="block text-xs font-bold text-slate-300">Display Name</label>
         <input id="modalNameInput" type="text" maxlength="36" placeholder="e.g. Jordan"
-               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
       </div>
 
       <div id="modalFieldGenderBox" class="hidden space-y-2">
@@ -417,7 +436,7 @@
       <div id="modalFieldBioBox" class="hidden space-y-2">
         <label for="modalBioInput" id="modalBioLabel" class="block text-xs font-bold text-slate-300">Tagline / Interests</label>
         <input id="modalBioInput" type="text" maxlength="80" placeholder="e.g. AI builder, trail runner"
-               class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
+          class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-base text-white placeholder-slate-500 focus:outline-none focus:border-indigo-500" />
       </div>
 
       <div id="modalFieldPhotoBox" class="hidden space-y-3 text-center">
@@ -447,7 +466,7 @@
           <span id="detailModalMatchBadge" class="hidden px-2.5 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/50 text-emerald-300 text-xs font-black">Mutually Saved</span>
         </div>
         <button id="closePersonDetailModalBtn" type="button" aria-label="Close profile"
-                class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xl font-black flex items-center justify-center transition">
+          class="w-10 h-10 rounded-full bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xl font-black flex items-center justify-center transition">
           ×
         </button>
       </div>
@@ -538,7 +557,7 @@
         <div>
           <div class="flex items-center gap-2">
             <h3 class="text-base font-black text-white">Test &amp; Admin Tools</h3>
-            <span id="appVersionBadge" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 font-mono text-[11px] font-bold text-slate-300">2026-12-24 02:44 PM MST</span>
+            <span id="appVersionBadge" class="px-2 py-0.5 rounded-md bg-slate-800 border border-slate-700 font-mono text-[11px] font-bold text-slate-300">2026-12-24 10:59 PM MST</span>
           </div>
           <p class="text-xs text-slate-400">Crowd simulator, live sync, session &amp; full reset</p>
         </div>
@@ -591,7 +610,7 @@
         <div class="text-xs font-black uppercase tracking-wider text-slate-400">Live Multi-Phone Sync (Firebase URL)</div>
         <div class="flex gap-2">
           <input id="firebaseUrlInput" type="url" placeholder="https://your-project-default-rtdb.firebaseio.com"
-                 class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500" />
+            class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs text-white placeholder-slate-500" />
           <button id="saveFirebaseBtn" type="button" class="py-2 px-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-black text-white transition">
             Connect
           </button>
@@ -617,7 +636,9 @@
     const OFFLINE_QUEUE_KEY = 'az_conf_offline_queue_v1';
     const CONTACTS_STORAGE_KEY = 'az_conf_contacts_v1';
     const QUEST_COMPLETIONS_KEY = 'az_conf_quest_completions_v1';
-    const APP_BUILD_TIME = '2026-12-24 02:44 PM MST';
+    const APP_BUILD_TIME = '2026-12-24 10:59 PM MST';
+    const OUTGOING_MEET_TAB_MAX_AGE_MS = 2 * 60 * 60 * 1000; // Auto-hide on Meet tab after 2h (still in Contacts)
+    const OUTGOING_COLLAPSED_LIMIT = 3;
 
     const HOBBY_ES = {
       'backpacking': 'mochilero',
@@ -720,10 +741,21 @@
         badgeHash: 'Badge #',
         scanQr: 'Scan QR',
         gotIt: 'Got it',
-        incomingQueue: 'Incoming Meet Queue',
+        incomingQueue: 'People Who Want to Meet You',
         clear: 'Clear',
+        waitingToConfirmHeading: 'Waiting to Confirm Met',
+        waitingSubLabel: 'Requested · Tap Confirm Met once you meet',
+        cancelRequestShort: 'Cancel',
+        requestCanceledToast: 'Canceled request for',
+        showAllShort: 'Show all',
+        showLessShort: 'Show less',
+        filterBadgePlaceholder: 'Filter #...',
         confirmMetInPerson: 'Confirm Met in Person',
         confirmMetShort: 'Confirm Met',
+        meetReachedOutBtn: 'Meet / Reached Out',
+        saveLockedNote: 'You must meet (or confirm met) to save contacts and potentially mutually share contact info.',
+        saveUnlockedOfflineNote: 'Saved locally · contact info only unlocks if they open the app and Save you too.',
+        saveAfterConfirmPill: 'Save after confirming met',
         pass: 'Pass',
         passedToast: 'Passed on',
         profileHiddenToast: 'Profile is hidden',
@@ -842,7 +874,7 @@
         yourName: 'Tu nombre',
         yourInterestsHere: 'Tus intereses aparecerán aquí',
         hobbiesTitle: 'Pasatiempos',
-        hobbiesEmptyHint: 'Agrega tus pasatiempos para encontrar personas afines.',
+        hobbiesEmptyHint: 'Agrega pasatiempos para encontrar personas afines.',
         addHobbiesBtn: '+ Agregar pasatiempos',
         editHobbiesBtn: 'Editar pasatiempos',
         hideBtn: 'Ocultar',
@@ -874,10 +906,21 @@
         badgeHash: 'Credencial #',
         scanQr: 'Escanear QR',
         gotIt: 'Entendido',
-        incomingQueue: 'Cola de solicitudes',
+        incomingQueue: 'Personas que quieren conocerte',
         clear: 'Limpiar',
+        waitingToConfirmHeading: 'Esperando confirmar encuentro',
+        waitingSubLabel: 'Solicitado · Toca Confirmar al verse en persona',
+        cancelRequestShort: 'Cancelar',
+        requestCanceledToast: 'Solicitud cancelada para',
+        showAllShort: 'Ver todos',
+        showLessShort: 'Ver menos',
+        filterBadgePlaceholder: 'Filtrar #...',
         confirmMetInPerson: 'Confirmar encuentro en persona',
         confirmMetShort: 'Confirmar',
+        meetReachedOutBtn: 'Conocer / Contacté',
+        saveLockedNote: 'Debes conocer (o confirmar encuentro) para guardar contactos y poder compartir información mutuamente.',
+        saveUnlockedOfflineNote: 'Guardado localmente · el contacto solo se desbloquea si abren la app y también te guardan.',
+        saveAfterConfirmPill: 'Guardar tras confirmar',
         pass: 'Pasar',
         passedToast: 'Pasaste de',
         profileHiddenToast: 'El perfil está oculto',
@@ -1047,6 +1090,7 @@
     let pollTimer = null;
     let selfieStream = null;
     let activeDetailModalBadge = null;
+    let outgoingListExpanded = false;
 
     // ==================== STATE HELPERS ====================
     function getFirebaseBaseUrl() {
@@ -1518,6 +1562,10 @@
       document.getElementById('dismissIncomingBannerBtn').textContent = t('gotIt');
       document.getElementById('incomingQueueHeading').textContent = t('incomingQueue');
       document.getElementById('clearIncomingQueueBtn').textContent = t('clear');
+      const outHeading = document.getElementById('outgoingConfirmHeading');
+      if (outHeading) outHeading.textContent = t('waitingToConfirmHeading');
+      const outFilter = document.getElementById('outgoingFilterInput');
+      if (outFilter) outFilter.placeholder = t('filterBadgePlaceholder');
       document.getElementById('nearbyFilterNote').textContent = t('nearbyNote');
       document.getElementById('minAgeLabel').textContent = t('minLabel');
       document.getElementById('maxAgeLabel').textContent = t('maxLabel');
@@ -1560,6 +1608,7 @@
       renderPresetHobbiesPicker();
       syncProfilePreviews();
       renderIncomingQueue();
+      renderOutgoingConfirmList();
       renderUnifiedRoster();
       populateDayScopeOptions();
       if (currentTab === 'People') renderPeopleList();
@@ -1901,7 +1950,8 @@
           const isMutualSaved = Boolean(existingContact && existingContact.likedByMe && existingContact.likedMe);
           const isSaved = Boolean(existingContact && existingContact.likedByMe && !isMutualSaved);
           const statusBadgeHtml = isInIncoming
-            ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-black">${t('wantsToMeet')}</span>`
+            ? `<span class="px-1.5 py-0.5 rounded bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[10px] font-black">${t('wantsToMeet')}</span>
+               <span class="px-1.5 py-0.5 rounded bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-bold">${t('saveAfterConfirmPill')}</span>`
             : isMutualSaved
             ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[10px] font-black">${t('mutuallySavedBadge')}</span>`
             : isSaved
@@ -2299,7 +2349,8 @@
       };
     }
 
-    function confirmMetInPerson(badge, personOverride = null) {
+    function confirmMetInPerson(badge, personOverride = null, opts = {}) {
+      const { openModal = true } = opts;
       const state = getAppState();
       const existing =
         getContacts().find((c) => c.badge === badge) ||
@@ -2354,8 +2405,11 @@
       });
       if (currentTab === 'People') renderPeopleList();
       if (currentTab === 'Leaderboard') renderLeaderboard();
+      renderOutgoingConfirmList();
       renderUnifiedRoster();
-      openPersonDetailModal(badge);
+      if (openModal) {
+        openPersonDetailModal(badge);
+      }
     }
 
     function upsertContact(entry, options = {}) {
@@ -2633,6 +2687,7 @@
               saveAppState({ passedByOthers, incomingQueue: queue });
               renderUnifiedRoster();
               renderIncomingQueue();
+              renderOutgoingConfirmList();
             }
 
             if (newestPerson) {
@@ -2642,13 +2697,16 @@
                 : `#${newestPerson.fromBadge} ${newestPerson.name || 'Someone'} wants to meet!`;
               showIncomingBanner(msg, newestPerson.fromBadge);
               renderIncomingQueue();
+              renderOutgoingConfirmList();
+            } else {
+              renderOutgoingConfirmList();
             }
             if (activeDetailModalBadge && !document.getElementById('personDetailModal')?.classList.contains('hidden')) {
               if (isHiddenMutual(activeDetailModalBadge)) {
                 activeDetailModalBadge = null;
                 document.getElementById('personDetailModal')?.classList.add('hidden');
               } else {
-                openPersonDetailModal(activeDetailModalBadge);
+                openPersonDetailModal(activeDetailModalBadge, activeDetailModalOpts);
               }
             }
             if (currentTab === 'People') renderPeopleList();
@@ -2669,6 +2727,7 @@
             if (fullRes.ok) {
               const allAtt = await fullRes.json();
               saveAppState({ liveRoster: allAtt && typeof allAtt === 'object' ? allAtt : {} });
+              renderOutgoingConfirmList();
               renderNearbyBadges();
               renderAttributeQuests();
               if (currentTab === 'Leaderboard') renderLeaderboard();
@@ -2908,6 +2967,7 @@
       if (tabName === 'Meet') {
         try { renderUnifiedRoster(); } catch (e) {}
         try { renderIncomingQueue(); } catch (e) {}
+        try { renderOutgoingConfirmList(); } catch (e) {}
       } else if (tabName === 'People') {
         renderPeopleList();
       } else if (tabName === 'Leaderboard') {
@@ -2958,8 +3018,8 @@
       if (badgeEl) badgeEl.classList.add('hidden');
       if (inner) {
         inner.className = isError
-          ? 'bg-slate-900/95 border border-rose-400/60 text-rose-100 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-2 text-xs font-extrabold'
-          : 'bg-slate-900/95 border border-amber-400/50 text-amber-100 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-2 text-xs font-extrabold';
+          ? 'pointer-events-auto cursor-pointer bg-slate-900/95 border border-rose-400/60 text-rose-100 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-2 text-xs font-extrabold active:scale-[0.99] transition'
+          : 'pointer-events-auto cursor-pointer bg-slate-900/95 border border-amber-400/50 text-amber-100 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-2 text-xs font-extrabold active:scale-[0.99] transition';
       }
       wrap.classList.remove('hidden');
       clearTimeout(incomingToastTimer);
@@ -3007,6 +3067,7 @@
 
       updateNavCounts();
       renderIncomingQueue();
+      renderOutgoingConfirmList();
       renderUnifiedRoster();
       if (currentTab === 'People') renderPeopleList();
       showKeypadFeedback(`${t('passedToast')} #${badge}`);
@@ -3160,6 +3221,7 @@
 
       dismissIncomingRequest(badge, { silent: true });
       if (isSecondPersonMeetingBack) confirmQuestIfMutual(badge);
+      renderOutgoingConfirmList();
       renderAttributeQuests();
       if (currentTab === 'Leaderboard') renderLeaderboard();
 
@@ -3170,12 +3232,15 @@
       openPersonDetailModal(saved.badge);
     }
 
-    function openPersonDetailModal(badgeOrPerson) {
+    let activeDetailModalOpts = {};
+    function openPersonDetailModal(badgeOrPerson, modalOpts = {}) {
       const modal = document.getElementById('personDetailModal');
       if (!modal) return;
       const myBadge = ensureDeviceBadge();
       const badge = typeof badgeOrPerson === 'string' ? badgeOrPerson : badgeOrPerson?.badge;
       activeDetailModalBadge = badge || null;
+      activeDetailModalOpts = modalOpts || {};
+      const hideConfirm = Boolean(activeDetailModalOpts.hideConfirm);
       const isSelf = badge === myBadge;
       if (!isSelf && badge && isHiddenMutual(badge)) {
         activeDetailModalBadge = null;
@@ -3353,6 +3418,20 @@
         }
       }
 
+      if (!isSelf && !isMatch) {
+        if (!meetState.isConfirmedMet) {
+          rows.push(`
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-300">
+              ${t('saveLockedNote')}
+            </div>`);
+        } else if (person.likedByMe) {
+          rows.push(`
+            <div class="p-2.5 rounded-xl bg-slate-900 border border-slate-700 text-xs font-semibold text-slate-300">
+              ${t('saveUnlockedOfflineNote')}
+            </div>`);
+        }
+      }
+
       if (infoBox) infoBox.innerHTML = rows.join('');
 
       const meetBtn = document.getElementById('detailModalMeetBtn');
@@ -3361,7 +3440,7 @@
       if (meetBtn) {
         if (!isSelf && !meetState.isConfirmedMet && !contactRec && !inIncomingQueue) {
           meetBtn.classList.remove('hidden');
-          meetBtn.textContent = t('requestToMeet');
+          meetBtn.textContent = t('meetReachedOutBtn');
           meetBtn.className = 'flex-1 py-3 px-3 rounded-2xl bg-indigo-500 hover:bg-indigo-400 text-white text-sm font-black shadow-lg shadow-indigo-500/25 transition';
           meetBtn.onclick = () => {
             handleMeetByBadge(person.badge, person);
@@ -3389,10 +3468,10 @@
       }
 
       if (confirmBtn) {
-        const showConfirm = !isSelf && !meetState.isConfirmedMet && (Boolean(contactRec) || inIncomingQueue);
+        const showConfirm = !isSelf && !hideConfirm && !meetState.isConfirmedMet && (Boolean(contactRec) || inIncomingQueue);
         if (showConfirm) {
           confirmBtn.classList.remove('hidden');
-          confirmBtn.textContent = t('confirmMetInPerson');
+          confirmBtn.textContent = t('confirmMetShort');
           confirmBtn.className = inIncomingQueue
             ? 'pulse-new-btn flex-1 py-3 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black shadow-lg shadow-emerald-500/25 transition'
             : 'flex-1 py-3 px-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black shadow-lg shadow-emerald-500/25 transition';
@@ -3407,6 +3486,7 @@
 
       if (likeBtn) {
         if (isSelf) {
+          likeBtn.disabled = false;
           likeBtn.classList.remove('hidden');
           likeBtn.textContent = t('editProfileBtn');
           likeBtn.className = 'flex-1 py-3 px-3 rounded-2xl border text-sm font-black transition bg-slate-800 hover:bg-slate-700 text-indigo-200 border-indigo-400/50';
@@ -3415,10 +3495,16 @@
             modal.classList.add('hidden');
             switchTab('Profile');
           };
-        } else if (!contactRec && !inIncomingQueue) {
-          likeBtn.classList.add('hidden');
+        } else if (!meetState.isConfirmedMet) {
+          likeBtn.disabled = true;
+          likeBtn.classList.remove('hidden');
+          likeBtn.textContent = t('saveBtn');
+          likeBtn.title = t('saveLockedNote');
+          likeBtn.className = 'flex-1 py-3 px-3 rounded-2xl border text-sm font-black bg-slate-900 text-slate-500 border-slate-800 cursor-not-allowed opacity-70';
           likeBtn.onclick = null;
         } else {
+          likeBtn.disabled = false;
+          likeBtn.removeAttribute('title');
           likeBtn.classList.remove('hidden');
           likeBtn.textContent = person.likedByMe ? t('savedCheck') : t('saveBtn');
           likeBtn.className = person.likedByMe
@@ -3429,7 +3515,7 @@
               upsertContact({ ...person, sessionId: getAppState().sessionId });
             }
             toggleLikeForBadge(person.badge);
-            openPersonDetailModal(person.badge);
+            openPersonDetailModal(person.badge, activeDetailModalOpts);
           };
         }
       }
@@ -3441,6 +3527,7 @@
       const list = getContacts();
       const idx = list.findIndex((c) => c.badge === badge);
       if (idx < 0) return;
+      if (!getContactMeetState(list[idx]).isConfirmedMet) return;
       const nextLiked = !list[idx].likedByMe;
       list[idx].likedByMe = nextLiked;
       list[idx].updatedAt = Date.now();
@@ -3509,7 +3596,7 @@
       label.textContent = text;
       if (badgeEl) badgeEl.classList.remove('hidden');
       if (inner) {
-        inner.className = 'bg-slate-900/95 border border-amber-400/50 text-amber-100 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-2 text-xs font-extrabold';
+        inner.className = 'pointer-events-auto cursor-pointer bg-slate-900/95 border border-amber-400/50 text-amber-100 rounded-2xl px-4 py-2.5 shadow-2xl flex items-center justify-between gap-2 text-xs font-extrabold active:scale-[0.99] transition';
       }
       wrap.classList.remove('hidden');
       clearTimeout(incomingToastTimer);
@@ -3573,8 +3660,11 @@
                 </div>
               </div>
               <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-meet-queue-badge="${escapeHtml(q.badge)}" class="queue-meet-btn px-2 py-1 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 border border-indigo-400/40 text-white text-xs font-black transition">
+                  ${t('tabMeet')}
+                </button>
                 <button type="button" data-confirm-queue-badge="${escapeHtml(q.badge)}" class="queue-confirm-btn pulse-new-btn px-2.5 py-1 rounded-lg bg-emerald-500 text-slate-950 text-xs font-black">
-                  ${t('confirmMetInPerson')}
+                  ${t('confirmMetShort')}
                 </button>
                 <button type="button" data-dismiss-queue-badge="${escapeHtml(q.badge)}" title="${t('pass')}" aria-label="Pass on ${escapeHtml(q.name)}" class="dismiss-queue-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-xs font-black transition">
                   ${t('pass')}
@@ -3600,11 +3690,156 @@
         });
       });
 
+      listEl.querySelectorAll('.queue-meet-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const b = btn.dataset.meetQueueBadge;
+          const qObj = queue.find((item) => item.badge === b);
+          openPersonDetailModal(qObj || b);
+        });
+      });
+
       listEl.querySelectorAll('.queue-confirm-btn').forEach((btn) => {
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           const target = queue.find((item) => item.badge === btn.dataset.confirmQueueBadge);
-          confirmMetInPerson(btn.dataset.confirmQueueBadge, target || null);
+          confirmMetInPerson(btn.dataset.confirmQueueBadge, target || null, { openModal: false });
+        });
+      });
+    }
+
+    function cancelOutgoingRequest(rawBadge) {
+      const badge = String(rawBadge || '').trim().padStart(3, '0');
+      if (!badge) return;
+      const remaining = getContacts().filter((c) => c.badge !== badge);
+      saveContacts(remaining);
+      updateNavCounts();
+      renderOutgoingConfirmList();
+      renderUnifiedRoster();
+      if (currentTab === 'People') renderPeopleList();
+      showKeypadFeedback(`${t('requestCanceledToast')} #${badge}`);
+    }
+
+    function renderOutgoingConfirmList() {
+      const panel = document.getElementById('outgoingConfirmPanel');
+      const listEl = document.getElementById('outgoingConfirmList');
+      const countEl = document.getElementById('outgoingConfirmCount');
+      const filterInp = document.getElementById('outgoingFilterInput');
+      const expandBtn = document.getElementById('toggleOutgoingExpandBtn');
+      if (!panel || !listEl || !countEl) return;
+
+      const state = getAppState();
+      const now = Date.now();
+      const incomingSet = new Set((state.incomingQueue || []).map((q) => q.badge));
+      const query = (filterInp?.value || '').trim().toLowerCase();
+
+      // Only current-session unconfirmed outgoing requests not already in Incoming Queue
+      const allPending = getContacts()
+        .filter((c) => {
+          if (!c || !c.badge) return false;
+          if (isHiddenMutual(c.badge) || isSessionPassed(c.badge)) return false;
+          if (incomingSet.has(c.badge)) return false;
+          if ((c.sessionId || state.sessionId) !== state.sessionId) return false;
+          if (!getContactMeetState(c).isUnconfirmed) return false;
+          const reqTs = Number(c.requestedAt || c.metAt || 0);
+          if (reqTs && now - reqTs > OUTGOING_MEET_TAB_MAX_AGE_MS) return false;
+          return true;
+        })
+        .sort((a, b) => Number(b.requestedAt || b.metAt || 0) - Number(a.requestedAt || a.metAt || 0));
+
+      countEl.textContent = String(allPending.length);
+
+      if (!allPending.length) {
+        outgoingListExpanded = false;
+        if (filterInp) filterInp.value = '';
+        panel.classList.add('hidden');
+        return;
+      }
+
+      panel.classList.remove('hidden');
+
+      // Show filter box when > 3 pending; show expand toggle when > OUTGOING_COLLAPSED_LIMIT
+      filterInp?.classList.toggle('hidden', allPending.length <= OUTGOING_COLLAPSED_LIMIT);
+      if (expandBtn) {
+        const showToggle = allPending.length > OUTGOING_COLLAPSED_LIMIT && !query;
+        expandBtn.classList.toggle('hidden', !showToggle);
+        expandBtn.textContent = outgoingListExpanded
+          ? t('showLessShort')
+          : `${t('showAllShort')} (${allPending.length})`;
+      }
+
+      const filtered = query
+        ? allPending.filter(
+            (c) =>
+              (c.badge || '').includes(query) ||
+              (c.name || '').toLowerCase().includes(query) ||
+              (c.roomStatus || '').toLowerCase().includes(query)
+          )
+        : outgoingListExpanded
+        ? allPending
+        : allPending.slice(0, OUTGOING_COLLAPSED_LIMIT);
+
+      const rosterMap = new Map(getCombinedRoster().map((r) => [r.badge, r]));
+
+      listEl.innerHTML = filtered
+        .map((c) => {
+          const rosterMatch = rosterMap.get(c.badge);
+          const merged = { ...(rosterMatch || {}), ...c };
+          const isF = merged.gender === 'F';
+          const roomText = (merged.roomStatus || '').trim();
+          return `
+            <div data-outgoing-open-badge="${escapeHtml(merged.badge)}" class="outgoing-person-row cursor-pointer flex items-center justify-between gap-2 bg-slate-950 hover:border-indigo-400/50 border border-slate-800 rounded-xl px-2.5 py-1.5 transition">
+              <div class="flex items-center gap-2 min-w-0 flex-1">
+                ${renderAvatarThumb(merged, 'w-8 h-8', 'text-xs')}
+                <div class="min-w-0 flex-1">
+                  <div class="truncate text-xs font-extrabold text-white">
+                    <span class="font-mono ${isF ? 'text-rose-400' : 'text-sky-400'}">#${escapeHtml(merged.badge)}</span> ${escapeHtml(merged.name)}
+                  </div>
+                  <div class="text-[10px] font-bold text-indigo-200/80 truncate">
+                    ${escapeHtml(roomText || t('waitingSubLabel'))}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" data-outgoing-meet-badge="${escapeHtml(merged.badge)}" class="outgoing-meet-btn px-2 py-1 rounded-lg bg-indigo-600/80 hover:bg-indigo-500 border border-indigo-400/40 text-white text-xs font-black transition">
+                  ${t('tabMeet')}
+                </button>
+                <button type="button" data-outgoing-confirm-badge="${escapeHtml(merged.badge)}" class="outgoing-confirm-btn px-2.5 py-1 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition">
+                  ${t('confirmMetShort')}
+                </button>
+                <button type="button" data-outgoing-cancel-badge="${escapeHtml(merged.badge)}" title="${t('cancelRequestShort')}" class="outgoing-cancel-btn px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 hover:text-white text-xs font-black transition">
+                  ×
+                </button>
+              </div>
+            </div>`;
+        })
+        .join('');
+
+      listEl.querySelectorAll('.outgoing-person-row').forEach((row) => {
+        row.addEventListener('click', (e) => {
+          if (e.target.closest('button')) return;
+          openPersonDetailModal(row.dataset.outgoingOpenBadge);
+        });
+      });
+
+      listEl.querySelectorAll('.outgoing-meet-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openPersonDetailModal(btn.dataset.outgoingMeetBadge);
+        });
+      });
+
+      listEl.querySelectorAll('.outgoing-confirm-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          confirmMetInPerson(btn.dataset.outgoingConfirmBadge, null, { openModal: false });
+        });
+      });
+
+      listEl.querySelectorAll('.outgoing-cancel-btn').forEach((btn) => {
+        btn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          cancelOutgoingRequest(btn.dataset.outgoingCancelBadge);
         });
       });
     }
@@ -3706,7 +3941,8 @@
                     ${c.age ? `<span class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-300 text-xs font-bold">${escapeHtml(c.age)}${getLang() === 'es' ? 'a' : 'y'}</span>` : ''}
                     ${
                       meetState.isUnconfirmed
-                        ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-black">${t('unconfirmedBadge')}</span>`
+                        ? `<span class="px-2 py-0.5 rounded-full bg-amber-500/20 border border-amber-400/40 text-amber-300 text-[11px] font-black">${t('unconfirmedBadge')}</span>
+                           <span class="px-2 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-slate-300 text-[10px] font-bold">${t('saveAfterConfirmPill')}</span>`
                         : ''
                     }
                     ${isMatch ? `<span class="px-2 py-0.5 rounded-full bg-emerald-500/20 border border-emerald-400/40 text-emerald-300 text-[11px] font-black">${t('mutuallySavedBadge')}</span>` : ''}
@@ -3729,12 +3965,12 @@
               <div class="flex flex-col items-end gap-1.5 shrink-0">
                 ${
                   meetState.isUnconfirmed
-                    ? `<button type="button" data-confirm-contact-badge="${escapeHtml(c.badge)}" class="person-confirm-btn px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black transition">${t('confirmMetShort')}</button>`
-                    : ''
+                    ? `<button type="button" data-confirm-contact-badge="${escapeHtml(c.badge)}" class="person-confirm-btn px-2.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-black transition">${t('confirmMetShort')}</button>
+                       <button type="button" disabled title="${escapeHtml(t('saveLockedNote'))}" class="px-3 py-1.5 rounded-xl border text-xs font-black bg-slate-900 text-slate-500 border-slate-800 cursor-not-allowed opacity-70">${t('saveBtn')}</button>`
+                    : `<button type="button" data-like-badge="${escapeHtml(c.badge)}" class="person-like-btn px-3 py-1.5 rounded-xl border text-xs font-black transition ${likeClass}">
+                        ${c.likedByMe ? t('savedCheck') : t('saveBtn')}
+                      </button>`
                 }
-                <button type="button" data-like-badge="${escapeHtml(c.badge)}" class="person-like-btn px-3 py-1.5 rounded-xl border text-xs font-black transition ${likeClass}">
-                  ${c.likedByMe ? t('savedCheck') : t('saveBtn')}
-                </button>
               </div>
             </div>`;
         })
@@ -3919,6 +4155,7 @@
           saveAppState({ incomingQueue: queue });
           updateNavCounts();
           renderIncomingQueue();
+          renderOutgoingConfirmList();
           renderUnifiedRoster();
           const msg = getLang() === 'es'
             ? `¡#${person.badge} ${person.name} quiere conocerte!`
@@ -4416,6 +4653,19 @@
       document.getElementById('scanQrBtn')?.addEventListener('click', openScannerModal);
       document.getElementById('closeScannerModalBtn')?.addEventListener('click', closeScannerModal);
 
+      document.getElementById('incomingToastInner')?.addEventListener('click', () => {
+        const wrap = document.getElementById('incomingToast');
+        const b = wrap?.dataset?.activeBadge || '';
+        if (!b) return;
+        const prof = getProfile();
+        const hasName = Boolean((prof.name || '').trim());
+        const hasGender = prof.gender === 'M' || prof.gender === 'F';
+        if (!hasName || !hasGender) return;
+        if (currentTab !== 'Meet') switchTab('Meet');
+        const qObj = getAppState().incomingQueue.find((item) => item.badge === b);
+        openPersonDetailModal(qObj || b);
+      });
+
       document.getElementById('dismissIncomingBannerBtn')?.addEventListener('click', () => {
         document.getElementById('incomingNotifyBanner')?.classList.add('hidden');
       });
@@ -4432,7 +4682,16 @@
         document.getElementById('incomingToast')?.classList.add('hidden');
         updateNavCounts();
         renderIncomingQueue();
+        renderOutgoingConfirmList();
         renderUnifiedRoster();
+      });
+
+      document.getElementById('toggleOutgoingExpandBtn')?.addEventListener('click', () => {
+        outgoingListExpanded = !outgoingListExpanded;
+        renderOutgoingConfirmList();
+      });
+      document.getElementById('outgoingFilterInput')?.addEventListener('input', () => {
+        renderOutgoingConfirmList();
       });
 
       document.querySelectorAll('.people-filter-btn').forEach((btn) => {
@@ -4592,6 +4851,7 @@
         saveAppState({ incomingQueue: queue });
         updateNavCounts();
         renderIncomingQueue();
+        renderOutgoingConfirmList();
         renderUnifiedRoster();
         const msg = getLang() === 'es'
           ? `¡#${sample.badge} ${sample.name} quiere conocerte!`
@@ -4613,6 +4873,7 @@
         populateDayScopeOptions();
         updateNavCounts();
         renderIncomingQueue();
+        renderOutgoingConfirmList();
         renderAttributeQuests();
         renderNearbyBadges();
         const status = document.getElementById('testAdminStatus');
@@ -4643,6 +4904,7 @@
         populateDayScopeOptions();
         updateNavCounts();
         renderIncomingQueue();
+        renderOutgoingConfirmList();
         renderAttributeQuests();
         renderNearbyBadges();
         const status = document.getElementById('testAdminStatus');
